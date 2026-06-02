@@ -1,0 +1,68 @@
+{% extends "sidebar.html" %}
+{% load static %}
+
+{% block title %}Archived Messages{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-6 py-6">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h2 class="text-2xl font-semibold text-gray-800">
+                Archived Messages
+            </h2>
+            <p class="text-sm text-gray-500">
+                Room: {{ room.room_key }}
+            </p>
+        </div>
+
+        <a href="{% url 'group_chat_room' room_key=room.room_key %}"
+           class="px-4 py-2 bg-gray-200 hover:bg-gray-300 rounded text-sm">
+            Back to Chat
+        </a>
+    </div>
+
+    <!-- Search -->
+    <div class="mb-6">
+        <input 
+            type="text"
+            id="archiveSearchInput"
+            placeholder="Search archived messages..."
+            class="w-full md:w-96 border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
+        />
+    </div>
+
+    <!-- Results -->
+    <div id="archiveResults">
+        {% include "archived_messages_list.html" %}
+    </div>
+
+</div>
+
+<script>
+let searchTimeout = null;
+const searchInput = document.getElementById("archiveSearchInput");
+const resultsContainer = document.getElementById("archiveResults");
+
+function loadArchivePage(page = 1) {
+    const query = searchInput.value.trim();
+
+    fetch(`?q=${encodeURIComponent(query)}&page=${page}`, {
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+    .then(res => res.text())
+    .then(html => {
+        resultsContainer.innerHTML = html;
+    });
+}
+
+searchInput.addEventListener("input", function () {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        loadArchivePage(1);
+    }, 300);
+});
+</script>
+
+{% endblock %}

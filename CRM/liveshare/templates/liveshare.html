@@ -1,0 +1,377 @@
+{% extends "sidebar.html" %}
+{% load static %}
+{% block title %}Live Bug Report Sheets{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/liveshare_page.css' %}?v=8">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-3 liveshare-page">
+  {% if requires_share_password %}
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+      <div class="card shadow-sm mt-5">
+        <div class="card-body">
+          <h5 class="mb-3">Shared Sheet Access</h5>
+          <p class="text-muted mb-3">This link is password protected. Enter the password to continue.</p>
+          {% if share_password_error %}
+          <div class="alert alert-danger py-2">{{ share_password_error }}</div>
+          {% endif %}
+          <form method="post" action="{% url 'liveshare_share_verify' share_token %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label class="form-label">Password</label>
+              <input type="password" name="password" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Verify</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div id="loader" class="loader-overlay">
+    <div class="loader-box" style="flex-direction:column; min-width:320px;">
+      <div class="d-flex align-items-center gap-2">
+        <div class="spinner"></div>
+        <span id="loaderText">Importing...</span>
+      </div>
+      <div class="progress mt-3 w-100" style="height: 10px; border-radius: 999px;">
+        <div id="progressBar" class="progress-bar" style="width:0%; border-radius:999px;"></div>
+      </div>
+      <div class="mt-2 text-center fw-bold" id="progressPercent">0%</div>
+    </div>
+  </div>
+
+  <div class="excel-ui">
+    <div class="excel-titlebar">
+      <div class="title-left">
+        <div class="app-icon">
+          <i class="bi bi-bug-fill"></i>
+        </div>
+        <div class="title-text">
+          <div class="main-title">Live Bug Report Sheets</div>
+          <div class="sub-title">Real-time collaboration workspace</div>
+        </div>
+      </div>
+
+      <div class="title-right d-flex align-items-center gap-2">
+        <span id="onlineUsers" class="badge bg-light text-dark">Online: -</span>
+        <button class="btn btn-sm share-action-btn" data-requires-edit="1" onclick="createShareLink()">
+          <i class="bi bi-share"></i> Share
+        </button>
+        <button class="btn btn-sm revoke-action-btn" data-requires-edit="1" onclick="openRevokeDialog()">
+          <i class="bi bi-shield-x"></i> Revoke
+        </button>
+        <span class="badge-live">
+          <span class="live-dot"></span> Live
+        </span>
+      </div>
+    </div>
+
+    <div class="excel-menubar">
+      <span class="menu-item active" data-tab="home" onclick="switchRibbon('home', this)">Home</span>
+      <span class="menu-item" data-tab="insert" onclick="switchRibbon('insert', this)">Insert</span>
+      <span class="menu-item" data-tab="data" onclick="switchRibbon('data', this)">Data</span>
+      <span class="menu-item" data-tab="view" onclick="switchRibbon('view', this)">View</span>
+    </div>
+
+    <div class="excel-ribbon collapsed">
+      <div class="ribbon-tab show" id="home">
+        <div class="ribbon-group">
+          <button class="icon-btn" data-requires-edit="1" onclick="triggerImport()" title="Import Excel/CSV">
+            <i class="bi bi-upload"></i>
+          </button>
+          <div class="group-title">Import</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn" onclick="exportExcel()" title="Export Excel">
+            <i class="bi bi-download"></i>
+          </button>
+          <div class="group-title">Export</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group font-select-group">
+          <div class="font-select-row">
+            <select id="fontFamily" class="modern-select" data-requires-edit="1">
+              <option value="Arial">Arial</option>
+              <option value="Calibri">Calibri</option>
+              <option value="Times New Roman">Times</option>
+              <option value="Verdana">Verdana</option>
+              <option value="Courier New">Courier</option>
+            </select>
+
+            <select id="fontSize" class="modern-select font-size-select" data-requires-edit="1">
+              <option value="12">12</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+              <option value="24">24</option>
+            </select>
+          </div>
+          <div class="group-title">Font</div>
+        </div>
+
+        <div class="ribbon-group font-tools-group">
+          <div class="font-tool-row">
+            <button class="mini-btn" data-requires-edit="1" onclick="formatCell('bold')" title="Bold">
+              <i class="bi bi-type-bold"></i>
+            </button>
+
+            <button class="mini-btn" data-requires-edit="1" onclick="formatCell('italic')" title="Italic">
+              <i class="bi bi-type-italic"></i>
+            </button>
+
+            <label class="color-picker" title="Text Color">
+              <i class="bi bi-palette"></i>
+              <input type="color" data-requires-edit="1" onchange="setTextColor(this.value)">
+            </label>
+
+            <label class="color-picker" title="Background Color">
+              <i class="bi bi-paint-bucket"></i>
+              <input type="color" data-requires-edit="1" onchange="setBgColor(this.value)">
+            </label>
+          </div>
+          <div class="group-title">Style</div>
+        </div>
+      </div>
+
+      <div class="ribbon-tab" id="insert">
+        <div class="ribbon-group">
+          <button class="icon-btn" data-requires-edit="1" onclick="addRow()" title="Add Row">
+            <i class="bi bi-plus-square"></i>
+          </button>
+          <div class="group-title">Add Row</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn danger" data-requires-edit="1" onclick="deleteRow()" title="Delete Row">
+            <i class="bi bi-dash-square"></i>
+          </button>
+          <div class="group-title">Delete Row</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <button 
+              id="insertTextColumnBtn"
+              class="icon-btn"
+              data-requires-edit="1"
+              onclick="insertColumnAtSelected('text')"
+              title="Insert Column">
+              <i class="bi bi-layout-sidebar-inset"></i>
+          </button>
+          <div class="group-title">Insert Column</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn danger" data-requires-edit="1" onclick="deleteSelectedColumn()" title="Delete Column">
+            <i class="bi bi-trash3"></i>
+          </button>
+          <div class="group-title">Delete Column</div>
+        </div>
+
+        <div class="ribbon-divider"></div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn" data-requires-edit="1" onclick="addSheetSimple()" title="Add Sheet">
+            <i class="bi bi-file-earmark-plus"></i>
+          </button>
+          <div class="group-title">Add Sheet</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn danger" data-requires-edit="1" onclick="deleteSheetSimple()" title="Delete Sheet">
+            <i class="bi bi-file-earmark-x"></i>
+          </button>
+          <div class="group-title">Delete Sheet</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn danger"
+                  data-requires-edit="1"
+                  onclick="deleteMultipleSheets()">
+            <i class="bi bi-trash"></i>
+          </button>
+          <div class="group-title">Delete Selected</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn" data-requires-edit="1" onclick="renameSheetSimple()" title="Rename Sheet">
+            <i class="bi bi-pencil-square"></i>
+          </button>
+          <div class="group-title">Rename</div>
+        </div>
+      </div>
+
+      <div class="ribbon-tab" id="data">
+        <div class="ribbon-group">
+          <button class="icon-btn" title="Sort A-Z">
+            <i class="bi bi-sort-alpha-down"></i>
+          </button>
+          <div class="group-title">A-Z</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn" title="Sort Z-A">
+            <i class="bi bi-sort-alpha-up"></i>
+          </button>
+          <div class="group-title">Z-A</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn" title="Sort Ascending">
+            <i class="bi bi-sort-down"></i>
+          </button>
+          <div class="group-title">Asc</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn" title="Sort Descending">
+            <i class="bi bi-sort-up"></i>
+          </button>
+          <div class="group-title">Desc</div>
+        </div>
+      </div>
+
+      <div class="ribbon-tab" id="view">
+        <div class="ribbon-group">
+          <button class="icon-btn" onclick="toggleFreezeHeader()" title="Freeze Header">
+            <i class="bi bi-snow"></i>
+          </button>
+          <div class="group-title">Freeze Header</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn" onclick="toggleFreezeColumn()" title="Freeze Column">
+            <i class="bi bi-layout-sidebar"></i>
+          </button>
+          <div class="group-title">Freeze Column</div>
+        </div>
+
+        <div class="ribbon-group">
+          <button class="icon-btn danger" onclick="unfreezeAll()" title="Unfreeze">
+            <i class="bi bi-x-circle"></i>
+          </button>
+          <div class="group-title">Unfreeze</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="file-toolbar mb-1">
+    <div class="tab-row-label">FILES</div>
+    <div class="file-tabs mb-0">
+      {% with first_workbook_id=sheets.first.workbook_id %}
+        {% for s in sheets %}
+          {% if s.workbook_id %}
+            {% ifchanged s.workbook_id %}
+              <button class="file-btn{% if s.workbook_id == first_workbook_id %} active{% endif %}"
+                      data-workbook-id="{{ s.workbook_id }}"
+                      onclick="switchWorkbook({{ s.workbook_id }}, this)">
+                <i class="bi bi-file-earmark-spreadsheet"></i> {{ s.workbook.name|default:'Workbook' }}
+              </button>
+              <button class="file-delete-btn"
+                      data-requires-edit="1"
+                      onclick="deleteWorkbook({{ s.workbook_id }})">
+                  <i class="bi bi-x"></i>
+              </button>
+            {% endifchanged %}
+          {% endif %}
+        {% endfor %}
+      {% endwith %}
+    </div>
+  </div>
+
+  <div class="tab-row-label">SHEETS</div>
+  <div class="sheet-toolbar mb-2">
+    <div class="sheet-view-toggle">
+      <button id="showWorkbookOnlyBtn" class="toggle-btn active">Workbook</button>
+      <button id="showAllSheetsBtn" class="toggle-btn">All Sheets</button>
+    </div>
+
+    <div class="sheet-tabs mb-0">
+      {% for s in sheets %}
+        <label class="me-1">
+          <input type="checkbox" class="share-sheet-checkbox" data-requires-edit="1" value="{{ s.id }}">
+        </label>
+        <button class="sheet-btn"
+                data-sheet-id="{{ s.id }}"
+                data-workbook-id="{{ s.workbook_id|default:'' }}"
+                onclick="switchSheet({{ s.id }}, this)">
+          <i class="bi bi-table"></i> {{ s.name }}
+        </button>
+      {% endfor %}
+    </div>
+
+    <div class="share-workbook-row d-flex align-items-center gap-2">
+      <label class="small mb-0">
+        <input type="checkbox" id="shareWorkbookToggle" data-requires-edit="1"> Share full workbook
+      </label>
+      <span id="shareHint" class="text-muted small"></span>
+    </div>
+  </div>
+
+  <div class="search-bar mb-2">
+    <i class="bi bi-search"></i>
+    <input type="text" id="globalFilter" placeholder="Search bugs..." oninput="applyFilters()">
+  </div>
+
+  <div class="sheet-scroll">
+    <table class="sheet-table">
+      <thead>
+        <tr id="headerRow"></tr>
+      </thead>
+      <tbody id="sheetBody"></tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+<input type="file" id="importFileInput" accept=".csv,.xlsx" style="display:none" onchange="importFile(this)">
+
+<script>
+  window.CSRF_TOKEN = "{{ csrf_token }}";
+  window.SHARE_TOKEN = "{{ share_token|default:''|escapejs }}";
+  window.INIT_CAN_EDIT = {% if initial_can_edit %}true{% else %}false{% endif %};
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{% static 'js/liveshare.js' %}?v=20260304-3"></script>
+
+{% if not requires_share_password %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    {% if sheets %}
+      init({{ sheets.first.id }});
+    {% else %}
+      console.warn("No sheets available to initialize");
+    {% endif %}
+
+    const firstBtn = document.querySelector(".sheet-tabs .sheet-btn");
+    if (firstBtn) firstBtn.classList.add("active");
+
+    const firstFileBtn = document.querySelector(".file-tabs .file-btn.active") || document.querySelector(".file-tabs .file-btn");
+    if (firstFileBtn && typeof switchWorkbook === "function") {
+      switchWorkbook(firstFileBtn.dataset.workbookId, firstFileBtn);
+    }
+  });
+</script>
+
+<script>
+  window.addEventListener("beforeunload", () => {
+    if (typeof window.flushAllPendingSaves === "function") {
+      window.flushAllPendingSaves();
+    }
+    if (window.socket && socket.readyState === WebSocket.OPEN) {
+      socket.close();
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

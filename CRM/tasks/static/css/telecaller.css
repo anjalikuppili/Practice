@@ -1,0 +1,491 @@
+
+.table-header th{
+    background-color: #292C47;
+    color: white;
+}  
+.review-dropdown{
+    font-weight:600 !important;
+    transition:0.2s;
+}
+    
+/* NOT STARTED */
+.status-notstarted{
+    color:#842029 !important;
+    border:2px solid #f5c2c7 !important;
+    border-left:6px solid #dc3545 !important;
+    background-color:#fff5f5 !important;
+}
+
+/* INPROGRESS */
+.status-inprogress{
+    color:#664d03 !important;
+    border:2px solid #ffe69c !important;
+    border-left:6px solid #ffc107 !important;
+    background-color:#fff9e6 !important;
+}
+
+/* COMPLETED */
+.status-completed{
+    color:#0f5132 !important;
+    border:2px solid #badbcc !important;
+    border-left:6px solid #198754 !important;
+    background-color:#f1fbf6 !important;
+}
+
+/* TOOLBAR */
+.task-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+/* RIGHT SIDE */
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-box-modern {
+    display: flex;
+    align-items: center;
+    background: #edf3f5;
+    border-radius: 25px;
+    padding: 6px 12px;
+    width: 250px;
+
+    /* FIX */
+    border: 1px solid #052246;
+    transition: 0.25s;
+}
+
+.search-box-modern i {
+    color: #64748b;
+    font-size: 14px;
+    margin-right: 6px;
+}
+
+.search-box-modern input {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    width: 100%;
+}
+
+/* FOCUS EFFECT (clean professional) */
+.search-box-modern:focus-within {
+    border-color: #292C47;
+    box-shadow: 0 0 0 2px rgba(41,44,71,0.12);
+}
+
+.calendar-box:focus-within {
+    border-color: #292C47;
+    box-shadow: 0 0 0 2px rgba(41,44,71,0.12);
+}
+
+
+/* CALENDAR */
+.calendar-box {
+    display: flex;
+    align-items: center;
+    background: #f1f5f9;
+    border-radius: 25px;
+    padding: 6px 12px;
+    cursor: pointer;
+    border: 1px solid #052246;
+    gap: 6px;
+}
+
+.calendar-box input {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    outline: none;
+}
+
+.calendar-icon {
+    color: #292C47;
+    cursor: pointer;
+}
+/* HIDE default calendar icon */
+#calendarinput::-webkit-calendar-picker-indicator {
+    opacity: 0;
+    cursor: pointer;
+}
+/* MOBILE */
+@media (max-width: 768px) {
+
+    .task-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .task-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .search-box-modern {
+        width: 100%;
+    }
+
+    .calendar-box {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+#telecallerTable td {
+    min-width: 0;   /* IMPORTANT FIX */
+}
+
+#telecallerTable {
+    width: 100%;
+}
+/* TASK COLUMN FIX */
+#telecallerTable td:nth-child(2),
+#telecallerTable th:nth-child(2) {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;   /* 🔥 handles long text */
+}
+#telecallerTable th:nth-child(1),
+#telecallerTable td:nth-child(1) { width: 60px; }
+
+
+#telecallerTable td {
+    white-space: normal !important;
+}
+
+
+/* MOBILE CARDS */
+.task-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.task-title {
+    font-weight: 600;
+    margin-bottom: 10px;
+    word-break: break-word;
+}
+
+.task-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+#telecallerTable td:nth-child(2) {
+    white-space: normal;
+    word-break: break-word;
+}
+.task-id {
+    font-weight: bold;
+    color: #292C47;
+}
+
+
+
+#telecallerTable td,
+#telecallerTable th {
+    white-space: normal !important;
+}
+@media (max-width: 768px) {
+    .td-task {
+        display: block !important;
+    }
+}
+.td-action{
+    text-align: center;
+}
+/* ================= MOBILE CARD DESIGN ================= */
+@media (max-width: 768px) {
+
+    #telecallerTable thead {
+        display: none;
+    }
+
+    #telecallerTable,
+    #telecallerTable tbody,
+    #telecallerTable tr {
+        display: block;
+        width: 100%;
+    }
+
+    #telecallerTable tr {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 15px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        border: 1px solid #e5e7eb;
+        position: relative;
+    }
+
+    /* LABELS */
+    #telecallerTable td::before {
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .td-task::before { content: "Task"; }
+    .td-start::before { content: "Start"; }
+    .td-due::before { content: "Due"; }
+    .td-priority::before { content: "Priority"; }
+    .td-status::before { content: "Status"; }
+
+    .td-action {
+        position: absolute;
+        top: 10px;
+        right: 0px;
+        display: block !important; 
+    }
+
+    .td-action::before {
+        display: none;
+    }
+    #telecallerTable td:not(.td-task):not(.td-action) > span,
+#telecallerTable td:not(.td-task):not(.td-action) > form {
+    margin-left: auto;
+    text-align: right;
+    white-space: nowrap;
+}
+}
+
+
+@media (min-width: 769px) {
+
+    #telecallerTable {
+        table-layout: fixed;   /* ✅ stable layout */
+        width: 100%;
+    }
+
+    /* ID column */
+    #telecallerTable th:nth-child(1),
+    #telecallerTable td:nth-child(1) {
+        width: 60px;
+    }
+
+    /* ✅ TASK COLUMN (MAIN FIX) */
+    #telecallerTable th:nth-child(2),
+    #telecallerTable td:nth-child(2) {
+        width: 28%;              /* adjust if needed */
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    /* Other columns */
+    #telecallerTable th:nth-child(n+3),
+    #telecallerTable td:nth-child(n+3) {
+        width: auto;
+    }
+}
+/* FIX TASK TEXT IN MOBILE */
+/* MOBILE TASK TITLE DESIGN */
+@media (max-width: 768px) {
+
+    .td-task {
+        display: block !important;
+        background: #e1e7fb !important;
+        padding: 14px !important;
+        border-radius: 14px;
+        margin: 12px 0;
+        font-weight: 700;
+        font-size: 17px;
+        color: #020a2c;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .mobile-task-count {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* remove old label */
+    .td-task::before {
+        display: none !important;
+    }
+}
+@media (max-width: 768px) {
+
+    #telecallerTable td:not(.td-action) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+    }
+
+    /* LEFT LABEL */
+    #telecallerTable td::before {
+        min-width: 100px;
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    /* RIGHT VALUE (PERFECT ALIGNMENT) */
+    #telecallerTable td > span,
+    #telecallerTable td > form {
+        margin-left: auto;      /* push to right */
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    /* STATUS DROPDOWN FIX */
+    .td-status span {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .td-status select {
+        width: auto;
+    }
+
+    /* TASK TITLE SPECIAL (FULL WIDTH) */
+    .td-task {
+        display: block !important;
+    }
+
+    .td-task span,
+    .td-task {
+        white-space: normal !important;
+        word-break: break-word;
+        text-align: left;
+    }
+
+    .td-task::before {
+        display: block;
+        margin-bottom: 5px;
+    }
+}
+@media (max-width: 768px) {
+
+    #telecallerTable,
+    #telecallerTable td,
+    #telecallerTable th {
+        border: none !important;   /*  remove all table borders */
+    }
+.td-id,
+    #telecallerTable th:first-child {
+        display: none !important;
+    }
+}
+
+.mobile-task-count{
+    display:none;
+}
+
+@media (max-width:768px){
+
+    .mobile-task-count{
+        display:block;
+    }
+
+}
+/* PRIORITY BADGES */
+.priority-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:80px;
+    padding:5px 12px;
+    border-radius:30px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.3px;
+}
+
+/* HIGH */
+.priority-high{
+    background:#ffe5e5;
+    color:#dc2626;
+    border:1px solid #ec0606;
+}
+
+/* MEDIUM */
+.priority-medium{
+    background:#fff4db;
+    color:#b45309;
+    border:1px solid #ffe991;
+}
+
+/* LOW */
+.priority-low{
+    background:#e8e7e7;
+    color:#464848;
+    
+    border:1px solid #484948;
+}
+@media (max-width:768px){
+
+    /* HIGH PRIORITY */
+    .priority-row-high{
+        border-left:6px solid #dc2626 !important;
+    }
+
+    /* MEDIUM PRIORITY */
+    .priority-row-medium{
+        border-left:6px solid #eab308 !important;
+    }
+
+    /* LOW PRIORITY */
+    .priority-row-low{
+        border-left:6px solid #656565 !important;
+    }
+
+}
+/* ACTION BUTTON */
+.action-dot-btn{
+    width:34px;
+    height:34px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    background:#f1f5f9;
+    border:1px solid #dbe3ee;
+    cursor:pointer;
+    transition:0.2s ease;
+    
+}
+
+/* ICON */
+.action-dot-btn i{
+    font-size:16px;
+    color:#1e293b;
+}
+
+/* HOVER */
+.action-dot-btn:hover{
+    background:#e2e8f0;
+    transform:scale(1.03);
+}
+
+/* MOBILE */
+@media (max-width:768px){
+
+    .action-dot-btn{
+        width:32px;
+        height:32px;
+        border-radius:9px;
+    }
+
+}

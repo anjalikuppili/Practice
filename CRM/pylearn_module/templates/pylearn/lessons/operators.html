@@ -1,0 +1,462 @@
+<div class="pylearn-lesson-content">
+  <!-- ═══ HERO ═══ -->
+  <div class="pylearn-lesson-hero">
+    <h1 class="pylearn-lesson-title">Python Operators</h1>
+    <p class="pylearn-lesson-subtitle">
+      Go beyond syntax. Understand how Python evaluates operators,
+      where it differs from other languages, and the edge cases
+      that silently break real production code.
+    </p>
+    <div class="pylearn-meta-bar">
+      <span class="pylearn-meta-tag">Intermediate</span>
+      <span class="pylearn-meta-tag">~25 min</span>
+      <span class="pylearn-meta-tag">3 Challenges</span>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 1: ARITHMETIC OPERATORS ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Arithmetic Operators</h2>
+    <p class="pylearn-body-text">
+      Arithmetic operators turn numeric values into new numeric values. They are used for billing, time math,
+      reports, pagination, statistics, simulations, and every place where code needs to calculate rather than only store data.
+    </p>
+
+    <h3 class="pylearn-subsection-title">+ Addition</h3>
+    <p class="pylearn-body-text">
+      Addition combines numeric values and returns a number. With integers it returns an int, with floats it returns a float,
+      and with mixed int/float inputs Python promotes the result to float.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">subtotal = 149.99
+shipping = 8.50
+tax = 12.67
+invoice_total = subtotal + shipping + tax
+print(round(invoice_total, 2))  # → 171.16</code></pre></div>
+
+    <h3 class="pylearn-subsection-title">- Subtraction</h3>
+    <p class="pylearn-body-text">
+      Subtraction measures the difference between values and returns a number. It is common in inventory,
+      balances, offsets, deltas, and remaining-capacity calculations.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">stock_on_hand = 250
+reserved_units = 37
+available_units = stock_on_hand - reserved_units
+print(available_units)  # → 213</code></pre></div>
+
+    <h3 class="pylearn-subsection-title">* Multiplication</h3>
+    <p class="pylearn-body-text">
+      Multiplication scales a number by another number. It returns int for int-by-int multiplication unless the result
+      involves a float, in which case the return type is float.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">hourly_rate = 42.50
+hours_worked = 18
+gross_pay = hourly_rate * hours_worked
+print(gross_pay)  # → 765.0</code></pre></div>
+
+    <h3 class="pylearn-subsection-title">/ True Division</h3>
+    <p class="pylearn-body-text">
+      True division computes a precise division result and always returns a float, even when the mathematical result is whole.
+      Use it when fractional answers are valid.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">monthly_budget = 2400
+days_in_month = 30
+daily_budget = monthly_budget / days_in_month
+print(daily_budget)  # → 80.0</code></pre></div>
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>True division always returns float.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">10 / 2   # → 5.0  (not 5)</code></pre></div>
+      <p>
+        Python 3 changed this from Python 2. In Python 2, int/int produced an int. In type-sensitive code such as
+        JSON serialization or database writes, this can silently cause type mismatches. Use <code>int()</code> explicitly
+        when you need an integer result.
+      </p>
+    </div>
+
+    <h3 class="pylearn-subsection-title">// Floor Division</h3>
+    <p class="pylearn-body-text">
+      Floor division divides and rounds down to the nearest whole number. It returns int for integer operands and float
+      if any operand is a float.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">total_seconds = 9753
+hours   = total_seconds // 3600          # → 2
+minutes = (total_seconds % 3600) // 60   # → 42
+seconds = total_seconds % 60             # → 33
+print(f"{hours}h {minutes}m {seconds}s") # → 2h 42m 33s</code></pre></div>
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>Floor division goes toward negative infinity.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">-7 // 2   # → -4  (NOT -3)</code></pre></div>
+      <p>
+        Floor division rounds down on the number line, not toward zero. -3.5 rounded toward negative infinity is -4.
+        C and Java truncate toward zero, giving -3. Python is mathematically correct, but it surprises developers
+        coming from other languages.
+      </p>
+    </div>
+
+    <h3 class="pylearn-subsection-title">% Modulo</h3>
+    <p class="pylearn-body-text">
+      Modulo returns the remainder after division. It is used for wrapping, cyclic schedules, pagination positions,
+      grouping, and even/odd checks. For integer operands, it returns an int.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">items_per_page = 10
+item_index = 73
+page_number = item_index // items_per_page   # → 7
+position    = item_index % items_per_page    # → 3</code></pre></div>
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>Modulo sign follows the divisor, not the dividend.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">-7 % 2    # → 1  (not -1, unlike C/Java)</code></pre></div>
+      <p>
+        Python preserves the identity <code>a == (a // b) * b + (a % b)</code>.
+        Verify it: <code>-7 == (-4 * 2) + 1</code>, so <code>-7 == -8 + 1</code>, which is True.
+        This guarantees the result is always non-negative when the divisor is positive.
+      </p>
+    </div>
+
+    <h3 class="pylearn-subsection-title">** Exponentiation</h3>
+    <p class="pylearn-body-text">
+      Exponentiation raises a base to a power and returns the numeric result. It is used in growth models, finance,
+      geometry, cryptography, and scientific computing.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">P, r, n, t = 1000, 0.05, 12, 10
+A = P * (1 + r/n) ** (n*t)
+print(round(A, 2))  # → 1647.01</code></pre></div>
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>Exponentiation is right-associative.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">2 ** 3 ** 2   # → 512  (not 64)</code></pre></div>
+      <p>
+        Python evaluates this as <code>2 ** (3 ** 2) = 2 ** 9 = 512</code>,
+        not as <code>(2 ** 3) ** 2 = 8 ** 2 = 64</code>.
+      </p>
+    </div>
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p><strong>Tip:</strong> Always parenthesize chained <code>**</code> expressions to make the grouping explicit.</p>
+    </div>
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>Python integers have arbitrary precision.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">2 ** 1000  # works perfectly, returns a 302-digit number</code></pre></div>
+      <p>
+        Python's int type has no fixed bit width. C and Java integer types can overflow. This matters for cryptography,
+        large factorials, and scientific computing.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 2: COMPARISON OPERATORS ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Comparison Operators</h2>
+    <p class="pylearn-body-text">
+      Comparison operators test relationships between values and always return <code>bool</code>: either <code>True</code>
+      or <code>False</code>. Python supports <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>,
+      <code>&lt;=</code>, and <code>&gt;=</code>.
+    </p>
+
+    <table class="pylearn-table">
+      <thead>
+        <tr>
+          <th>Operator</th>
+          <th>Name</th>
+          <th>Example</th>
+          <th>Return Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>==</code></td><td>Equal to</td><td><code>status == "paid"</code></td><td><code>bool</code></td></tr>
+        <tr><td><code>!=</code></td><td>Not equal to</td><td><code>status != "cancelled"</code></td><td><code>bool</code></td></tr>
+        <tr><td><code>&lt;</code></td><td>Less than</td><td><code>stock &lt; reorder_level</code></td><td><code>bool</code></td></tr>
+        <tr><td><code>&gt;</code></td><td>Greater than</td><td><code>score &gt; passing_score</code></td><td><code>bool</code></td></tr>
+        <tr><td><code>&lt;=</code></td><td>Less than or equal</td><td><code>age &lt;= 120</code></td><td><code>bool</code></td></tr>
+        <tr><td><code>&gt;=</code></td><td>Greater than or equal</td><td><code>balance &gt;= minimum</code></td><td><code>bool</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="pylearn-code-block"><pre><code class="language-python">def validate_age(age):
+    return 0 <= age <= 120  # chained comparison, clean and readable
+
+def in_price_range(price, min_price, max_price):
+    return min_price <= price <= max_price</code></pre></div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>Equality and identity are different operations.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">a = [1, 2, 3]
+b = [1, 2, 3]
+a == b    # → True  (same value)
+a is b    # → False (different objects in memory)</code></pre></div>
+      <p>
+        <code>==</code> asks whether values are equal. <code>is</code> asks whether two names point to the exact same object.
+      </p>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>🐛 is vs ==</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">x = 256; y = 256
+x is y    # → True  (CPython caches -5 to 256)
+
+x = 257; y = 257
+x is y    # → False (outside cache range, new objects)</code></pre></div>
+      <p>
+        Never use <code>is</code> to compare values. Only use <code>is</code> with <code>None</code>, <code>True</code>,
+        and <code>False</code>.
+      </p>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>Chained comparisons are a genuine Python feature.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">1 < 2 < 3   # → True  (reads as: (1<2) and (2<3))
+1 < 2 > 0   # → True  (reads as: (1<2) and (2>0))
+1 < 2 > 3   # → False (reads as: (1<2) and (2>3))</code></pre></div>
+      <p>
+        Each middle value is evaluated once. Chained comparisons are equivalent to using <code>and</code>, but cleaner
+        for ranges and ordered relationships.
+      </p>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p><strong>Float comparisons can fail even when the math looks obvious.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python">0.1 + 0.2 == 0.3   # → False (!!)
+print(0.1 + 0.2)   # → 0.30000000000000004
+
+import math
+math.isclose(0.1 + 0.2, 0.3)        # → True
+math.isclose(a, b, rel_tol=1e-9)    # configurable tolerance</code></pre></div>
+      <p>
+        IEEE 754 floating point cannot represent 0.1 or 0.2 exactly. Use <code>math.isclose()</code> for tolerance-based
+        comparisons instead of direct equality.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 3: LOGICAL OPERATORS ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Logical Operators</h2>
+    <p class="pylearn-body-text">
+      Logical operators combine or invert conditions. Python has <code>and</code>, <code>or</code>, and <code>not</code>,
+      but their behavior is more useful than a simple truth table.
+    </p>
+
+    <h3 class="pylearn-subsection-title">Short-circuit evaluation</h3>
+    <p class="pylearn-body-text">
+      Python stops evaluating a logical expression as soon as the result is determined. That means the right side may never run.
+      Without short-circuit awareness, developers often add unnecessary null checks before logical expressions.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">x = None
+result = x and x.strip()  # → None, no AttributeError
+# x is falsy → short-circuits → right side never evaluated</code></pre></div>
+
+    <h3 class="pylearn-subsection-title">Truthy and falsy values</h3>
+    <table class="pylearn-table">
+      <thead>
+        <tr>
+          <th>Falsy</th>
+          <th>Truthy</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>False</code>, <code>None</code>, <code>0</code>, <code>0.0</code>, <code>0j</code></td>
+          <td>Everything else by default</td>
+        </tr>
+        <tr>
+          <td><code>""</code>, <code>b""</code></td>
+          <td>Any non-empty string or bytes value</td>
+        </tr>
+        <tr>
+          <td><code>[]</code>, <code>()</code>, <code>{}</code>, <code>set()</code></td>
+          <td>Any non-empty collection</td>
+        </tr>
+        <tr>
+          <td>No object instance is falsy unless its class defines that behavior</td>
+          <td>Any object instance by default</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 class="pylearn-subsection-title">and/or return values, not booleans</h3>
+    <p class="pylearn-body-text">
+      <code>and</code> and <code>or</code> return the value that determined the result. They do not automatically convert
+      the result to <code>True</code> or <code>False</code>.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">"admin" or "guest"    # → "admin"  (first truthy value)
+"" or "guest"         # → "guest"  (skips falsy, returns first truthy)
+None and "hello"      # → None     (first falsy value)
+5 and 10              # → 10       (both truthy, returns last evaluated)
+
+username = input_name or "Anonymous"
+config = user_config or DEFAULT_CONFIG</code></pre></div>
+
+    <h3 class="pylearn-subsection-title">not always returns bool</h3>
+    <p class="pylearn-body-text">
+      <code>not</code> converts the truthiness of a value into an actual <code>bool</code>.
+    </p>
+    <div class="pylearn-code-block"><pre><code class="language-python">not ""     # → True
+not 0      # → True
+not [1,2]  # → False
+type(not "")  # → <class 'bool'></code></pre></div>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>🐛 The Most Common Logical Operator Bug in Python</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python"># WRONG
+if user_role == "admin" or "superuser":  # ALWAYS True
+    grant_access()
+
+# Python evaluates it as:
+if (user_role == "admin") or ("superuser"):
+    grant_access()</code></pre></div>
+      <p>
+        <code>"superuser"</code> is a non-empty string, so it is always truthy. The condition always becomes True.
+      </p>
+      <div class="pylearn-code-block"><pre><code class="language-python"># CORRECT
+if user_role == "admin" or user_role == "superuser":
+    grant_access()
+
+# More Pythonic
+if user_role in ("admin", "superuser"):
+    grant_access()</code></pre></div>
+    </div>
+
+    <div class="pylearn-code-block"><pre><code class="language-python">def can_access_dashboard(user):
+    return user.is_authenticated and user.has_permission("view_dashboard")
+
+timeout = config.get("timeout") or 30  # fallback to 30 if missing/falsy
+
+show_beta_ui = user.is_staff or user.is_in_beta_group</code></pre></div>
+  </section>
+
+  <!-- ═══ SECTION 4: OPERATOR PRECEDENCE ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Operator Precedence</h2>
+    <p class="pylearn-body-text">
+      Precedence decides which operator runs first when an expression contains multiple operators. Associativity decides
+      how operators at the same level group when there are no parentheses.
+    </p>
+
+    <h3 class="pylearn-subsection-title">Precedence Table</h3>
+    <table class="pylearn-table">
+      <thead>
+        <tr>
+          <th>Level</th>
+          <th>Operators</th>
+          <th>Associativity</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td><code>()</code></td><td>N/A</td><td>Parentheses always win</td></tr>
+        <tr><td>2</td><td><code>**</code></td><td>Right → Left</td><td>Right-associative</td></tr>
+        <tr><td>3</td><td><code>+x</code>, <code>-x</code>, <code>~x</code></td><td>Right → Left</td><td>Unary operators</td></tr>
+        <tr><td>4</td><td><code>*</code>, <code>/</code>, <code>//</code>, <code>%</code></td><td>Left → Right</td><td>Same level</td></tr>
+        <tr><td>5</td><td><code>+</code>, <code>-</code></td><td>Left → Right</td><td>Same level</td></tr>
+        <tr><td>6</td><td><code>&lt;&lt;</code>, <code>&gt;&gt;</code></td><td>Left → Right</td><td>Bitwise shift</td></tr>
+        <tr><td>7</td><td><code>&amp;</code></td><td>Left → Right</td><td>Bitwise AND</td></tr>
+        <tr><td>8</td><td><code>^</code></td><td>Left → Right</td><td>Bitwise XOR</td></tr>
+        <tr><td>9</td><td><code>|</code></td><td>Left → Right</td><td>Bitwise OR</td></tr>
+        <tr><td>10</td><td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>, <code>==</code>, <code>!=</code>, <code>is</code>, <code>in</code></td><td>Left → Right</td><td>Comparisons</td></tr>
+        <tr><td>11</td><td><code>not</code></td><td>Right → Left</td><td>Logical NOT</td></tr>
+        <tr><td>12</td><td><code>and</code></td><td>Left → Right</td><td>Logical AND</td></tr>
+        <tr><td>13</td><td><code>or</code></td><td>Left → Right</td><td>Logical OR (lowest)</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="pylearn-subsection-title">Worked Example</h3>
+    <div class="pylearn-code-block"><pre><code class="language-python">result = 2 + 3 * 4 ** 2 - 8 // 3 % 5</code></pre></div>
+    <div class="pylearn-step-trace">
+      <p><strong>Step 1 — ** (right-assoc, highest):</strong> <code>2 + 3 * <mark>4 ** 2</mark> - 8 // 3 % 5</code></p>
+      <p>4 ** 2 = 16 → Expression becomes: <code>2 + 3 * 16 - 8 // 3 % 5</code></p>
+    </div>
+    <div class="pylearn-step-trace">
+      <p><strong>Step 2 — * (left-to-right):</strong> <code>2 + <mark>3 * 16</mark> - 8 // 3 % 5</code></p>
+      <p>3 * 16 = 48 → Expression becomes: <code>2 + 48 - 8 // 3 % 5</code></p>
+    </div>
+    <div class="pylearn-step-trace">
+      <p><strong>Step 3 — // (left-to-right):</strong> <code>2 + 48 - <mark>8 // 3</mark> % 5</code></p>
+      <p>8 // 3 = 2 → Expression becomes: <code>2 + 48 - 2 % 5</code></p>
+    </div>
+    <div class="pylearn-step-trace">
+      <p><strong>Step 4 — % (left-to-right):</strong> <code>2 + 48 - <mark>2 % 5</mark></code></p>
+      <p>2 % 5 = 2 → Expression becomes: <code>2 + 48 - 2</code></p>
+    </div>
+    <div class="pylearn-step-trace">
+      <p><strong>Step 5 — + (left-to-right):</strong> <code><mark>2 + 48</mark> - 2</code></p>
+      <p>2 + 48 = 50 → Expression becomes: <code>50 - 2</code></p>
+    </div>
+    <div class="pylearn-step-trace">
+      <p><strong>Step 6 — -:</strong> <code><mark>50 - 2</mark></code></p>
+      <p>50 - 2 = 48 → Final result: <code>48</code></p>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>Precedence pitfall</strong></p>
+      <p><code>not x == y</code> evaluates as <code>not (x == y)</code>, not as <code>(not x) == y</code>.</p>
+      <p>
+        Because <code>==</code> at precedence level 10 binds tighter than <code>not</code> at level 11.
+        If <code>x = 0</code> and <code>y = False</code>, then <code>not (x == y)</code> is False,
+        while <code>(not x) == y</code> is also False for a different reason. If <code>x = ""</code> and
+        <code>y = False</code>, <code>not (x == y)</code> is True, while <code>(not x) == y</code> is False.
+      </p>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p><strong>When in doubt, use parentheses.</strong></p>
+      <div class="pylearn-code-block"><pre><code class="language-python"># Before
+not x == y and a + b > c * 2
+# After
+(not (x == y)) and ((a + b) > (c * 2))
+
+# Before
+a or b and c
+# After
+a or (b and c)    # and binds tighter than or
+
+# Before
+2 ** -1
+# After
+2 ** (-1)         # make unary minus explicit</code></pre></div>
+    </div>
+  </section>
+
+  <!-- ═══ INTERACTIVE EXERCISE ENGINE ═══ -->
+  <div id="pylearn-exercise-engine" class="pylearn-exercise-engine">
+    <h2 class="pylearn-section-title">Production Challenges</h2>
+    <p class="pylearn-body-text">
+      Complete all 3 challenges. Uses the upgraded validation engine with safe token matching.
+      Mark complete unlocks when all succeed.
+    </p>
+
+    <!-- Challenge 1: Access Control -->
+    <div class="pylearn-card" data-quiz style="margin-bottom: 2rem;">
+      <h3>Challenge 1: Secure Access Control</h3>
+      <p class="pylearn-body-text">Write logic that grants dashboard access only if user is logged in, has permission, and not banned.</p>
+      <div style="display: flex; gap: 1rem; align-items: end; flex-wrap: wrap;">
+        <input type="text" data-rules="is_logged_in,has_permission,notis_banned" 
+               class="pylearn-input pylearn-code-input" placeholder="is_logged_in and has_permission and not is_banned"
+               style="flex: 1; min-width: 300px;">
+        <button data-submit class="pylearn-btn pylearn-btn--outline pylearn-btn--check">Check</button>
+      </div>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 2: Comparison Logic -->
+    <div class="pylearn-card" data-quiz style="margin-bottom: 2rem;">
+      <h3>Challenge 2: User Pass Logic</h3>
+      <p class="pylearn-body-text">User passes quiz if score >= 50 AND attempts < 3. Use data-hints for guidance.</p>
+      <div style="display: flex; gap: 1rem; align-items: end; flex-wrap: wrap;">
+        <input type="text" data-rules="score>=50,attempts<3" data-hints="Use >=,Use < for attempts,Use 'and'"
+               class="pylearn-input pylearn-code-input" placeholder="score >= 50 and attempts < 3">
+        <button data-submit class="pylearn-btn pylearn-btn--outline pylearn-btn--check">Check</button>
+      </div>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 3: Operator Precedence -->
+    <div class="pylearn-card" data-quiz style="margin-bottom: 2rem;">
+      <h3>Challenge 3: Fix Precedence</h3>
+      <p class="pylearn-body-text">Fix <code>2 + 3 * 4</code> to evaluate as <strong>(2 + 3) * 4</strong> = 20 (not 14).</p>
+      <div style="display: flex; gap: 1rem; align-items: end; flex-wrap: wrap;">
+        <input type="text" data-patterns="(2+3)*4,(2 + 3) * 4,(2+3)*4" 
+               class="pylearn-input pylearn-code-input" placeholder="(2 + 3) * 4">
+        <button data-submit class="pylearn-btn pylearn-btn--outline pylearn-btn--check">Check</button>
+      </div>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+  </div>
+</div>
+
+

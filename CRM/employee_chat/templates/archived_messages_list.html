@@ -1,0 +1,56 @@
+<div class="bg-white rounded shadow-sm divide-y">
+
+{% for msg in page_obj %}
+<div class="p-4 hover:bg-gray-50 transition">
+
+    <div class="text-sm text-gray-600 mb-1">
+        <strong>
+            {{ msg.sender.get_full_name|default:msg.sender.first_name }}
+        </strong>
+        <span class="ml-2 text-gray-400">
+            {{ msg.created_at|date:"d M Y, H:i" }}
+        </span>
+    </div>
+
+    <div class="text-gray-800 whitespace-pre-wrap break-words">
+        {% if msg.message %}
+            {{ msg.message }}
+        {% else %}
+            <span class="italic text-gray-400">Attachment</span>
+        {% endif %}
+    </div>
+
+</div>
+{% empty %}
+<div class="p-8 text-center text-gray-500">
+    No archived messages found.
+</div>
+{% endfor %}
+
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="mt-8 flex justify-center items-center gap-2 text-sm">
+
+    {% if page_obj.has_previous %}
+        <button onclick="loadArchivePage(1)"
+           class="px-3 py-1 border rounded hover:bg-gray-100">First</button>
+
+        <button onclick="loadArchivePage({{ page_obj.previous_page_number }})"
+           class="px-3 py-1 border rounded hover:bg-gray-100">Prev</button>
+    {% endif %}
+
+    <span class="px-4">
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+        <button onclick="loadArchivePage({{ page_obj.next_page_number }})"
+           class="px-3 py-1 border rounded hover:bg-gray-100">Next</button>
+
+        <button onclick="loadArchivePage({{ page_obj.paginator.num_pages }})"
+           class="px-3 py-1 border rounded hover:bg-gray-100">Last</button>
+    {% endif %}
+
+</div>
+{% endif %}

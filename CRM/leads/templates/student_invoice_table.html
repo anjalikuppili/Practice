@@ -1,0 +1,325 @@
+<div class="table-card {% if active_tab != 'student' %}d-none{% endif %}" id="studentTable">
+  <div class="table-responsive table-scroll table-scroll-student">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>Invoice Id</th>
+          <th>Student Details</th>
+          <th>Course</th>
+          <th>Approval Status</th>
+          <th>Payment Status</th>
+          <th>Payments</th>
+          <th>Action</th>
+        </tr>
+      </thead>  
+
+      <tbody>
+        {% for inv in student_invoices %}
+        <tr class="invoice-table-row"
+            data-id="{{ inv.id }}"
+            data-invoice-number="{{ inv.invoice_number }}"
+            data-type="{{ inv.invoice_type|default:'Student Invoice' }}"
+            data-name="{{ inv.client_name|default_if_none:'' }}"
+            data-email="{{ inv.client_email|default_if_none:'' }}"
+            data-phone="{{ inv.client_phone|default_if_none:'' }}"
+            data-total="{{ inv.total_amount }}"
+            data-paid="{{ inv.paid_amount }}"
+            data-pending="{{ inv.pending_amount }}"
+            data-status="{{ inv.payment_status|default_if_none:'' }}"
+            data-pdf-url="{% url 'invoice_pdf' inv.id %}"
+            data-delete-url="{% url 'delete_invoice' inv.id %}"
+            data-edit-url="{% url 'edit_invoice' inv.id %}"
+            data-view-target="#studentSummaryModal{{ inv.id }}"
+            data-edit-target="#studentEditModal{{ inv.id }}"
+            data-delete-target="#deleteModal{{ inv.id }}"
+            data-context-label="Course"
+            data-context="{{ inv.lead.client_course_interested|default_if_none:'' }}"
+            data-approval-status="{{ inv.approval_status|default_if_none:'' }}"
+            data-assignee="{{ inv.assigned_to.first_name }} {{ inv.assigned_to.last_name }}"
+            data-category="student">
+          <td>
+            <b class="text-primary">#{{ inv.invoice_number }}</b><br>
+          </td>
+
+          <td>
+            <strong>{{ inv.client_name }}</strong><br>
+            {{ inv.client_phone }}<br>
+            {{ inv.client_email }}
+          </td>
+
+          <td class="invoice-context">
+            {{ inv.lead.client_course_interested }}
+          </td>
+
+          <td>
+            Assigned to: <strong class="invoice-assignee">{{ inv.assigned_to.first_name }} {{ inv.assigned_to.last_name }}</strong><br>
+
+            {% if inv.approval_status == "Approved" %}
+            <span class="approval-status approval-approved">Approved</span>
+            {% elif inv.approval_status == "Pending" %}
+            <span class="approval-status approval-pending">Pending</span>
+            {% elif inv.approval_status == "Rejected" %}
+            <span class="approval-status approval-rejected">Rejected</span>
+            {% else %}
+            <span class="text-muted">{{ inv.approval_status }}</span>
+            {% endif %}
+          </td>
+
+          <td class="status-cell">
+            {% if inv.payment_status == "Paid" %}
+            <span class="status-paid status-badge">Paid</span>
+            {% elif inv.payment_status == "Partly Paid" %}
+            <span class="status-partly status-badge">Partly Paid</span>
+            {% else %}
+            <span class="status-notpaid status-badge">Not Paid</span>
+            {% endif %}
+          </td>
+
+          <td>
+            Total: <strong class="amount-total">{{ inv.total_amount }}</strong><br>
+            Paid: <strong class="amount-paid paid-amount">{{ inv.paid_amount }}</strong><br>
+            Pending: <strong class="amount-pending pending-amount">{{ inv.pending_amount }}</strong>
+          </td>
+
+          <td class="text-center action-icons">
+            <button class="btn btn-outline-primary btn-sm rounded-circle me-2" data-bs-toggle="modal"
+              data-bs-target="#studentSummaryModal{{ inv.id }}">
+              <i class="bi bi-eye"></i>
+            </button>
+
+            <button class="btn btn-outline-success btn-sm rounded-circle me-2" data-bs-toggle="modal"
+              data-bs-target="#studentEditModal{{ inv.id }}">
+              <i class="bi bi-pencil"></i>
+            </button>
+
+            <a href="{% url 'invoice_pdf' inv.id %}" class="btn btn-outline-danger btn-sm rounded-circle">
+              <i class="bi bi-file-earmark-pdf"></i>
+            </a>
+
+            {% if request.user.role == "admin" %}
+            <button class="btn btn-outline-danger btn-sm rounded-circle"
+                    data-bs-toggle="modal"
+                    data-bs-target="#deleteModal{{ inv.id }}"
+                    title="Delete Invoice">
+              <i class="bi bi-trash"></i>
+            </button>
+            {% else %}
+            <button class="btn btn-outline-secondary btn-sm rounded-circle copy-invoice-btn"
+                    title="Copy Invoice ID"
+                    data-invoice-number="{{ inv.invoice_number }}"
+                    data-client-name="{{ inv.client_name }}"
+                    data-payment-status="{{ inv.payment_status }}"
+                    data-total="{{ inv.total_amount }}">
+              <i class="bi bi-clipboard"></i>
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted">No student invoices found</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if context_page_obj.has_other_pages %}
+  <nav class="mt-3">
+    <ul class="pagination justify-content-center">
+
+      {% if context_page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link"
+           href="?page={{ context_page_obj.previous_page_number }}&tab=student&status={{ selected_status }}">
+          Previous
+        </a>
+      </li>
+      {% endif %}
+
+      <li class="page-item disabled">
+        <span class="page-link">
+          Page {{ context_page_obj.number }} of {{ context_page_obj.paginator.num_pages }}
+        </span>
+      </li>
+
+      {% if context_page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link"
+           href="?page={{ context_page_obj.next_page_number }}&tab=student&status={{ selected_status }}">
+          Next
+        </a>
+      </li>
+      {% endif %}
+
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+
+<div class="invoice-cards d-md-none {% if active_tab != 'student' %}d-none{% endif %}" data-source="#studentTable"></div>
+
+<!-- Student-specific Modals (Outside Table) -->
+{% for inv in student_invoices %}
+<div class="modal fade" id="studentSummaryModal{{ inv.id }}" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4">
+      <div class="modal-header invoice-modal-header">
+        <h6 class="modal-title">Student Invoice Summary #{{ inv.invoice_number }}</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <p><strong>Student Name:</strong> {{ inv.client_name }}</p>
+        <p><strong>Student Email:</strong> {{ inv.client_email }}</p>
+        <p><strong>Mobile Number:</strong> {{ inv.client_phone }}</p>
+        <p><strong>Course Interested:</strong> {{ inv.lead.client_course_interested }}</p>
+        <p><strong>Education:</strong> {{ inv.lead.client_educational_details }}</p>
+        <p><strong>Branch:</strong> {{ inv.branch }}</p>
+        <hr>
+        <h6 class="invoice-section-title">PAYMENT DETAILS</h6>
+        <hr>
+        <p><strong>Status:</strong> {{ inv.payment_status }}</p>
+        <p><strong>Total:</strong> &#8377;{{ inv.total_amount }}</p>
+        <p><strong>Paid:</strong> &#8377;{{ inv.paid_amount }}</p>
+        <p><strong>Pending:</strong> &#8377;{{ inv.pending_amount }}</p>
+        <p><strong>Approval Status :</strong> {{ inv.assigned_to.first_name }} {{ inv.assigned_to.last_name }} -
+          {{ inv.approval_status }}</p>
+        <hr>
+        <p><strong>Created Date:</strong> {{ inv.created_at|date:"d-m-Y h:i A" }}</p>
+        <p><strong>Last Updated:</strong> {{ inv.updated_at|date:"d-m-Y h:i A" }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="studentEditModal{{ inv.id }}" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4">
+      <div class="modal-header invoice-modal-header">
+        <h6 class="modal-title">Edit Student Invoice #{{ inv.invoice_number }}</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="{% url 'edit_invoice' inv.id %}" class="invoice-edit-form">
+        {% csrf_token %}
+
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Student Name</label>
+              <input type="text" class="form-control" name="client_name" value="{{ inv.client_name }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" name="client_email" value="{{ inv.client_email }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Phone</label>
+              <input type="text" class="form-control invoice-phone-input" name="client_phone"
+                value="{{ inv.client_phone }}" maxlength="10" minlength="10" pattern="[0-9]{10}" inputmode="numeric"
+                title="Contact number must be exactly 10 digits">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Assigned To</label>
+              <select name="employee" class="form-select">
+                <option value="">-- Select Employee --</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}" {% if inv.assigned_to and inv.assigned_to.id == emp.id %}selected{% endif %}>
+                  {{ emp.first_name }} {{ emp.last_name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Payment Mode</label>
+              <select name="payment_mode" class="form-select">
+                <option value="">-- Select Mode --</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Reference Number</label>
+              <input type="text" name="reference_number" class="form-control" placeholder="Txn ID / Cheque No / UTR">
+            </div>
+
+            <div class="col-md-6">
+              <!-- FIX START -->
+              <p class="fw-bold text-muted mb-1">
+                Status: <span class="status-display">{{ inv.payment_status }}</span>
+              </p>
+              <small class="text-muted">
+                Status is updated automatically based on payments.
+              </small>
+              <!-- FIX END -->
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Total Amount</label>
+              <input type="number" step="1" class="form-control" name="total_amount" value="{{ inv.total_amount }}">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Previous Paid</label>
+              <input type="number" class="form-control prev-paid" value="{{ inv.paid_amount }}"
+                data-base="{{ inv.paid_amount }}" readonly>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">New Payment</label>
+              <input type="number" name="new_payment_amount" step="0.01" class="form-control new-payment"
+                placeholder="Enter new amount">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Pending</label>
+              <input type="number" class="form-control pending-amount" value="{{ inv.pending_amount }}" readonly>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn w-100 invoice-submit-btn">Update Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteModal{{ inv.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-danger text-white">
+        <h6 class="modal-title">Confirm Delete</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <p class="mb-2">
+          Are you sure you want to delete invoice
+          <strong>{{ inv.invoice_number }} - {{ inv.client_name }}</strong>?
+        </p>
+        <p class="text-muted small">This action cannot be undone.</p>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <form method="POST" action="{% url 'delete_invoice' inv.id %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger px-4">Yes, Delete</button>
+        </form>
+        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endfor %}
+

@@ -1,0 +1,490 @@
+{% extends 'sidebar.html' %}
+{% block title %}Shifts{% endblock %}
+{% block content %}
+{% load static %}
+
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+/* ===== Layout Fix ===== */
+.container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+/* ===== Table Styling ===== */
+.shifts-table {
+    width: 100%;
+    margin-top: 20px;
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+/* Header */
+.shifts-table thead th {
+    background-color: #292C47;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+    padding: 12px;
+    border: 1px solid #dee2e6;
+}
+/* Body */
+.shifts-table tbody td {
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #dee2e6;
+    font-size: 14px;
+    color: #090909;
+}
+.shifts-table tbody tr:hover {
+    background-color: #f1f3f5;
+}
+
+/* Action buttons */
+button.warning,
+button.danger {
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+button.warning { color: blue; }
+button.danger { color: red; }
+
+button:hover {
+    opacity: 0.8;
+}
+@media (max-width: 768px) {
+
+  /* Hide table header */
+  .shifts-table thead {
+    display: none;
+  }
+
+  /* Make each row a card */
+  .shifts-table,
+  .shifts-table tbody,
+  .shifts-table tr,
+  .shifts-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .shifts-table tr {
+    background: #ffffff;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    border: 1px solid #e5e7eb;
+  }
+
+  .shifts-table td {
+    text-align: left;
+    padding: 6px 0;
+    border: none;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Add labels manually using nth-child */
+  .shifts-table td:nth-child(1)::before { content: "SL.NO"; }
+  .shifts-table td:nth-child(2)::before { content: "Code"; }
+  .shifts-table td:nth-child(3)::before { content: "Name"; }
+  .shifts-table td:nth-child(4)::before { content: "In Time"; }
+  .shifts-table td:nth-child(5)::before { content: "Out Time"; }
+  .shifts-table td:nth-child(6)::before { content: "Hours"; }
+  .shifts-table td:nth-child(7)::before { content: "Grace"; }
+  .shifts-table td:nth-child(8)::before { content: "Actions"; }
+
+  .shifts-table td::before {
+    font-weight: 600;
+    color: #64748b;
+  }
+
+  /* Actions alignment */
+  .shifts-table td:last-child {
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .shifts-table td:last-child::before {
+    display: none;
+  }
+}
+/* ================= DARK MODE ONLY ================= */
+@media (prefers-color-scheme: dark) {
+
+    body {
+        background: #0f172a !important;
+        color: #f8fafc !important;
+    }
+
+   
+
+    h3,
+    #totalShifts {
+        color: #f8fafc !important;
+    }
+
+    /* Add Shift Button */
+    .btn[onclick="openShiftModal()"] {
+        background: #2563eb !important;
+        color: #fff !important;
+        border: none !important;
+    }
+
+    /* Table Wrapper */
+    .shifts-table {
+        background: #111827 !important;
+        border: 1px solid #334155 !important;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+    }
+
+    /* Table Header */
+    .shifts-table thead th {
+        background: #31405a !important;
+        color: #f8fafc !important;
+        border-color: #334155 !important;
+    }
+
+    /* Table Body */
+    .shifts-table tbody td {
+        background: #111827 !important;
+        color: #e5e7eb !important;
+        border-color: #334155 !important;
+    }
+
+    .shifts-table tbody tr:hover {
+        background: #1e293b !important;
+    }
+
+    .table-striped tbody tr:nth-of-type(odd) td {
+        background: #172033 !important;
+    }
+
+    /* Action icons */
+    button.warning {
+        color: #60a5fa !important;
+    }
+
+    button.danger {
+        color: #f87171 !important;
+    }
+
+    /* Modal */
+    .modal-content {
+        background: #111827 !important;
+        color: #f8fafc !important;
+        border: 1px solid #334155 !important;
+    }
+
+    .modal-header {
+        background: #354764 !important;
+        border-bottom: 1px solid #334155 !important;
+    }
+
+    .modal-title {
+        color: #fff !important;
+    }
+
+    .modal-body label {
+        color: #e2e8f0 !important;
+    }
+
+    /* Inputs */
+    .form-control {
+        background: #1e293b !important;
+        color: #f8fafc !important;
+        border: 1px solid #334155 !important;
+    }
+
+    .form-control::placeholder {
+        color: #94a3b8 !important;
+    }
+
+    .form-control:focus {
+        background: #1e293b !important;
+        color: #fff !important;
+        border-color: #2563eb !important;
+        box-shadow: 0 0 0 0.15rem rgba(37,99,235,.25) !important;
+    }
+
+    /* Save button */
+    .modal-footer .btn {
+        background: #2563eb !important;
+        color: #fff !important;
+    }
+
+    /* Mobile cards */
+    @media (max-width: 768px) {
+        .shifts-table tr {
+            background: #111827 !important;
+            border: 1px solid #334155 !important;
+            box-shadow: 0 8px 20px rgba(0,0,0,.35);
+        }
+
+        .shifts-table td {
+            color: #e5e7eb !important;
+        }
+
+        .shifts-table td::before {
+            color: #94a3b8 !important;
+        }
+    }
+}
+</style>
+<div class="container-fluid">
+  <h3 style="text-align: center; color: #292C47;">SHIFTS</h3>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span id="totalShifts" class="fw-bold">Total Shifts: {{ shifts|length }}</span>
+    <button class="btn" onclick="openShiftModal()" style="background-color: #292C47; color: white;">
+        <i class="bi bi-plus"></i> Add Shift
+    </button>
+  </div>
+
+  <div class="table-responsive shifts-table-wrapper">
+    <table class="table table-bordered table-striped table-hover shifts-table">
+        <thead>
+            <tr>
+                <th>SL.NO</th>
+                <th>SHIFT CODE</th>
+                <th>SHIFT NAME</th>
+                <th>IN TIME</th>
+                <th>OUT TIME</th>
+                <th>SHIFT HOURS</th>
+                <th>GRACE PERIOD</th>
+                <th>ACTIONS</th>
+            </tr>
+        </thead>
+        <tbody id="shiftsTableBody"></tbody>
+    </table>
+  </div>
+
+
+  <!-- Modal -->
+  <div class="modal fade" id="shiftModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header" style="background-color: #292C47; color: white;">
+          <h5 class="modal-title" id="modalTitle" >Add Shift</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        
+        <div class="modal-body">
+          <form id="shiftForm">
+            <input type="hidden" id="shiftId">
+            <div class="mb-3">
+              <label for="shiftCode" class="form-label">Shift Code</label>
+              <input type="text" class="form-control" id="shiftCode" placeholder="Enter Shift Code" required>
+            </div>
+            <div class="mb-3">
+              <label for="shiftName" class="form-label">Shift Name</label>
+              <input type="text" class="form-control" id="shiftName" placeholder="Enter Shift Name" required>
+            </div>
+            <div class="mb-3">
+              <label for="inTime" class="form-label">In Time</label>
+              <input type="time" class="form-control" id="inTime" required>
+            </div>
+            <div class="mb-3">
+              <label for="outTime" class="form-label">Out Time</label>
+              <input type="time" class="form-control" id="outTime" required>
+            </div>
+            <div class="mb-3"> 
+              <label for="gracePeriod" class="form-label">Grace Period (minutes)</label>
+              <input type="number" class="form-control" id="gracePeriod" min="0" value="120">
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" style="background-color: #292C47; color: white;" onclick="saveShift()">Save Shift</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<script>
+let shifts = [];
+let shiftModal;
+
+document.addEventListener('DOMContentLoaded', function() {
+  shiftModal = new bootstrap.Modal(document.getElementById('shiftModal'));
+  fetchShifts();
+});
+
+function getCSRFToken() {
+  const tokenElement = document.querySelector('[name=csrfmiddlewaretoken]');
+  return tokenElement ? tokenElement.value : '';
+}
+
+// Fetch shifts list
+async function fetchShifts() {
+  try {
+    const response = await fetch('/shifts/operations/', {
+      method: 'GET',
+      headers: {
+        'X-CSRFToken': getCSRFToken(),
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+
+    const data = await response.json();
+    shifts = data.shifts || [];
+    renderShifts();
+  } catch (error) {
+    console.error('Fetch error:', error);
+  }
+}
+
+function renderShifts() {
+  const tbody = document.getElementById('shiftsTableBody');
+  tbody.innerHTML = '';
+
+  shifts.forEach((shift, index) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${shift.code}</td>
+      <td>${shift.name}</td>
+      <td>${shift.in_time}</td>
+      <td>${shift.out_time}</td>
+      <td>${shift.hours}</td>
+      <td>${shift.grace_period_minutes}</td>
+      <td>
+        <button class="warning" onclick="openShiftModal(${shift.id})"><i class="fas fa-edit"></i></button>
+        <button class="danger" onclick="deleteShift(${shift.id})"><i class="fas fa-trash-alt"></i></button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  document.getElementById('totalShifts').textContent = `Total Shifts: ${shifts.length}`;
+}
+
+function openShiftModal(shiftId = null) {
+  const form = document.getElementById('shiftForm');
+  form.reset();
+
+  if (shiftId) {
+    const shift = shifts.find(s => s.id === shiftId);
+    if (shift) {
+      document.getElementById('modalTitle').textContent = 'Edit Shift';
+      document.getElementById('shiftId').value = shift.id;
+      document.getElementById('shiftCode').value = shift.code;
+      document.getElementById('shiftName').value = shift.name;
+      document.getElementById('inTime').value = shift.in_time;
+      document.getElementById('outTime').value = shift.out_time;
+      document.getElementById('gracePeriod').value = shift.grace_period_minutes;
+    }
+  } else {
+    document.getElementById('modalTitle').textContent = 'Add Shift';
+  }   
+
+  shiftModal.show();
+}
+
+async function saveShift() {
+  const id = document.getElementById('shiftId').value;
+  const payload = {
+    code: document.getElementById('shiftCode').value,
+    name: document.getElementById('shiftName').value,
+    in_time: document.getElementById('inTime').value,
+    out_time: document.getElementById('outTime').value,
+    grace_period_minutes: parseInt(document.getElementById('gracePeriod').value) || 0
+  };
+  payload.hours = calculateHours(payload.in_time, payload.out_time);
+
+  try {
+    const method = id ? 'PUT' : 'POST';
+    const body = id ? { id, ...payload } : payload;
+
+    const response = await fetch('/shifts/operations/', {
+      method: method,
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCSRFToken(),
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify(body)
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Save failed');
+
+    shiftModal.hide();
+
+    Swal.fire({
+      icon: 'success',
+      title: id ? 'Updated!' : 'Added!',
+      text: id ? 'Shift updated successfully' : 'Shift added successfully',
+      confirmButtonColor: '#292C47'
+    });
+
+    await fetchShifts();
+
+  } catch (error) {
+    console.error('Save error:', error);
+    alert(error.message);
+  }
+}
+
+async function deleteShift(id) {
+  const result = await Swal.fire({
+  title: 'Are you sure?',
+  text: "You won't be able to revert this!",
+  icon: 'warning',
+  showCancelButton: true,
+  confirmButtonColor: '#d33',
+  cancelButtonColor: '#6c757d',
+  confirmButtonText: 'Yes, delete it!'
+});
+
+if (!result.isConfirmed) return;
+  try {
+    const response = await fetch('/shifts/operations/', {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': getCSRFToken(),
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify({ id })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Delete failed');
+    Swal.fire({
+      icon: 'success',
+      title: 'Deleted!',
+      text: 'Shift deleted successfully',
+      confirmButtonColor: '#292C47'
+    });
+    await fetchShifts();
+  } catch (error) {
+    console.error('Delete error:', error);
+  }
+}
+
+function calculateHours(inTime, outTime) {
+  const start = new Date(`2000/01/01 ${inTime}`);
+  const end = new Date(`2000/01/01 ${outTime}`);
+  if (end < start) end.setDate(end.getDate() + 1);
+  const diff = end - start;
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return `${h}h:${m.toString().padStart(2, '0')}m`;
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{% endblock %}

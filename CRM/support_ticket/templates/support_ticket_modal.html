@@ -1,0 +1,104 @@
+<!-- =========================
+     SUPPORT TICKET MODAL
+========================= -->
+ 
+<div id="summaryModal" class="modal" style="display:none;">
+  <div class="modal-content" id="modalContent">
+ 
+    <!-- HEADER -->
+    <div class="top-row">
+      <h4 class="modal-heading">TICKET DETAILS</h4>
+      <span class="modal-close" onclick="closeModal()">&times;</span>
+    </div>
+ 
+    <hr>
+ 
+    <!-- BODY -->
+    <div class="modal-body-row">
+ 
+      <!-- LEFT : MEDIA -->
+      <div class="modal-left">
+        <div id="ticketMedia" class="ticket-media">
+          <!-- Image / Placeholder injected by JS -->
+        </div>
+ 
+        <div id="mediaActions" class="media-actions">
+          <!-- Download / Open actions injected by JS -->
+        </div>
+      </div>
+ 
+      <!-- RIGHT : DETAILS -->
+      <div class="modal-right">
+ 
+        <!-- TITLE + BADGES -->
+        <div class="modal-header-row">
+          <h2 id="ticketSubject" class="modal-title"></h2>
+          <span id="statusBadge" class="status-pill">Status</span>
+          <span id="priorityBadge" class="badge">Priority</span>
+        </div>
+ 
+        <!-- INFO GRID -->
+        <div class="info-grid">
+ 
+          <div class="full-row">
+            <strong>Category:</strong>
+            <span id="category"></span>
+          </div>
+ 
+          <div>
+            <strong>Created By:</strong>
+            <span id="createdBy"></span>
+          </div>
+ 
+          <div>
+            <strong>Contact:</strong>
+            <span id="contact"></span>
+          </div>
+ 
+          <div>
+            <strong>Assigned To:</strong>
+            <span id="assignedTo"></span>
+          </div>
+ 
+          <div>
+            <strong>Department:</strong>
+            <span id="department"></span>
+          </div>
+ 
+          <div>
+            <strong>Location:</strong>
+            <span id="location"></span>
+          </div>
+ 
+        </div>
+ 
+        <!-- DETAILS -->
+        <div class="details-block">
+          <h3>Details</h3>
+          <div id="fullDetails"></div>
+        </div>
+ 
+        <!-- QUICK ACTIONS -->
+        <div class="quick-actions">
+          <button class="action-btn" id="callBtn" style="display:none;">Call</button>
+          <button class="action-btn" id="emailBtn" style="display:none;">Email</button>
+          <a class="action-btn" id="downloadBtn" style="display:none;" target="_blank" rel="noopener">
+            Download Attachment
+          </a>
+          <button class="action-btn" id="copyLinkBtn">Copy Ticket Link</button>
+        </div>
+ 
+      </div>
+    </div>
+ 
+    <hr>
+ 
+    <!-- FOOTER META -->
+    <div class="meta-line">
+      <span id="ticketId"></span> •
+      <span id="dateCreated"></span> •
+      <span id="lastUpdated"></span>
+    </div>
+ 
+  </div>
+</div>

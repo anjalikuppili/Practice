@@ -1,0 +1,274 @@
+{% extends 'sidebar.html' %}
+{% block title %} Employee Dashboard {% endblock %}
+{% load static %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/dashboard_employee.css' %}?v=4">
+
+<!-- =========================
+     SAFE DATA (FOR JS)
+========================= -->
+<script id="attendanceData" type="application/json">{{ attendance_data|safe }}</script>
+<script id="projectStats"   type="application/json">{{ project_stats|safe }}</script>
+
+<!-- Dashboard meta for JS logic -->
+<script id="dashMeta" type="application/json">{
+  "totalTasks":     {{ total_tasks|default:0 }},
+  "completedTasks": {{ completed_tasks|default:0 }},
+  "pendingTasks":   {{ incomplete_tasks|default:0 }},
+  "shiftIn":        "{% if shift %}{{ shift.in_time|time:'H:i' }}{% endif %}",
+  "shiftOut":       "{% if shift %}{{ shift.out_time|time:'H:i' }}{% endif %}",
+  "entryTime":      "{{ entry_time|default:'' }}",
+  "fromDate":       "{{ start_date|date:'Y-m-d' }}",
+  "toDate":         "{{ end_date|date:'Y-m-d' }}"
+}</script>
+
+<!-- ================================================
+     PAGE SHELL
+================================================ -->
+<div class="ed-root">
+
+  <!-- ── GREETING BAR ── -->
+  <header class="ed-greeting">
+    <div class="ed-greeting__left">
+      <p class="ed-greeting__label" id="greetingText"
+         data-name="{{ request.user.first_name }}">Hello</p>
+      <p class="ed-greeting__quote" id="quoteText"></p>
+    </div>
+    <div class="ed-greeting__right">
+      <div class="ed-clock">
+        <span class="ed-clock__time" id="currentTime">--:--</span>
+        <span class="ed-clock__date" id="currentDate"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── FOCUS ALERTS ── -->
+  <div id="alertStrip" class="ed-alerts" aria-live="polite"></div>
+
+  <!-- ================================================
+       MAIN GRID: LEFT + RIGHT
+  ================================================ -->
+  <div class="ed-layout">
+
+    <!-- ════════════════════════════════
+         LEFT COLUMN
+    ════════════════════════════════ -->
+    <main class="ed-main">
+
+      <!-- ── TODAY SNAPSHOT ── -->
+      <section class="ed-section">
+        <h2 class="ed-section__title">Today's Snapshot</h2>
+        <div class="ed-kpi-grid">
+
+          <div class="ed-kpi ed-kpi--blue">
+            <div class="ed-kpi__body">
+              <span class="ed-kpi__value">{{ total_tasks|default:0 }}</span>
+              <span class="ed-kpi__label">Total Tasks</span>
+            </div>
+            <div class="ed-kpi__icon">
+              <i class="bi bi-list-task"></i>
+            </div>
+          </div>
+
+          <div class="ed-kpi ed-kpi--amber">
+            <div class="ed-kpi__body">
+              <span class="ed-kpi__value">{{ incomplete_tasks|default:0 }}</span>
+              <span class="ed-kpi__label">Pending Tasks</span>
+            </div>
+            <div class="ed-kpi__icon">
+              <i class="bi bi-hourglass-split"></i>
+            </div>
+          </div>
+
+          <div class="ed-kpi ed-kpi--emerald">
+            <div class="ed-kpi__body">
+              <span class="ed-kpi__value">{{ completed_tasks|default:0 }}</span>
+              <span class="ed-kpi__label">Completed</span>
+            </div>
+            <div class="ed-kpi__icon">
+              <i class="bi bi-check2-circle"></i>
+            </div>
+          </div>
+
+          <div class="ed-kpi ed-kpi--slate">
+            <div class="ed-kpi__body">
+              <span class="ed-kpi__value">{{ overdue_tasks|default:0 }}</span>
+              <span class="ed-kpi__label">Overdue Tasks</span>
+            </div>
+            <div class="ed-kpi__icon">
+              <i class="bi bi-briefcase"></i>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── PERFORMANCE ── -->
+      <section class="ed-section">
+        <h2 class="ed-section__title">Performance</h2>
+        <div class="ed-perf-grid">
+
+          <!-- Completion ring -->
+          <div class="ed-perf-card">
+            <div class="ed-perf-ring">
+              <svg viewBox="0 0 64 64" class="ed-ring-svg">
+                <circle class="ed-ring-track" cx="32" cy="32" r="26"/>
+                <circle class="ed-ring-fill ed-ring-fill--emerald"
+                        cx="32" cy="32" r="26"
+                        id="completionRing"
+                        stroke-dasharray="163"
+                        stroke-dashoffset="163"/>
+              </svg>
+              <span class="ed-ring-label" id="completionPct">0%</span>
+            </div>
+            <div class="ed-perf-card__text">
+              <strong>Completion</strong>
+              <small>{{ completed_tasks }} of {{ total_tasks }} done</small>
+            </div>
+          </div>
+
+          <!-- Pending ring -->
+          <div class="ed-perf-card">
+            <div class="ed-perf-ring">
+              <svg viewBox="0 0 64 64" class="ed-ring-svg">
+                <circle class="ed-ring-track" cx="32" cy="32" r="26"/>
+                <circle class="ed-ring-fill ed-ring-fill--amber"
+                        cx="32" cy="32" r="26"
+                        id="pendingRing"
+                        stroke-dasharray="163"
+                        stroke-dashoffset="163"/>
+              </svg>
+              <span class="ed-ring-label" id="pendingPct">0%</span>
+            </div>
+            <div class="ed-perf-card__text">
+              <strong>Pending</strong>
+              <small>{{ incomplete_tasks }} tasks open</small>
+            </div>
+          </div>
+
+          <!-- Leaves stat -->
+          <div class="ed-perf-stat">
+            <i class="bi bi-calendar-check ed-perf-stat__icon ed-perf-stat__icon--blue"></i>
+            <div>
+              <span class="ed-perf-stat__val">{{ approved|default:0 }}</span>
+              <span class="ed-perf-stat__label">Leaves Taken</span>
+            </div>
+          </div>
+
+          <!-- Experience stat -->
+          <div class="ed-perf-stat">
+            <i class="bi bi-award ed-perf-stat__icon ed-perf-stat__icon--emerald"></i>
+            <div>
+              <span class="ed-perf-stat__val"
+                    id="experience"
+                    data-join="{{ user.join_date|date:'Y-m-d' }}">—</span>
+              <span class="ed-perf-stat__label">Experience</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ── ATTENDANCE CHART ── -->
+      <section class="ed-section">
+        <div class="ed-chart-header">
+          <h2 class="ed-section__title">Logged Hours</h2>
+          <div class="ed-filters">
+            <input id="fromDateInput" class="ed-select" type="date" aria-label="From date"
+                   value="{{ start_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+            <input id="toDateInput" class="ed-select" type="date" aria-label="To date"
+                   value="{{ end_date|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+          </div>
+        </div>
+        <div id="attendanceLegend" class="ed-legend"></div>
+        <div class="ed-chart-wrap">
+          <canvas id="attendanceChart"></canvas>
+        </div>
+        <p class="ed-chart-insight" id="attendanceInsight"></p>
+      </section>
+
+    </main>
+
+    <!-- ════════════════════════════════
+         RIGHT SMART PANEL
+    ════════════════════════════════ -->
+    <aside class="ed-panel">
+
+      <!-- Work status badge -->
+      <div class="ed-panel__block">
+        <p class="ed-panel__label">Work Status</p>
+        <div class="ed-status-badge" id="workStatusBadge">
+          <i class="bi bi-circle-fill ed-status-badge__dot"></i>
+          <span id="workStatusText">Checking…</span>
+        </div>
+      </div>
+
+      <!-- Shift info -->
+      <div class="ed-panel__block">
+        <p class="ed-panel__label">Shift</p>
+        <div class="ed-shift-times">
+          {% if shift %}
+            <span><i class="bi bi-box-arrow-in-right"></i> {{ shift.in_time|time:"h:i A" }}</span>
+            <span class="ed-shift-times__sep">→</span>
+            <span><i class="bi bi-box-arrow-right"></i> {{ shift.out_time|time:"h:i A" }}</span>
+          {% else %}
+            <span class="ed-muted">Not Assigned</span>
+          {% endif %}
+        </div>
+
+        <!-- Shift progress bar -->
+        <div class="ed-progress-track">
+          <div class="ed-progress-fill" id="shiftProgress" style="width:0%"></div>
+        </div>
+        <div class="ed-progress-meta">
+          <span id="shiftElapsed">--</span>
+          <span id="shiftRemain">--</span>
+        </div>
+      </div>
+
+      <!-- Entry time -->
+      <div class="ed-panel__block">
+        <p class="ed-panel__label">Entry Time</p>
+        <p class="ed-panel__value">{{ entry_time|default:"Not recorded" }}</p>
+      </div>
+
+      <!-- Task summary mini -->
+      <div class="ed-panel__block">
+        <p class="ed-panel__label">Task Summary</p>
+        <div class="ed-task-summary">
+          <div class="ed-task-bar-wrap">
+            <span class="ed-task-bar-label">Done</span>
+            <div class="ed-task-bar">
+              <div class="ed-task-bar__fill ed-task-bar__fill--done" id="taskBarDone"></div>
+            </div>
+            <span class="ed-task-bar-count">{{ completed_tasks }}</span>
+          </div>
+          <div class="ed-task-bar-wrap">
+            <span class="ed-task-bar-label">Open</span>
+            <div class="ed-task-bar">
+              <div class="ed-task-bar__fill ed-task-bar__fill--open" id="taskBarOpen"></div>
+            </div>
+            <span class="ed-task-bar-count">{{ incomplete_tasks }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insight message -->
+      <div class="ed-insight" id="insightMsg" aria-live="polite">
+        <i class="bi bi-lightbulb ed-insight__icon"></i>
+        <span id="insightText">Calculating your day…</span>
+      </div>
+
+    </aside>
+
+  </div><!-- /.ed-layout -->
+</div><!-- /.ed-root -->
+
+{% endblock %}
+
+{% block page_js %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script defer src="{% static 'js/dashboard_employee.js' %}?v=4"></script>
+{% endblock %}

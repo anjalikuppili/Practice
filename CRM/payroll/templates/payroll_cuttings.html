@@ -1,0 +1,157 @@
+{% extends "sidebar.html" %}
+{% block content %}
+
+<div class="container py-4">
+  <h3 class="text-body-emphasis">
+    Payroll Cuttings -
+    {% if employee %}
+      {{ employee.first_name }} {{ employee.last_name }}
+    {% else %}
+      Select Employee
+    {% endif %}
+  </h3>
+
+  <div class="row g-3 align-items-end mt-3">
+    <div class="col-md-6 col-lg-4">
+      <label for="employeeSelect" class="form-label">Employee</label>
+      <select id="employeeSelect" class="form-select" onchange="redirectPayrollCuttings(this)">
+        <option value="">Select Employee</option>
+        {% for emp in employees %}
+        <option value="{{ emp.id }}" {% if employee and employee.id == emp.id %}selected{% endif %}>
+          {{ emp.first_name }} {{ emp.last_name }}{% if emp.employee_code %} ({{ emp.employee_code }}){% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <form
+    method="get"
+    class="row g-2 align-items-end mt-3"
+    action="{% if employee %}{% url 'payroll_cuttings_view' employee.id %}{% else %}{% url 'payroll_cuttings_view_all' %}{% endif %}"
+  >
+    <input type="hidden" id="month" name="month" value="{{ month }}">
+    <input type="hidden" id="year" name="year" value="{{ year }}">
+    <div class="col-md-4">
+      <label for="search" class="form-label">Search</label>
+      <input type="text" class="form-control" id="search" name="search" value="{{ search }}" placeholder="Name or Empcode">
+    </div>
+    <div class="col-md-3">
+      <label for="from_date" class="form-label">From Date</label>
+      <input type="date" class="form-control" id="from_date" name="from_date" value="{{ from_date }}">
+    </div>
+    <div class="col-md-3">
+      <label for="to_date" class="form-label">To Date</label>
+      <input type="date" class="form-control" id="to_date" name="to_date" value="{{ to_date }}">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Apply</button>
+    </div>
+  </form>
+
+  {% if not employee %}
+  <div class="alert alert-info mt-3" role="alert">
+    Select an employee from the dropdown above to view payroll cuttings. Your search and date filters will stay with the selected employee.
+  </div>
+  {% else %}
+  <div class="table-responsive">
+    <table class="table table-bordered mt-3 align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Employee</th>
+          <th>Date</th>
+          <th>IN</th>
+          <th>OUT</th>
+          <th>Status</th>
+          <th>Cut</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in page_obj %}
+        <tr>
+          <td>{{ r.employee_name }}</td>
+          <td>{{ r.date }}</td>
+          <td>{{ r.in }}</td>
+          <td>{{ r.out }}</td>
+          <td>{{ r.final_status }}</td>
+          <td>
+            {% if r.reason == "Paid Leave" %}
+              0 (PL)
+            {% else %}
+              {{ r.cut_amount|floatformat:2 }}
+            {% endif %}
+          </td>
+          <td>{{ r.reason }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-body-secondary py-4">
+            No payroll cuttings found for the selected filters.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mt-3">
+    <div>
+      {% if page_obj.has_previous %}
+      <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if filter_query %}&{{ filter_query }}{% endif %}">Previous</a>
+      {% else %}
+      <span class="btn btn-outline-secondary btn-sm disabled">Previous</span>
+      {% endif %}
+    </div>
+    <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    <div>
+      {% if page_obj.has_next %}
+      <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if filter_query %}&{{ filter_query }}{% endif %}">Next</a>
+      {% else %}
+      <span class="btn btn-outline-secondary btn-sm disabled">Next</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="alert alert-warning mt-3">
+    <p><strong>Total Cut:</strong> {{ total_cut }}</p>
+    <p><strong>Early Logout:</strong> {{ early_logout_total }}</p>
+    <p><strong>Absent Days:</strong> {{ absent_days }}</p>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  function redirectPayrollCuttings(selectElement) {
+    const employeeId = selectElement.value;
+    const params = new URLSearchParams();
+    const searchInput = document.getElementById("search");
+    const fromDateInput = document.getElementById("from_date");
+    const toDateInput = document.getElementById("to_date");
+    const monthInput = document.getElementById("month");
+    const yearInput = document.getElementById("year");
+    const baseUrl = "{% url 'payroll_cuttings_view_all' %}";
+
+    if (searchInput && searchInput.value) {
+      params.set("search", searchInput.value);
+    }
+    if (fromDateInput && fromDateInput.value) {
+      params.set("from_date", fromDateInput.value);
+    }
+    if (toDateInput && toDateInput.value) {
+      params.set("to_date", toDateInput.value);
+    }
+    if (monthInput && monthInput.value) {
+      params.set("month", monthInput.value);
+    }
+    if (yearInput && yearInput.value) {
+      params.set("year", yearInput.value);
+    }
+
+    const targetUrl = employeeId ? `${baseUrl}${employeeId}/` : baseUrl;
+    const queryString = params.toString();
+    window.location.href = queryString ? `${targetUrl}?${queryString}` : targetUrl;
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base_pylearn.html" %}
+{% load static %}
+
+{% block pylearn_title %}{{ lesson.title }}{% endblock %}
+
+{% block pylearn_content %}
+<article class="pylearn-lesson" data-lesson-slug="{{ lesson.slug }}" data-lesson-order="{{ lesson.order }}">
+
+  <!-- ── Lesson header ── -->
+  <header class="pylearn-lesson__header">
+    <div class="pylearn-lesson__meta">
+      <span class="pylearn-tag">Lesson {{ lesson.order|add:1 }}</span>
+      {% if lesson.estimated_minutes %}
+      <span class="pylearn-tag pylearn-tag--dim">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M6 3v3l2 1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        {{ lesson.estimated_minutes }} min
+      </span>
+      {% endif %}
+      <span class="pylearn-tag pylearn-tag--success"
+            data-pylearn-completed-badge
+            {% if not progress.completed %}hidden{% endif %}>Completed &#10003;</span>
+    </div>
+
+    <h1 class="pylearn-lesson__title">{{ lesson.title }}</h1>
+
+    {% if lesson.description %}
+    <p class="pylearn-lesson__desc">{{ lesson.description }}</p>
+    {% endif %}
+  </header>
+
+  <!-- ── Lesson body: delegate to per-lesson content template ── -->
+  <div class="pylearn-lesson__body">
+    {% block lesson_content %}
+      {% if lesson_template %}
+      {% include lesson_template %}
+      {% else %}
+      <div class="pylearn-card">
+        <h2>Content not available</h2>
+      </div>
+      {% endif %}
+    {% endblock %}
+  </div>
+
+  <!-- ── Lesson footer: prev / next / mark complete ── -->
+  <footer class="pylearn-lesson__footer">
+    <div class="pylearn-lesson__nav">
+      {% if prev_lesson %}
+      <a class="pylearn-btn pylearn-btn--outline"
+         href="{% url 'pylearn:lesson' slug=prev_lesson.slug %}">
+        ← {{ prev_lesson.title }}
+      </a>
+      {% else %}
+      <span></span>
+      {% endif %}
+
+      <form method="post"
+            action="{% url 'pylearn:lesson' slug=lesson.slug %}"
+            data-complete-url="{% url 'pylearn:mark_complete' slug=lesson.slug %}"
+            class="pylearn-complete-form">
+        {% csrf_token %}
+        {% if progress.completed %}
+          {% if next_lesson %}
+          <a class="pylearn-btn pylearn-btn--primary"
+             href="{% url 'pylearn:lesson' slug=next_lesson.slug %}">
+            Next Lesson →
+          </a>
+          {% else %}
+          <span class="pylearn-tag pylearn-tag--success pylearn-course-complete-tag">
+            🎉 Course complete!
+          </span>
+          {% endif %}
+        {% else %}
+        <button type="submit" id="mark-complete-btn" class="pylearn-btn pylearn-btn--primary pylearn-complete-btn">
+          Mark complete &amp; continue →
+        </button>
+        {% endif %}
+      </form>
+    </div>
+  </footer>
+
+</article>
+{% endblock %}

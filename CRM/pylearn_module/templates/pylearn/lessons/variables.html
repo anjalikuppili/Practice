@@ -1,0 +1,301 @@
+<div class="pylearn-lesson-content">
+  <p class="pylearn-lesson__intro">
+    Welcome to your first real programming concept! Today, we're talking about <strong>Variables</strong>.
+  </p>
+
+  <section class="pylearn-lesson-section">
+    <h2>What is a variable?</h2>
+    <p>
+      Think of a variable as a <strong>box with a label</strong>. You can put data inside the box, and whenever you need that data, you just look at the label.
+    </p>
+
+    <div class="pylearn-code-block" style="margin: 1.5rem 0;">
+      <pre><code>name = "John"
+age = 25</code></pre>
+    </div>
+
+    <div class="pylearn-visual-block pylearn-card" style="background: rgba(255,255,255,0.05); padding: 1.5rem; text-align: center;">
+      <div style="display: flex; gap: 3rem; align-items: center; justify-content: center; font-size: 1.25rem; font-family: monospace;">
+        <div style="background: rgba(0,0,0,0.2); padding: 0.5rem 1rem; border-radius: 6px; border: 1px dashed var(--pylearn-accent);"><span style="color: var(--pylearn-accent);">name</span> &rarr; "John"</div>
+        <div style="background: rgba(0,0,0,0.2); padding: 0.5rem 1rem; border-radius: 6px; border: 1px dashed var(--pylearn-accent);"><span style="color: var(--pylearn-accent);">age</span> &rarr; 25</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pylearn-lesson-section" style="margin-top: 2rem;">
+    <h2>More Examples</h2>
+    <p>Variables can store different types of data. Here are the most common ones:</p>
+    <div class="pylearn-code-block" style="margin: 1.5rem 0;">
+      <pre><code>name = "John"       <span style="color: rgba(255,255,255,0.4);"># Text (String)</span>
+age = 25            <span style="color: rgba(255,255,255,0.4);"># Whole Number (Integer)</span>
+price = 99.5        <span style="color: rgba(255,255,255,0.4);"># Decimal (Float)</span>
+is_active = True    <span style="color: rgba(255,255,255,0.4);"># Yes/No (Boolean)</span></code></pre>
+    </div>
+  </section>
+
+  <section class="pylearn-lesson-section" style="margin-top: 2rem;">
+    <h2>Naming Rules (The DO's)</h2>
+    <ul class="pylearn-list" style="line-height: 1.8;">
+      <li>Must start with a <strong>letter</strong> or an <strong>underscore</strong> <code>_</code></li>
+      <li>Cannot start with a number</li>
+      <li>No spaces allowed</li>
+      <li>Use <code>snake_case</code> (lowercase letters separated by underscores)</li>
+    </ul>
+  </section>
+
+  <section class="pylearn-lesson-section" style="margin-top: 2rem;">
+    <h2>Wrong Examples (IMPORTANT)</h2>
+    <div class="pylearn-code-block" style="margin: 1.5rem 0; border-left: 4px solid #ef4444;">
+      <pre><code>1name = "John"      <span style="color: #ef4444;">❌ Cannot start with a number</span>
+name == "John"      <span style="color: #ef4444;">❌ Uses double equals (== is for comparing, = is for assignment)</span>
+name : "John"       <span style="color: #ef4444;">❌ Uses a colon instead of equals</span></code></pre>
+    </div>
+  </section>
+
+  <section class="pylearn-lesson-section" style="margin-top: 2rem;">
+    <h2>Real-World Examples</h2>
+    <div class="pylearn-code-block" style="margin: 1.5rem 0;">
+      <pre><code>user_email = "test@gmail.com"
+total_price = 199.99
+is_logged_in = True</code></pre>
+    </div>
+  </section>
+
+  <section class="pylearn-lesson-section pylearn-card pylearn-card--dim" style="margin-top: 2rem;">
+    <h2>What You Learned</h2>
+    <ul class="pylearn-list" style="line-height: 1.8;">
+      <li><strong>Variables</strong> store data so you can use it later.</li>
+      <li>Use a single equals sign <code>=</code> to assign a value.</li>
+      <li>Follow proper naming rules to avoid errors.</li>
+    </ul>
+  </section>
+
+  <hr class="pylearn-divider" style="margin: 3rem 0; border: none; border-top: 1px solid rgba(255,255,255,0.1);">
+
+  <section class="pylearn-lesson-section pylearn-interactive-section">
+    <h2>Time to Practice! 🎮</h2>
+    <p>Let's check your understanding with a few exercises. Complete each step to unlock the next one.</p>
+
+    <!-- STEP 1 -->
+    <div id="step-1" class="pylearn-card pylearn-step-card" style="margin-top: 1.5rem; padding: 1.5rem; border-left: 4px solid var(--pylearn-accent); position: relative; transition: all 0.3s ease;">
+      <h3>Step 1: Naming Rules</h3>
+      <p>Which is a valid variable name?</p>
+      <div class="pylearn-mcq-options" style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem;">
+        <button class="pylearn-btn pylearn-btn--outline step1-opt" data-correct="false" data-reason="Variables cannot start with a number." style="text-align: left; justify-content: flex-start; font-family: monospace;">1name</button>
+        <button class="pylearn-btn pylearn-btn--outline step1-opt" data-correct="true" data-reason="Valid! Starts with a letter and uses an underscore." style="text-align: left; justify-content: flex-start; font-family: monospace;">name_1</button>
+        <button class="pylearn-btn pylearn-btn--outline step1-opt" data-correct="false" data-reason="Variables cannot contain spaces." style="text-align: left; justify-content: flex-start; font-family: monospace;">name space</button>
+      </div>
+      <div id="step1-feedback" style="margin-top: 1rem; font-weight: bold; display: none; padding: 0.75rem; border-radius: 4px;"></div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step-2" class="pylearn-card pylearn-step-card is-locked" style="margin-top: 1.5rem; padding: 1.5rem; border-left: 4px solid var(--pylearn-accent); position: relative; opacity: 0.5; pointer-events: none; transition: all 0.3s ease;">
+      <h3>Step 2: Debugging</h3>
+      <p>Look at this code. What is wrong?</p>
+      <div class="pylearn-code-block" style="margin: 1rem 0;">
+        <pre><code>name == "John"</code></pre>
+      </div>
+      <div class="pylearn-mcq-options" style="display: flex; flex-direction: column; gap: 0.5rem;">
+        <button class="pylearn-btn pylearn-btn--outline step2-opt" data-correct="true" data-reason="Correct! You should use a single '=' for assignment. '==' is for comparison." style="text-align: left; justify-content: flex-start;">wrong operator</button>
+        <button class="pylearn-btn pylearn-btn--outline step2-opt" data-correct="false" data-reason="The text already has quotes around it." style="text-align: left; justify-content: flex-start;">missing quotes</button>
+        <button class="pylearn-btn pylearn-btn--outline step2-opt" data-correct="false" data-reason="'name' is a perfectly valid variable name." style="text-align: left; justify-content: flex-start;">invalid variable</button>
+      </div>
+      <div id="step2-feedback" style="margin-top: 1rem; font-weight: bold; display: none; padding: 0.75rem; border-radius: 4px;"></div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step-3" class="pylearn-card pylearn-step-card is-locked" style="margin-top: 1.5rem; padding: 1.5rem; border-left: 4px solid var(--pylearn-accent); position: relative; opacity: 0.5; pointer-events: none; transition: all 0.3s ease;">
+      <h3>Step 3: Write Code</h3>
+      <p>Create a variable called <code>user_name</code> with the value <code>'Alex'</code>.</p>
+      <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1rem;">
+        <input type="text" id="step3-input" placeholder="Type your code here..." autocomplete="off" spellcheck="false" 
+               style="flex: 1; min-width: 250px; font-family: monospace; padding: 0.85rem; border-radius: 4px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: inherit; font-size: 1rem;">
+        <button id="step3-check-btn" class="pylearn-btn pylearn-btn--outline" style="padding: 0.85rem 1.5rem;">Check Answer</button>
+      </div>
+      <div id="step3-feedback" style="margin-top: 1rem; font-weight: bold; display: none; padding: 0.75rem; border-radius: 4px;"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function initVariablesLesson() {
+    const markBtn = document.getElementById("mark-complete-btn");
+    
+    // Require interaction before marking complete
+    if (markBtn) {
+      markBtn.disabled = true;
+      markBtn.title = "Complete all exercises to continue";
+      markBtn.style.opacity = "0.5";
+      markBtn.style.cursor = "not-allowed";
+    }
+
+    let step1_done = false;
+    let step2_done = false;
+    let step3_done = false;
+
+    // --- STEP 1 ---
+    const step1Opts = document.querySelectorAll(".step1-opt");
+    const step1Feedback = document.getElementById("step1-feedback");
+    
+    step1Opts.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (step1_done) return;
+        
+        // Remove active state from all
+        step1Opts.forEach(b => b.style.borderColor = "rgba(255,255,255,0.2)");
+        
+        const isCorrect = btn.dataset.correct === "true";
+        const reason = btn.dataset.reason;
+        
+        if (isCorrect) {
+          btn.style.borderColor = "#22c55e";
+          btn.style.backgroundColor = "rgba(34, 197, 94, 0.1)";
+          step1Feedback.innerHTML = "🎉 <strong>Correct!</strong> " + reason;
+          step1Feedback.style.color = "#22c55e";
+          step1Feedback.style.backgroundColor = "rgba(34, 197, 94, 0.1)";
+          step1Feedback.style.display = "block";
+          step1_done = true;
+          
+          step1Opts.forEach(b => b.style.cursor = "default");
+          
+          unlockStep(2);
+        } else {
+          btn.style.borderColor = "#ef4444";
+          step1Feedback.innerHTML = "❌ <strong>Wrong.</strong> " + reason;
+          step1Feedback.style.color = "#ef4444";
+          step1Feedback.style.backgroundColor = "rgba(239, 68, 68, 0.1)";
+          step1Feedback.style.display = "block";
+        }
+      });
+    });
+
+    // --- STEP 2 ---
+    const step2Opts = document.querySelectorAll(".step2-opt");
+    const step2Feedback = document.getElementById("step2-feedback");
+    
+    step2Opts.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (step2_done || !step1_done) return;
+        
+        step2Opts.forEach(b => b.style.borderColor = "rgba(255,255,255,0.2)");
+        
+        const isCorrect = btn.dataset.correct === "true";
+        const reason = btn.dataset.reason;
+        
+        if (isCorrect) {
+          btn.style.borderColor = "#22c55e";
+          btn.style.backgroundColor = "rgba(34, 197, 94, 0.1)";
+          step2Feedback.innerHTML = "🎉 <strong>Correct!</strong> " + reason;
+          step2Feedback.style.color = "#22c55e";
+          step2Feedback.style.backgroundColor = "rgba(34, 197, 94, 0.1)";
+          step2Feedback.style.display = "block";
+          step2_done = true;
+          
+          step2Opts.forEach(b => b.style.cursor = "default");
+          
+          unlockStep(3);
+        } else {
+          btn.style.borderColor = "#ef4444";
+          step2Feedback.innerHTML = "❌ <strong>Wrong.</strong> " + reason;
+          step2Feedback.style.color = "#ef4444";
+          step2Feedback.style.backgroundColor = "rgba(239, 68, 68, 0.1)";
+          step2Feedback.style.display = "block";
+        }
+      });
+    });
+
+    // --- STEP 3 ---
+    const step3Input = document.getElementById("step3-input");
+    const step3CheckBtn = document.getElementById("step3-check-btn");
+    const step3Feedback = document.getElementById("step3-feedback");
+
+    if (step3CheckBtn && step3Input && step3Feedback) {
+      step3CheckBtn.addEventListener("click", () => {
+        if (step3_done || !step2_done) return;
+
+        const val = step3Input.value.trim();
+        const exactMatchRegex = /^user_name\s*=\s*(["'])Alex\1$/;
+
+        if (exactMatchRegex.test(val)) {
+          step3Feedback.innerHTML = "🎉 <strong>Correct!</strong> You mastered variables.<br><br>Great! Now click 'Mark complete & continue &rarr;' below to advance.";
+          step3Feedback.style.color = "#22c55e";
+          step3Feedback.style.backgroundColor = "rgba(34, 197, 94, 0.1)";
+          step3Feedback.style.display = "block";
+          step3Input.style.borderColor = "#22c55e";
+          step3_done = true;
+          
+          step3Input.disabled = true;
+          step3CheckBtn.disabled = true;
+
+          // Unlock Mark Complete
+          if (markBtn) {
+            markBtn.disabled = false;
+            markBtn.removeAttribute("title");
+            markBtn.style.opacity = "1";
+            markBtn.style.cursor = "pointer";
+            
+            if (typeof markBtn.animate === "function") {
+              markBtn.animate([
+                { transform: "scale(1)", backgroundColor: "var(--pylearn-primary, #3b82f6)" },
+                { transform: "scale(1.05)", backgroundColor: "#22c55e" },
+                { transform: "scale(1)", backgroundColor: "var(--pylearn-primary, #3b82f6)" }
+              ], { duration: 600, easing: "ease-in-out" });
+            }
+            
+            setTimeout(() => {
+              markBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 200);
+          }
+        } else {
+          step3Feedback.style.color = "#eab308";
+          step3Feedback.style.backgroundColor = "rgba(234, 179, 8, 0.1)";
+          step3Feedback.style.display = "block";
+          step3Input.style.borderColor = "#eab308";
+          
+          if (val === "") {
+            step3Feedback.textContent = "💡 Hint: Try writing your code before clicking check.";
+          } else if (!val.includes("user_name")) {
+            step3Feedback.textContent = "💡 Hint: The variable must be named 'user_name'.";
+          } else if (!val.includes("=")) {
+            step3Feedback.textContent = "💡 Hint: Use the equals sign '=' to assign a value.";
+          } else if (val.includes("==")) {
+            step3Feedback.textContent = "💡 Hint: Use a single equals sign '=' for assignment.";
+          } else if (!val.includes("Alex")) {
+            step3Feedback.textContent = "💡 Hint: The value should be 'Alex' with a capital A.";
+          } else if (!val.includes("'") && !val.includes('"')) {
+            step3Feedback.textContent = "💡 Hint: Don't forget quotes around 'Alex'!";
+          } else {
+            step3Feedback.textContent = "💡 Hint: Make sure to type exactly: user_name = 'Alex'";
+          }
+        }
+      });
+
+      step3Input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          step3CheckBtn.click();
+        }
+      });
+      
+      step3Input.addEventListener("input", () => {
+        if (!step3_done && step3Feedback.style.display === "block") {
+          step3Feedback.style.display = "none";
+          step3Input.style.borderColor = "rgba(255,255,255,0.2)";
+        }
+      });
+    }
+
+    function unlockStep(stepNum) {
+      const stepEl = document.getElementById("step-" + stepNum);
+      if (stepEl) {
+        stepEl.classList.remove("is-locked");
+        stepEl.style.opacity = "1";
+        stepEl.style.pointerEvents = "auto";
+        
+        setTimeout(() => {
+          stepEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      }
+    }
+  })();
+</script>

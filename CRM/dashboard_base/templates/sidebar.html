@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+     
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="description" content="NSS CRM Dashboard is advanced platform designed to streamline employee operations, 
+        task tracking, and real time communication. The system integrates secure face authentication, 
+        and live instant messaging to enable fast and seamless team collaboration.">
+
+    {% load static %}
+
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/nss_favicon.svg' %}">
+    <link rel="shortcut icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/sidebar.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'css/payslip.css' %}?v=1">
+
+
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+    <title>{% block title %}{% endblock %}</title>
+    
+    <!-- Sidebar state restoration — apply class BEFORE first paint to avoid flash -->
+    <script>
+        (function() {
+            const state = localStorage.getItem("sidebarState");
+            if (state === "hidden") {
+                document.documentElement.classList.add("sidebar-hidden-init");
+                document.addEventListener("DOMContentLoaded", () => {
+                    document.body.classList.add("sidebar-hidden");
+                    document.documentElement.classList.remove("sidebar-hidden-init");
+                });
+            }
+        })();
+    </script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% block body_classes %}{% endblock %}">
+
+    <div class="main-container">
+
+        <!-- MOBILE SIDEBAR OVERLAY -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <nav id="sidebar" class="sidebar bg_colour">
+            <div class="sidebar-header d-flex justify-content-between align-items-center">
+                <button class="close-sidebar-btn" id="closeSidebarBtn" type="button">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-content text-center">
+
+                <!-- Profile -->
+                <div class="d-flex justify-content-center align-items-center mb-3">
+
+                    <div class="profile-pic-wrapper" onclick="editProfilePic()">
+                        {% if request.user.profile_image %}
+                        <img src="{{ request.user.profile_image.url }}?v={{ request.user.id }}" alt="">
+                        {% else %}
+                        {% if request.user.image %}
+                        <img src="{{ request.user.image.url }}?v={{ request.user.id }}" alt="">
+                        {% endif %}
+                        {% endif %}
+
+                        <div class="profile-pic-overlay">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                    </div>   
+
+                    <form method="post" enctype="multipart/form-data" action="{% url 'update_profile_image' %}">
+                        {% csrf_token %}
+                        <input type="file" name="profile_image" accept="image/*" hidden id="sidebarProfileUpload"
+                            onchange="this.form.submit()">
+                    </form>
+
+                    <script>
+                        function editProfilePic() {
+                            document.getElementById("sidebarProfileUpload").click();
+                        }
+                    </script>
+                </div>
+
+                <h6 class="text-white mb-1">{{ user.get_full_name }} ({{user.role}})</h6>
+                <p class="text-white small mb-2">{{ user.email }}</p>
+
+                {% if request.session.login_time %}
+                <div class="text-white small mb-3 sidebar-login-box">
+                    <strong>Login Time:</strong><br>
+                    <span id="loginTime" data-login="{{ request.session.login_time }}"></span>
+                </div>
+                {% endif %}
+
+                <!-- Menu -->
+                <ul class="sidebar-menu">
+                    {% for item in menu_items %}
+                    <li class="menu-item
+                        {% if item.is_active or item.submenu_active %} active {% endif %}
+                        {% if item.submenu %} has-submenu {% endif %}
+                    ">
+                        {% if item.submenu %}
+                        <button type="button" class="menu-link" data-toggle="submenu">
+                            <img src="{% static item.icon %}" alt="{{ item.name }} Icon" class="menu-icon">
+                            <span class="menu-text">{{ item.name }}</span>
+                            <span class="submenu-arrow">
+                                <i class="fas fa-chevron-right"></i>
+                            </span>
+                        </button>
+                        {% else %}
+                        <a href="{{ item.url }}" class="menu-link">
+                            <img src="{% static item.icon %}" alt="{{ item.name }} Icon" class="menu-icon">
+                            <span class="menu-text">{{ item.name }}</span>
+                        </a>
+                        {% endif %}
+
+                        {% if item.submenu %}
+                        <ul class="submenu">
+                            {% for sub in item.submenu %}
+                            <li class="submenu-item {% if sub.is_active %} active {% endif %}">
+                                <a href="{{ sub.url }}" class="submenu-link">{{ sub.name }}</a>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <!-- Logout -->
+                <div class="logout-container mt-4">
+                    <a href="{% url 'logout' %}" class="logout-link">
+                        <img src="{% static 'img/logout.png' %}" alt="Logout Icon" class="menu-icon">
+                        <span class="menu-text">Logout</span>
+                    </a>
+                </div>
+
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="content-wrapper{% block content_wrapper_classes %}{% endblock %}">
+
+            <nav class="navbar navbar-light custom-navbar">
+                <div class="container-fluid d-flex justify-content-between align-items-center">
+
+                    <!-- Hamburger Menu Button for Mobile -->
+                    <button class="hamburger-btn" id="sidebarToggle" type="button" aria-label="Toggle sidebar">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+
+                    <a href="{% url 'show_case' %}">
+                        <img src="{% static 'img/nsslogo.png' %}" alt="NSS Logo" height="40" style="margin-bottom: 7px;">
+                    </a>
+
+                    {% if user.is_authenticated %}
+                    <div class="dropdown me-3 position-relative">
+
+                        <button id="bellIcon" class="btn btn-link p-0 position-relative" type="button"
+                            aria-expanded="false">
+                            <i class="bi bi-bell-fill fs-4"></i>
+                            <span id="notifBadge" class="badge rounded-pill bg-danger position-absolute">0</span>
+                        </button>
+
+                        <ul id="notificationList" class="dropdown-menu dropdown-menu-end shadow p-0">
+                            <li class="dropdown-header px-3 pt-2">Notifications</li>
+                            <li>
+                                <hr class="dropdown-divider my-1">
+                            </li>
+                        </ul>
+
+                    </div>
+                    {% endif %}
+
+                </div>
+            </nav>
+
+            <div class="page-content{% block page_content_classes %}{% endblock %}">
+                {% block content %}{% endblock %}
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ======================
+     IDLE MODAL
+====================== -->
+    <div id="idleModal">
+        <div class="idleModalBox">
+            <h5>Are you still there?</h5>
+            <p>You will be logged out due to inactivity.</p>
+            <button onclick="stayActive()" class="btn btn-primary">
+                I'm Active
+            </button>
+        </div>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script defer src="{% static 'js/side.js' %}?v=1"></script>
+    <script defer type="module" src="{% static 'js/fcm_client.js' %}"></script>
+
+
+    <!-- ======================
+     SESSION TIMER + NOTIFICATIONS
+====================== -->
+    <script>
+        function formatTime(seconds) {
+            const hrs = String(Math.floor(seconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(seconds % 60).padStart(2, '0');
+            return `${hrs}:${mins}:${secs}`;
+        }
+
+        function formatLoginDate(date) {
+            return date.toLocaleString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: true,
+            });
+        }
+
+        function getRelativeTimeString(dateStr) {
+            if (!dateStr) return "-";
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+
+            if (diffInSeconds < 60) return "Just now";
+
+            if (diffInSeconds < 3600) {
+                const mins = Math.floor(diffInSeconds / 60);
+                return `${mins} minute${mins > 1 ? 's' : ''} ago`;
+            }
+
+            const timeStr = date.toLocaleTimeString('en-US', {
+                hour: '2-digit', minute: '2-digit', hour12: true
+            });
+
+            const today = new Date(); today.setHours(0, 0, 0, 0);
+            const yesterday = new Date(today); yesterday.setDate(yesterday.getDate() - 1);
+            const checkDate = new Date(date); checkDate.setHours(0, 0, 0, 0);
+
+            if (checkDate.getTime() === today.getTime()) return `Today, ${timeStr}`;
+            if (checkDate.getTime() === yesterday.getTime()) return `Yesterday, ${timeStr}`;
+
+            const day = String(date.getDate()).padStart(2, '0');
+            const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+            return `${day} ${monthNames[date.getMonth()]} ${date.getFullYear()}, ${timeStr}`;
+        }
+
+        function getCookie(name) {
+            let value = null;
+            document.cookie.split(";").forEach(cookie => {
+                cookie = cookie.trim();
+                if (cookie.startsWith(name + "=")) {
+                    value = decodeURIComponent(cookie.substring(name.length + 1));
+                }
+            });
+            return value;
+        }
+        const csrftoken = getCookie("csrftoken");
+
+        window.hasShownRecoveryNotification = false;
+
+        const getNotifUrl      = "{% url 'notifications:get_notifications' %}";
+        const markAllReadUrl   = "{% url 'notifications:mark_all_notifications_read' %}";
+        const deleteNotifUrl   = "{% url 'notifications:delete_notifications' %}";
+
+        // ── Selection state ──────────────────────────────────────────
+        let isSelectionMode    = false;
+        let isDeletingNotifs   = false;
+        const selectedIds      = new Set();
+
+        // ── Helpers: get the two containers ─────────────────────────
+        function getScrollArea() {
+            return document.getElementById("notifScrollArea");
+        }
+        function getList() {
+            return document.getElementById("notificationList");
+        }
+
+        // ── Mark-all-read (unchanged logic) ─────────────────────────
+        async function markAllRead() {
+            const badge    = document.getElementById("notifBadge");
+            const bellIcon = document.getElementById("bellIcon");
+            const area     = getScrollArea();
+            try {
+                const res = await fetch(markAllReadUrl, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "X-CSRFToken": csrftoken },
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (area) {
+                    area.querySelectorAll(".notification-item").forEach(item => {
+                        item.classList.remove("bg-light", "fw-bold");
+                        const msg = item.querySelector(".notif-message");
+                        if (msg) msg.classList.remove("fw-bold");
+                        const nb = item.querySelector(".notif-new-badge");
+                        if (nb) nb.remove();
+                    });
+                }
+                if (badge) { badge.textContent = "0"; badge.style.display = "none"; }
+                if (bellIcon) bellIcon.classList.remove("text-danger");
+            } catch (err) {
+                console.error("Mark all read error:", err);
+            }
+        }
+
+        // ── Selection mode helpers ───────────────────────────────────
+        function enterSelectionMode() {
+            isSelectionMode = true;
+            selectedIds.clear();
+            const list = getList();
+            if (!list) return;
+            list.classList.add("notification-select-mode");
+            _injectActionBar();
+        }
+
+        function exitSelectionMode() {
+            isSelectionMode  = false;
+            isDeletingNotifs = false;
+            selectedIds.clear();
+            const list = getList();
+            if (list) {
+                list.classList.remove("notification-select-mode");
+                // Remove action bar
+                const bar = document.getElementById("notifActionBar");
+                if (bar) bar.remove();
+                // Clear selection highlights in scroll area
+                const area = getScrollArea();
+                if (area) {
+                    area.querySelectorAll(".notification-item-selected").forEach(el => {
+                        el.classList.remove("notification-item-selected");
+                    });
+                    // Remove bottom padding added for action bar clearance
+                    area.style.paddingBottom = "";
+                }
+            }
+            // Force full resync so any arrivals during selection appear
+            lastNotifHash = "";
+            window.fetchNotifications();
+        }
+
+        function _injectActionBar() {
+            const list = getList();
+            if (!list || document.getElementById("notifActionBar")) return;
+
+            const body = list.querySelector('.notification-dropdown-body');
+
+            // Action bar is a direct child of the flex-column .notification-dropdown-body
+            // (sibling of #notifScrollArea), so it sticks at the bottom visually
+            // without being inside the scroll container.
+            const bar = document.createElement("div");
+            bar.id = "notifActionBar";
+            bar.className = "notification-action-bar";
+            bar.innerHTML = `
+                <button class="notif-delete-btn notif-btn-disabled" id="notifDeleteBtn" type="button">
+                    <i class="bi bi-trash3"></i>
+                    <span id="notifDeleteLabel">Delete</span>
+                </button>
+                <button class="notif-select-all-btn" id="notifSelectAllBtn" type="button">
+                    <i class="bi bi-check2-square"></i>
+                    <span>All</span>
+                </button>
+                <button class="notif-cancel-btn" id="notifCancelBtn" type="button">
+                    <i class="bi bi-x"></i>
+                    Cancel
+                </button>`;
+            body.appendChild(bar);
+
+            // Add bottom padding to scroll area so last card isn't hidden behind bar
+            const area = getScrollArea();
+            if (area) area.style.paddingBottom = "52px";
+
+            // Animate in on next frame
+            requestAnimationFrame(() => {
+                bar.classList.add("notification-action-bar-visible");
+            });
+
+            // Wire buttons
+            document.getElementById("notifDeleteBtn").addEventListener("click", handleDeleteSelected);
+            document.getElementById("notifSelectAllBtn").addEventListener("click", handleSelectAll);
+            document.getElementById("notifCancelBtn").addEventListener("click", exitSelectionMode);
+        }
+
+        function updateActionBar() {
+            const deleteBtn   = document.getElementById("notifDeleteBtn");
+            const deleteLabel = document.getElementById("notifDeleteLabel");
+            if (!deleteBtn || !deleteLabel) return;
+
+            const count = selectedIds.size;
+            if (count > 0) {
+                deleteLabel.textContent = `Delete (${count})`;
+                deleteBtn.classList.remove("notif-btn-disabled");
+                deleteBtn.disabled = false;
+            } else {
+                deleteLabel.textContent = "Delete";
+                deleteBtn.classList.add("notif-btn-disabled");
+                deleteBtn.disabled = true;
+            }
+        }
+
+        function handleSelectAll() {
+            const area = getScrollArea();
+            if (!area) return;
+            const cards = area.querySelectorAll(".notification-item[data-id]");
+            const allSelected = cards.length > 0 && [...cards].every(c => selectedIds.has(parseInt(c.dataset.id, 10)));
+
+            if (allSelected) {
+                cards.forEach(c => {
+                    selectedIds.delete(parseInt(c.dataset.id, 10));
+                    c.classList.remove("notification-item-selected");
+                });
+            } else {
+                cards.forEach(c => {
+                    selectedIds.add(parseInt(c.dataset.id, 10));
+                    c.classList.add("notification-item-selected");
+                });
+            }
+            updateActionBar();
+        }
+
+        async function handleDeleteSelected() {
+            if (selectedIds.size === 0 || isDeletingNotifs) return;
+
+            const deleteBtn = document.getElementById("notifDeleteBtn");
+            if (deleteBtn) { deleteBtn.disabled = true; deleteBtn.classList.add("notif-btn-disabled"); }
+
+            isDeletingNotifs = true;
+            const idsToDelete = [...selectedIds];
+
+            try {
+                const res = await fetch(deleteNotifUrl, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": csrftoken,
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ ids: idsToDelete }),
+                });
+
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                if (data.status === "ok") {
+                    const confirmedIds = new Set(data.deleted_ids.map(Number));
+                    const area = getScrollArea();
+                    if (area) {
+                        area.querySelectorAll(".notification-item[data-id]").forEach(card => {
+                            if (confirmedIds.has(parseInt(card.dataset.id, 10))) {
+                                const li = card.closest("li") || card.parentElement;
+                                if (li) li.remove();
+                            }
+                        });
+
+                        // Empty state if no cards remain
+                        const remaining = area.querySelectorAll(".notification-item[data-id]");
+                        if (remaining.length === 0) {
+                            area.innerHTML = `
+                                <li>
+                                    <div class="notification-empty-state">
+                                        <i class="bi bi-bell-slash"></i>
+                                        <p>No notifications</p>
+                                    </div>
+                                </li>`;
+                        }
+                    }
+
+                    // Update badge from backend only
+                    const badge    = document.getElementById("notifBadge");
+                    const bellIcon = document.getElementById("bellIcon");
+                    if (badge) {
+                        if (data.unread_count > 0) {
+                            badge.textContent = data.unread_count;
+                            badge.style.display = "inline-block";
+                            if (bellIcon) bellIcon.classList.add("text-danger");
+                        } else {
+                            badge.textContent = "0";
+                            badge.style.display = "none";
+                            if (bellIcon) bellIcon.classList.remove("text-danger");
+                        }
+                    }
+
+                    exitSelectionMode();
+                } else {
+                    console.error("Delete error:", data.error);
+                    exitSelectionMode();
+                }
+            } catch (err) {
+                console.error("Delete request failed:", err);
+                exitSelectionMode();
+            }
+        }
+
+        // ── Core fetch (realtime-safe) ───────────────────────────────
+        let lastNotifHash = "";
+
+        window.fetchNotifications = async function fetchNotifications() {
+            const badge    = document.getElementById("notifBadge");
+            const bellIcon = document.getElementById("bellIcon");
+            const list     = getList();
+            if (!badge || !bellIcon || !list) return;
+
+            try {
+                const res  = await fetch(getNotifUrl, { credentials: "same-origin" });
+                const data = await res.json();
+
+                // Recovery push notification (unchanged)
+                if (!window.hasShownRecoveryNotification && Notification.permission === "granted") {
+                    const unread = data.notifications.filter(n => !n.is_read);
+                    if (unread.length > 0) {
+                        const counts = { task: 0, leave: 0, ticket: 0, other: 0 };
+                        unread.forEach(n => {
+                            const cat = (n.category || "other").toLowerCase();
+                            if (Object.prototype.hasOwnProperty.call(counts, cat)) counts[cat]++;
+                            else counts.other++;
+                        });
+                        let body = "";
+                        if (counts.task   > 0) body += `• ${counts.task} Task${counts.task > 1 ? 's' : ''}\n`;
+                        if (counts.leave  > 0) body += `• ${counts.leave} Leave${counts.leave > 1 ? 's' : ''}\n`;
+                        if (counts.ticket > 0) body += `• ${counts.ticket} Ticket${counts.ticket > 1 ? 's' : ''}\n`;
+                        if (counts.other  > 0) body += `• ${counts.other} Other update${counts.other > 1 ? 's' : ''}\n`;
+                        new Notification(`You have ${unread.length} new updates`, {
+                            body: body.trim(), icon: "/static/img/nsslogo.png"
+                        });
+                    }
+                    window.hasShownRecoveryNotification = true;
+                }
+
+                const newHash = JSON.stringify(data.notifications);
+                if (newHash === lastNotifHash) return;
+                lastNotifHash = newHash;
+
+                // ── GUARD: do NOT rerender while selecting or deleting ──
+                if (isSelectionMode || isDeletingNotifs) return;
+
+                // ── Build/rebuild the scroll area ────────────────────
+                // Remove existing scroll area if present, keep header items
+                let area = document.getElementById("notifScrollArea");
+                if (area) {
+                    const scrollTop = area.scrollTop;
+                    area.remove();
+                    // Rebuild below, then restore scroll
+                    _buildScrollArea(list, data, scrollTop);
+                } else {
+                    // First render: inject header then scroll area
+                    list.innerHTML = `
+                        <div class="notification-dropdown-body">
+                            <li class="notif-header-row d-flex justify-content-between align-items-center px-2 py-1">
+                                <span class="dropdown-header fw-bold p-0">Notifications</span>
+                                <div class="d-flex align-items-center gap-1">
+                                    <button id="markAllReadBtn" class="btn btn-sm btn-link p-0" type="button">
+                                        <i class="bi bi-check2-all"></i> Mark read
+                                    </button>
+                                    <button id="notifSelectBtn" type="button">
+                                        <i class="bi bi-ui-checks"></i> Select
+                                    </button>
+                                </div>
+                            </li>
+                            <li><hr class="dropdown-divider my-1"></li>
+                        </div>`;
+                    _buildScrollArea(list, data, 0);
+                }
+
+                // Update badge
+                if (data.unread_count > 0) {
+                    badge.textContent = data.unread_count;
+                    badge.style.display = "inline-block";
+                    bellIcon.classList.add("text-danger");
+                } else {
+                    badge.textContent = "0";
+                    badge.style.display = "none";
+                    bellIcon.classList.remove("text-danger");
+                }
+            } catch (err) {
+                console.error("Fetch notification error:", err);
+            }
+        };
+
+        function _buildScrollArea(list, data, restoreScrollTop) {
+            const body = list.querySelector('.notification-dropdown-body');
+            const area = document.createElement("ul");
+            area.id = "notifScrollArea";
+            area.className = "notif-scroll-area list-unstyled mb-0";
+
+            if (data.notifications.length === 0) {
+                const li = document.createElement("li");
+                li.innerHTML = `
+                    <div class="notification-empty-state">
+                        <i class="bi bi-bell-slash"></i>
+                        <p>No notifications</p>
+                    </div>`;
+                area.appendChild(li);
+            } else {
+                const fragment = document.createDocumentFragment();
+                data.notifications.forEach(n => {
+                    const li       = document.createElement("li");
+                    const category = (n.category || "general").toLowerCase();
+
+                    let iconClass = "bi bi-bell-fill text-secondary";
+                    if (category === "task")        iconClass = "bi bi-list-task text-primary";
+                    else if (category === "leave")  iconClass = "bi bi-calendar-check text-success";
+                    else if (category === "ticket") iconClass = "bi bi-ticket-perforated text-warning";
+
+                    li.innerHTML = `
+                        <div class="notification-item p-2 d-flex align-items-start gap-2 ${n.is_read ? "" : "bg-light fw-bold"}" style="cursor:pointer;">
+                            <i class="${iconClass} fs-5 mt-1 flex-shrink-0"></i>
+                            <div class="flex-grow-1 min-width-0">
+                                <div class="small mb-1 notif-message ${n.is_read ? "" : "fw-bold"}">${n.message}</div>
+                                <div class="text-muted" style="font-size:12px;">${getRelativeTimeString(n.created_at)}</div>
+                            </div>
+                            ${n.is_read ? "" : '<span class="badge bg-danger ms-2 align-self-start notif-new-badge flex-shrink-0">New</span>'}
+                            <span class="notification-check-indicator flex-shrink-0"></span>
+                        </div>`;
+
+                    const item = li.querySelector(".notification-item");
+                    item.dataset.id = n.id;
+                    fragment.appendChild(li);
+                });
+                area.appendChild(fragment);
+            }
+
+            // Insert before action bar if it exists, otherwise just append
+            const existingBar = document.getElementById("notifActionBar");
+            if (existingBar) {
+                body.insertBefore(area, existingBar);
+            } else {
+                body.appendChild(area);
+            }
+
+            // Restore scroll position
+            if (restoreScrollTop > 0) {
+                requestAnimationFrame(() => { area.scrollTop = restoreScrollTop; });
+            }
+        }
+
+        // ── Event delegation ─────────────────────────────────────────
+        const notificationList = document.getElementById("notificationList");
+        if (notificationList) {
+            notificationList.addEventListener("click", async (e) => {
+
+                // Mark-all-read
+                if (e.target.closest("#markAllReadBtn")) {
+                    e.preventDefault();
+                    await markAllRead();
+                    return;
+                }
+
+                // Enter selection mode
+                if (e.target.closest("#notifSelectBtn")) {
+                    e.preventDefault();
+                    enterSelectionMode();
+                    return;
+                }
+
+                // Action bar buttons handled by their own listeners
+                if (e.target.closest("#notifActionBar")) return;
+
+                // Card click
+                const notifDiv = e.target.closest(".notification-item");
+                if (!notifDiv) return;
+
+                if (isSelectionMode) {
+                    const id = parseInt(notifDiv.dataset.id, 10);
+                    if (selectedIds.has(id)) {
+                        selectedIds.delete(id);
+                        notifDiv.classList.remove("notification-item-selected");
+                    } else {
+                        selectedIds.add(id);
+                        notifDiv.classList.add("notification-item-selected");
+                    }
+                    updateActionBar();
+                    return;
+                }
+
+                // Normal mode: navigate
+                window.location.href = `/notifications/open/${notifDiv.dataset.id}/`;
+            });
+        }
+
+        // ── Realtime hooks (unchanged) ───────────────────────────────
+        window.addEventListener("online", () => {
+            window.hasShownRecoveryNotification = false;
+            window.fetchNotifications();
+        });
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") {
+                window.fetchNotifications();
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchNotifications();
+            // Reduced frequency to 2 minutes (120s) to lower server load.
+            // fetchNotifications already has a visibilitychange listener to catch immediate updates.
+            setInterval(() => {
+                if (document.visibilityState === "visible") {
+                    fetchNotifications();
+                }
+            }, 120000);
+        });
+    </script>
+
+
+    <!-- ======================
+     BELL DROPDOWN FIX
+====================== -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const bell = document.getElementById("bellIcon");
+            const menu = document.getElementById("notificationList");
+
+            if (!bell || !menu) return;
+
+            const dropdown = new bootstrap.Dropdown(bell);
+
+            bell.addEventListener("click", function (e) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                dropdown.toggle();
+            });
+
+            document.addEventListener("click", function (e) {
+                if (!bell.contains(e.target) && !menu.contains(e.target)) {
+                    dropdown.hide();
+                }
+            });
+
+            menu.addEventListener("click", function (e) {
+                e.stopPropagation();
+            });
+        });
+    </script>
+
+
+    <!-- ======================
+     ACTIVITY UPDATE SCRIPT
+====================== -->
+    <script>
+        (function () {
+
+            function sendActivity() {
+                if (window.location.pathname.startsWith("/login")) return;
+
+                fetch("/update-activity/", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": getCookie("csrftoken")
+                    }
+                }).catch(() => { });
+            }
+
+
+
+            let userInteractedSinceLastHeartbeat = true;
+            document.addEventListener("mousedown", () => { userInteractedSinceLastHeartbeat = true; }, { passive: true });
+            document.addEventListener("keydown", () => { userInteractedSinceLastHeartbeat = true; }, { passive: true });
+
+            setInterval(() => {
+                // Only send heartbeat if tab is visible AND user has interacted recently.
+                // Increased interval to 60s to reduce Gunicorn worker pressure.
+                if (document.visibilityState === "visible" && userInteractedSinceLastHeartbeat) {
+                    sendActivity();
+                    userInteractedSinceLastHeartbeat = false; // Reset until next interaction
+                }
+            }, 60000);
+
+            function getCookie(name) {
+                let value = null;
+                document.cookie.split(";").forEach(c => {
+                    c = c.trim();
+                    if (c.startsWith(name + "=")) {
+                        value = decodeURIComponent(c.substring(name.length + 1));
+                    }
+                });
+                return value;
+            }
+        })();
+    </script>
+
+
+    <!-- ======================
+     IDLE LOGOUT SCRIPT
+====================== -->
+    <script>
+        let idleTimer = null;
+        let warningTimer = null;
+
+        const IDLE_LIMIT = 480 * 60 * 1000;
+        const WARNING_TIME = 60 * 60 * 1000;
+
+        const idleModal = document.getElementById("idleModal");
+
+        function resetIdle() {
+            if (idleTimer) clearTimeout(idleTimer);
+            if (warningTimer) clearTimeout(warningTimer);
+
+            if (idleModal) idleModal.style.display = "none";
+
+            warningTimer = setTimeout(() => {
+                if (idleModal) idleModal.style.display = "block";
+            }, IDLE_LIMIT - WARNING_TIME);
+
+            idleTimer = setTimeout(() => {
+                window.location.href = "/logout/?reason=idle";
+            }, IDLE_LIMIT);
+        }
+
+        function stayActive() {
+            const csrfToken = document.querySelector(
+                'meta[name="csrf-token"]'
+            ).getAttribute('content');
+
+            fetch("/update-activity/", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken,
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                credentials: "same-origin"
+            });
+
+            resetIdle();
+        }
+        let lastActivityTime = 0;
+
+        function throttledResetIdle() {
+            const now = Date.now();
+
+            if (now - lastActivityTime < 2000) return; // 2 seconds gap
+
+            lastActivityTime = now;
+            resetIdle();
+        }
+        ["mousemove", "mousedown", "keydown", "scroll", "touchstart"].forEach(evt => {
+            document.addEventListener(evt, throttledResetIdle, true);
+        });
+
+        resetIdle();
+    </script>
+
+    {% block global_modals %}{% endblock %}
+    {% block page_js %}{% endblock %}
+
+</body>
+
+</html>

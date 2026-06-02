@@ -1,0 +1,325 @@
+.payslip-container {
+    background: #fff;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+ 
+.payslip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #1e2a47;
+    color: #fff;
+    padding: 15px 20px;
+    border-radius: 10px 10px 0 0;
+}
+ 
+.company-name {
+    font-size: 20px;
+    margin: 0;
+    font-weight: bold;
+}
+ 
+.company-address,
+.pay-period {
+    font-size: 14px;
+    margin: 0;
+}
+ 
+.edit-btn, .cancel-btn {
+    background: #fff;
+    color: #1e2a47;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    text-decoration: none;  /* remove underline from <a> */
+    margin-left: 10px;
+    display: inline-block; /* so <a> looks like button */
+}
+ 
+.edit-btn:hover, .cancel-btn:hover {
+    background: #ddd;
+}
+ 
+ 
+.employee-info,
+.attendance-table,
+.salary-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: #fff;
+   
+}
+ 
+.employee-info td,
+.attendance-table td,
+.salary-table td,
+.attendance-table th,
+.salary-table th {
+    border: 1px solid #ccc;
+    padding: 8px 12px;
+    font-size: 14px;
+}
+ 
+.attendance-table th,
+.salary-table th {
+    background: #f5f6fa;
+}
+ 
+.total-row {
+    background: #f1f1f1;
+    font-weight: bold;
+}
+ 
+.net-salary {
+    background: #d4edda;
+    color: #155724;
+}
+ 
+.submit-wrapper {
+    margin-top: 20px;
+    text-align: right;  /* center align buttons */
+}
+ 
+.submit-wrapper button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: none;
+}
+#submitBtn {
+    background-color: gainsboro;
+    color: #1e2a47;
+}
+ 
+#submitBtn:hover {
+    background-color: white;
+}
+ 
+#cancelBtn {
+    background-color: gainsboro;
+    color: #1e2a47;
+    margin-left: 10px;
+}
+ 
+#cancelBtn:hover {
+    background-color: #cfcfcf;
+}
+ 
+#payslipEditForm input[readonly] {
+    border: none;
+    background: transparent;
+    outline: none;
+    box-shadow: none;
+    padding: 0;
+    font-size: inherit;
+}
+ 
+#payslipEditForm input {
+    border: none;              
+    background: transparent;    
+    outline: none;              
+    box-shadow: none;          
+    padding: 0;                
+    font-size: inherit;        
+    width: 100%;
+    box-sizing: border-box;
+}
+/* Focus style ONLY when salary table is in edit mode */
+.salary-table.editing input:focus {
+    border-bottom: 1px solid #2563eb;
+}
+ 
+/* Prevent focus blue on readonly inputs */
+#payslipEditForm input[readonly]:focus {
+    border-bottom: none;
+    outline: none;
+    box-shadow: none;
+}
+ 
+ 
+.header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.payslip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+ 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+ 
+.close-btn {
+    font-size: 20px;
+    font-weight: bold;
+    color: blue;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.2s, color 0.2s;
+}
+ 
+.close-btn:hover {
+    background: #f2f2f2;
+    color: red;
+}
+ 
+.btn-edit { background:#2563eb; color:#fff; }
+.btn-save { background:#16a34a; color:#fff; }
+.btn-cancel { background:#6b7280; color:#fff; }
+ 
+.d-none { display:none; }
+ 
+.edit-mode-badge {
+  background:#facc15;
+  color:#000;
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:12px;
+  margin-left:10px;
+}
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: #111827;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 8px;
+  opacity: 0;
+  transition: all 0.4s ease;
+  z-index: 9999;
+}
+.toast.show { opacity: 1; }
+.toast.success { background:#16a34a; }
+.toast.error { background:#dc2626; }
+ 
+.form-footer-actions {
+  margin-top: 30px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+ 
+.btn-wrapper .btn-edit,
+.btn-wrapper .btn-save,
+.btn-wrapper .btn-cancel {
+    position: relative;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    outline: none;
+}
+ 
+/* EDIT BUTTON - Blue glow */
+.btn-edit {
+    background: linear-gradient(135deg, #053056, #053056);
+    color: white;
+}
+ 
+.btn-edit:hover,
+.btn-edit:focus {
+    transform: translateY(-2px);
+    box-shadow:
+        0 8px 25px rgba(253, 254, 254, 0.5),
+        0 0 20px rgba(253, 253, 253, 0.4);
+}
+ 
+.btn-edit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, #053056, #053056);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border-radius: 8px;
+}
+ 
+.btn-edit:hover::before {
+    opacity: 0.2;
+}
+ 
+/* SAVE BUTTON - Green glow */
+.btn-save {
+    background: linear-gradient(135deg, #43c443, #00d25b);
+    color: white;
+}
+ 
+.btn-save:hover,
+.btn-save:focus {
+    transform: translateY(-2px);
+    box-shadow:
+        0 8px 25px rgba(217, 220, 217, 0.5),
+        0 0 25px rgba(250, 249, 249, 0.6);
+}
+ 
+/* CANCEL BUTTON - Red/Orange glow */
+.btn-cancel {
+    background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+    color: white;
+}
+ 
+.btn-cancel:hover,
+.btn-cancel:focus {
+    transform: translateY(-2px);
+    box-shadow:
+        0 8px 25px rgba(255, 107, 107, 0.5),
+        0 0 20px rgba(255, 143, 142, 0.6);
+}
+ 
+/* Optional: Add a subtle pulsing glow on the active Save button when it's visible */
+.btn-save:not(.d-none) {
+    animation: gentlePulse 2s infinite;
+}
+ 
+@keyframes gentlePulse {
+    0%, 100% {
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2),
+                    0 0 15px rgba(0, 210, 91, 0.4);
+    }
+    50% {
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.5),
+                    0 0 30px rgba(0, 210, 91, 0.7);
+    }
+}
+ 
+/* Icon spacing */
+.btn-edit i,
+.btn-save i {
+    margin-right: 8px;
+}
+ 
+ 
+#payslipEditForm input {
+    outline: none;
+    box-shadow: none;
+}
+ 
+ 
+ 
+.salary-table.editing input {
+    cursor: text;
+    user-select: text;
+}
+ 
+ 

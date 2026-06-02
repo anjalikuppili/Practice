@@ -1,0 +1,177 @@
+{% extends 'base_observability.html' %}
+
+{% block title %}Database Dashboard | Observability{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ─── Exporter availability notice ─────────────────────────────────── */
+    .exporter-notice {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.48rem 0.75rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        margin-bottom: 1rem;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+    .exporter-notice.danger  { border-left: 3px solid var(--red);   color: var(--red); }
+    .exporter-notice.warning { border-left: 3px solid var(--amber); color: var(--amber); }
+    .exporter-notice__dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .exporter-notice.danger  .exporter-notice__dot { background: var(--red); }
+    .exporter-notice.warning .exporter-notice__dot { background: var(--amber); }
+    .exporter-notice__text { color: var(--text-secondary); }
+
+    /* ─── Unavailable metric value ──────────────────────────────────────── */
+    .val-unavailable {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--text-tertiary);
+        line-height: 1.1;
+    }
+
+    /* ─── Responsive ────────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+        .page-header__title { font-size: 16px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Database Monitoring</h1>
+        <p class="page-header__sub">Query performance, connection pooling, and storage health</p>
+    </div>
+</div>
+
+{% if db_avail == "unavailable" %}
+<div class="exporter-notice danger">
+    <span class="exporter-notice__dot"></span>
+    <span class="exporter-notice__text">
+        mysqld_exporter is unreachable — database metrics are unavailable.
+        Metrics below show <strong>--</strong> and do not reflect current database state.
+    </span>
+</div>
+{% elif db_avail == "degraded" %}
+<div class="exporter-notice warning">
+    <span class="exporter-notice__dot"></span>
+    <span class="exporter-notice__text">
+        Some database metrics could not be fetched — partial data shown below.
+    </span>
+</div>
+{% endif %}
+
+<!-- SECTION: Database Health Strip -->
+<section class="dash-section">
+    <div class="section-head">
+        <h2 class="section-head__title">MySQL Overview</h2>
+        <span class="section-head__desc">High-level database health and operational state</span>
+    </div>
+
+    <div class="telemetry-grid">
+        <div class="mcard {{ db_severity.uptime }}">
+            <div class="mcard__label">MySQL Uptime</div>
+            <div class="mcard__value">
+                {% if db_uptime is not none %}
+                    {% if db_uptime > 86400 %}
+                        {{ db_uptime|floatformat:"0" }}<small>s</small>
+                    {% else %}
+                        {{ db_uptime|floatformat:"0" }}<small>s</small>
+                    {% endif %}
+                {% else %}<span class="val-unavailable">--</span>{% endif %}
+            </div>
+            <div class="mcard__desc">Continuous operation time</div>
+        </div>
+
+        <div class="mcard {{ db_severity.connections }}">
+            <div class="mcard__label">Active Connections</div>
+            <div class="mcard__value">
+                {% if db_connections is not none %}
+                    {{ db_connections }}<small>/ {{ db_max_connections }}</small>
+                {% else %}<span class="val-unavailable">--</span>{% endif %}
+            </div>
+            <div class="mcard__desc">Current client connections</div>
+        </div>
+
+        <div class="mcard {{ db_severity.slow_queries }}">
+            <div class="mcard__label">Queries per Second</div>
+            <div class="mcard__value">
+                {% if db_qps is not none %}
+                    {{ db_qps }}<small>qps</small>
+                {% else %}<span class="val-unavailable">--</span>{% endif %}
+            </div>
+            <div class="mcard__desc">Overall traffic volume (1m rate)</div>
+        </div>
+
+        <div class="mcard {{ db_severity.slow_queries }}">
+            <div class="mcard__label">Slow Queries</div>
+            <div class="mcard__value">
+                {% if db_slow_queries is not none %}
+                    {{ db_slow_queries }}<small>/s</small>
+                {% else %}<span class="val-unavailable">--</span>{% endif %}
+            </div>
+            <div class="mcard__desc">Queries exceeding long_query_time</div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION: Connection Monitoring -->
+<section class="dash-section">
+    <div class="section-head">
+        <h2 class="section-head__title">Connection Diagnostics</h2>
+        <span class="section-head__desc">Active client sessions and saturation metrics</span>
+    </div>
+
+    <div class="telemetry-grid">
+        <div class="mcard {{ db_severity.connections }}">
+            <div class="mcard__label">Connection Pressure</div>
+            <div class="mcard__value">
+                {% if conn_pct_display is not none %}
+                    {{ conn_pct_display }}<small>%</small>
+                {% else %}<span class="val-unavailable">--</span>{% endif %}
+            </div>
+            <div class="mcard__desc">Utilization of max_connections</div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION: InnoDB Health -->
+<section class="dash-section">
+    <div class="section-head">
+        <h2 class="section-head__title">InnoDB Storage Engine</h2>
+        <span class="section-head__desc">Buffer pool efficiency and memory pressure</span>
+    </div>
+
+    <div class="telemetry-grid">
+        <div class="mcard {{ db_severity.buffer_usage }}">
+            <div class="mcard__label">Buffer Pool Usage</div>
+            <div class="mcard__value">
+                {% if db_buffer_usage is not none %}
+                    {{ db_buffer_usage }}<small>%</small>
+                {% else %}<span class="val-unavailable">--</span>{% endif %}
+            </div>
+            <div class="mcard__desc">Allocated data pages vs total capacity</div>
+        </div>
+
+        <div class="mcard {{ db_severity.buffer_usage }}">
+            <div class="mcard__label">Buffer Read Hit Ratio</div>
+            <div class="mcard__value">
+                {% if db_buffer_hits is not none %}
+                    {{ db_buffer_hits }}<small>%</small>
+                {% else %}<span class="val-unavailable">--</span>{% endif %}
+            </div>
+            <div class="mcard__desc">Cache efficiency for page reads</div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

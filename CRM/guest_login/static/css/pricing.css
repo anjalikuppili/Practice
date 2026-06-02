@@ -1,0 +1,72 @@
+/* =========================
+   PRICING PAGE
+========================= */
+
+.pricing-section {
+    padding: 80px 60px;
+    background: #f6f8fc;
+    text-align: center;
+}
+
+.pricing-title {
+    font-size: 36px;
+    margin-bottom: 10px;
+}
+
+.pricing-subtitle {
+    color: #6b7280;
+    margin-bottom: 50px;
+}
+
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 30px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.pricing-card {
+    background: #ffffff;
+    padding: 35px 25px;
+    border-radius: 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    transition: 0.3s ease;
+}
+
+.pricing-card:hover {
+    transform: translateY(-8px);
+}
+
+.pricing-card h3 {
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+.price {
+    font-size: 36px;
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 25px;
+}
+
+.price span {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.pricing-card ul {
+    list-style: none;
+    margin-bottom: 30px;
+}
+
+.pricing-card ul li {
+    margin: 12px 0;
+    color: #374151;
+}
+
+/* Highlighted plan */
+.featured {
+    border: 2px solid #2563eb;
+    transform: scale(1.05);
+}

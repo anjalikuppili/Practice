@@ -1,0 +1,893 @@
+/* =========================================================
+   TRAINEE DASHBOARD — FINAL PRODUCTION CSS
+   Fixes overflow, mobile issues, alignment
+   Compatible with sidebar.css tokens
+========================================================= */
+
+/* =========================
+   PAGE LOAD FADE-IN
+========================= */
+@keyframes dashFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+
+/* =========================
+   MAIN LAYOUT (MERGED — single rule, no cascade conflict)
+========================= */
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  animation: dashFadeIn 0.45s ease both;
+}
+
+.dashboard-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;        /* FIXED: prevents grid child from blowing out */
+}
+
+/* Tablet — collapse right panel */
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* =========================
+   CARD BASE
+========================= */
+.card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--ease), box-shadow var(--ease);
+  will-change: transform;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+
+/* =========================
+  TOP ROW (FIXED GRID)
+========================= */
+.top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+
+/* =========================
+  ATTENDANCE CIRCLE
+========================= */
+.attendance-summary-card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+}
+
+.circle-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+}
+
+.circle {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink);
+
+  background:
+    conic-gradient(
+      var(--accent) calc(var(--percent) * 1%),
+      #e5e7eb 0
+    );
+
+  transition: background 1s ease;
+}
+
+.circle::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  background: white;
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.circle-text {
+  position: relative;
+  z-index: 1;
+}
+
+.attendance-summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.attendance-summary-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.attendance-summary-header h4 {
+  margin: 0;
+}
+
+.attendance-trend {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.attendance-total-days {
+  align-self: flex-start;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 12px;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.attendance-kpi-list {
+  display: grid;
+  gap: 10px;
+}
+
+.attendance-kpi-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.attendance-kpi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.attendance-kpi-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.attendance-kpi-value .counter {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.attendance-kpi-value .sub {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+
+/* =========================
+   LEGEND
+========================= */
+.legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.present::before,
+.absent::before,
+.half::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.present::before { background: #16a34a; }
+.absent::before { background: #dc2626; }
+.half::before { background: #eab308; }
+
+
+/* =========================
+   SMALL CARDS
+========================= */
+.small-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 120px;
+}
+
+.small-card h3 {
+  margin: 6px 0;
+  font-size: 22px;
+}
+
+.small-card .sub {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* Prevent text breaking */
+.small-card p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.green { border-left: 3px solid #16a34a; }
+.red { border-left: 3px solid #dc2626; }
+.yellow { border-left: 3px solid #eab308; }
+
+
+/* =========================
+   PERFORMANCE CARD (UPDATED)
+========================= */
+.performance-card {
+  width: 100%;
+  overflow: hidden;
+}
+
+/* REPLACED: fake-chart shimmer → real Chart.js canvas wrapper (FIXED) */
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  height: 220px;           /* explicit height so Chart.js always has a box */
+  overflow: hidden;        /* prevents canvas overflow during resize */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.chart-wrapper canvas {
+  max-width: 100%;
+  max-height: 204px;
+}
+
+/* Empty state center label (rendered by JS) */
+.chart-no-tasks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #94a3b8;
+  font-weight: 500;
+  pointer-events: none;
+  z-index: 2;
+}
+
+
+/* =========================
+   TASK GRID (UPDATED — consistent font fix)
+========================= */
+.performance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 15px;
+}
+
+.perf-box {
+  padding: 18px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  min-height: 110px;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0;
+}
+
+/* Hover (already existed — kept) */
+.perf-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.10);
+}
+
+/* FIXED: uniform counter size across ALL three task cards */
+.perf-box h3.counter {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0 0 6px 0;
+  color: var(--ink, #1e293b);
+  white-space: nowrap;
+}
+
+/* FIXED: uniform label size — prevents "In Progress" appearing smaller */
+.perf-box p {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: unset;
+  margin: 0;
+  color: #64748b;
+  letter-spacing: 0.01em;
+}
+
+/* Colors */
+.not-started { background: #f8fafc; }
+.progress    { background: rgba(59, 130, 246, 0.06); }
+.done        { background: rgba(22, 163, 74, 0.06); }
+
+
+/* =========================
+   RIGHT PANEL
+========================= */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .right-panel {
+    position: sticky;
+    top: calc(var(--navbar-h) + 20px);
+  }
+}
+
+
+/* =========================
+   PROFILE
+========================= */
+.profile-card {
+  text-align: center;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+  object-fit: cover;
+  transition: transform var(--ease);
+}
+
+.profile-card:hover .avatar {
+  transform: scale(1.05);
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+
+/* =========================
+   INFO CARDS
+========================= */
+.small-info h5 {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.small-info p {
+  margin: 0;
+  font-weight: 500;
+}
+
+
+/* =========================
+   MOBILE OPTIMIZATION (FIXED)
+   sidebar.css gives NO horizontal padding on mobile,
+   so we add it here for the dashboard content.
+========================= */
+@media (max-width: 768px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .dashboard-main,
+  .right-panel {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Right panel: remove sticky so it stacks cleanly */
+  .right-panel {
+    position: static !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .attendance-summary-card {
+    grid-template-columns: 1fr;
+    text-align: center;
+    justify-items: center;
+  }
+
+  .attendance-summary-content {
+    width: 100%;
+  }
+
+  .attendance-summary-header {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .attendance-total-days {
+    align-self: center;
+  }
+
+  .attendance-kpi-list {
+    width: 100%;
+  }
+
+  .attendance-kpi-item {
+    display: flex;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 14px 12px;
+  }
+
+  /* Stack top cards into single column */
+  .top-row {
+    grid-template-columns: 1fr;
+  }
+
+  .circle {
+    width: 90px;
+    height: 90px;
+    font-size: 14px;
+  }
+
+  .perf-box h3.counter {
+    font-size: 24px;
+  }
+
+  .performance-grid {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  }
+
+  .chart-wrapper {
+    height: 200px;  /* taller on small screens — legend goes below */
+  }
+
+  /* On very small screens, move chart legend below the ring */
+  .chart-wrapper canvas {
+    max-height: 160px;
+  }
+}
+
+
+/* =========================
+   REDUCED MOTION
+========================= */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================
+   SMART PANEL
+   Paste in place of the old right-panel live-card styles
+========================= */
+@keyframes smartPanelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.smart-panel {
+  --smart-accent: #16a34a;
+  --smart-accent-rgb: 22, 163, 74;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+  padding: 20px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background:
+    radial-gradient(circle at top right, rgba(var(--smart-accent-rgb), 0.14), transparent 34%),
+    linear-gradient(180deg, rgba(248, 250, 252, 0.96) 0%, #ffffff 55%, #f8fbff 100%);
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.08);
+  animation: smartPanelReveal 0.45s ease both;
+}
+
+.smart-panel:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 54px rgba(15, 23, 42, 0.12);
+}
+
+.smart-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(var(--smart-accent-rgb), 0.45), rgba(var(--smart-accent-rgb), 0));
+}
+
+.smart-panel.is-normal {
+  --smart-accent: #16a34a;
+  --smart-accent-rgb: 22, 163, 74;
+}
+
+.smart-panel.is-ending {
+  --smart-accent: #ea580c;
+  --smart-accent-rgb: 234, 88, 12;
+}
+
+.smart-panel.is-overtime {
+  --smart-accent: #dc2626;
+  --smart-accent-rgb: 220, 38, 38;
+}
+
+.smart-panel.is-idle {
+  --smart-accent: #475569;
+  --smart-accent-rgb: 71, 85, 105;
+}
+
+.smart-panel__header,
+.smart-panel__section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.smart-panel__eyebrow,
+.smart-panel__label,
+.smart-panel__section-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.smart-panel h5,
+.smart-panel__section-value,
+.smart-panel__countdown,
+.smart-panel__value,
+.smart-panel__summary-item strong,
+.smart-panel__insight p {
+  margin: 0;
+  color: #0f172a;
+}
+
+.smart-panel h5 {
+  margin-top: 6px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.smart-panel__status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: rgba(var(--smart-accent-rgb), 0.12);
+  color: var(--smart-accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.smart-panel__status-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 5px rgba(var(--smart-accent-rgb), 0.14);
+}
+
+.smart-panel__meta,
+.smart-panel__summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.smart-panel__field,
+.smart-panel__summary-item,
+.smart-panel__section,
+.smart-panel__insight {
+  position: relative;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(10px);
+}
+
+.smart-panel__field,
+.smart-panel__summary-item {
+  min-width: 0;
+  padding: 14px;
+}
+
+.smart-panel__value,
+.smart-panel__summary-item strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.smart-panel__section,
+.smart-panel__insight {
+  padding: 16px;
+}
+
+.smart-panel__section-value {
+  display: block;
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.smart-panel__countdown {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.04);
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.smart-panel__progress-track {
+  width: 100%;
+  height: 10px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.smart-panel__progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(var(--smart-accent-rgb), 0.82), var(--smart-accent));
+  box-shadow: 0 10px 24px rgba(var(--smart-accent-rgb), 0.22);
+  transition: width 0.8s cubic-bezier(0.2, 0.85, 0.2, 1), background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.smart-panel__progress-caption,
+.smart-panel__summary-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+.smart-panel__insight {
+  background: linear-gradient(180deg, rgba(var(--smart-accent-rgb), 0.08), rgba(255, 255, 255, 0.92));
+}
+
+.smart-panel__insight p {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .smart-panel {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .smart-panel {
+    padding: 18px;
+  }
+
+  .smart-panel__header,
+  .smart-panel__section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .smart-panel__meta,
+  .smart-panel__summary {
+    grid-template-columns: 1fr;
+  }
+
+  .smart-panel__status-pill,
+  .smart-panel__countdown {
+    width: fit-content;
+  }
+}
+
+
+/* =========================
+   COMBINED PERFORMANCE CARD
+========================= */
+
+/* =========================
+   COMBINED PERFORMANCE CARD
+========================= */
+
+.combined-card {
+  padding: 16px 18px;
+}
+
+.combined-header {
+  margin-bottom: 10px;
+}
+
+.combined-header h4 {
+  margin: 0;
+}
+
+/* Layout */
+.combined-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Chart */
+.combined-chart {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 260px;
+  padding: 12px 0;
+  overflow: hidden;
+}
+
+.combined-chart canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+}
+
+.combined-chart .chart-no-tasks {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  padding: 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.1;
+  color: #475569;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Stats */
+.combined-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 260px;
+  justify-self: end;
+}
+
+.combined-stats .perf-box {
+  min-height: 88px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.combined-stats .perf-box h3.counter {
+  font-size: 24px;
+  margin: 0 0 4px 0;
+}
+
+.combined-stats .perf-box p {
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .combined-card {
+    padding: 16px;
+  }
+
+  .combined-body {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .combined-chart {
+    height: 260px;
+    min-height: 260px;
+    padding: 16px 0;
+  }
+
+  .combined-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: none;
+    justify-self: stretch;
+  }
+
+  .combined-stats .perf-box {
+    min-height: 78px;
+    padding: 12px 10px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .combined-stats .perf-box h3.counter {
+    font-size: 22px;
+  }
+}

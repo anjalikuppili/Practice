@@ -1,0 +1,153 @@
+.ap-wrapper {
+    background-color: #fdf7f7;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.ap-container {
+    background-color: rgba(255, 255, 255, 0.989);
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.ap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.ap-title {
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.ap-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #333;
+}
+
+.ap-form-row {
+    display: flex;
+    margin-bottom: 25px;
+    align-items: center;
+}
+
+.ap-label {
+    width: 120px;
+    color: #333;
+    font-size: 14px;
+}
+
+.ap-separator {
+    margin: 0 10px;
+    color: #333;
+}
+
+.ap-input-line {
+    flex: 1;
+}
+
+.ap-input-line input,
+.ap-input-line select {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    padding: 5px 0;
+    outline: none;
+    font-size: 14px;
+}
+
+.ap-remarks {
+    margin-top: 40px;
+}
+
+.ap-remarks .ap-label {
+    margin-bottom: 15px;
+}
+
+.ap-textarea textarea {
+    width: 100%;
+    height: 120px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 10px;
+    font-size: 14px;
+    resize: none;
+}
+
+.ap-textarea textarea::placeholder {
+    color: #999;
+    font-size: 14px;
+}
+
+.ap-submit {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.ap-submit-btn {
+    background: #292C47;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 35px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.ap-cancel-btn {
+    background: #999;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 35px;
+    cursor: pointer;
+    font-size: 14px;
+}
+/* Save Changes */
+.ap-save {
+    background-color: #292C47;   
+    color: #fff;                 
+    padding: 8px 16px;           
+    border: none;                
+    border-radius: 4px;          
+    font-size: 14px;             
+    cursor: pointer;             
+}
+
+.ap-save:hover {
+    background-color: #292C47;   
+}
+
+.submit-btn{
+    background-color: blue;
+    color: white;
+    text-align: center;
+}
+
+
+
+.btn-close {
+    filter: invert(0%) !important; /* makes it black */
+    opacity: 1 !important;         /* fully visible */
+    transform: scale(1.4);         /* increase size */
+}
+.btn-close:hover {
+    filter: invert(20%) !important;
+}
+
+
+
+
+.btn-close {
+    filter: invert(0%) !important; /* makes it black */
+    opacity: 1 !important;         /* fully visible */
+    transform: scale(1.4);         /* increase size */
+}
+.btn-close:hover {
+    filter: invert(20%) !important;
+}

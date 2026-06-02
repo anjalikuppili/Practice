@@ -1,0 +1,249 @@
+{% extends 'sidebar.html' %}
+{% block title %}Payroll List{% endblock %}
+{% block content %}
+{% csrf_token %}
+{% load static %}
+    <link rel="stylesheet" href="{% static 'css/payroll_form.css' %}">
+    <style>
+        /* Keep table scrollable on small screens and prevent content squeeze */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        @media (max-width: 575.98px) {
+            .table-responsive table {
+                min-width: 800px;
+            }
+            .table thead th, .table tbody td {
+                white-space: nowrap;
+                font-size: 13px;
+                vertical-align: middle;
+            }
+            .action-buttons a {
+                margin-right: 8px;
+                display: inline-block;
+            }
+            .search-section .action-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+    </style>
+
+    <div class="container-fluid" style="margin:0; padding:20px; background-color: #fceaea; min-height:100vh;">
+         <div class="search-section">
+            <h4>PAYROLL LIST</h4>
+            <div class="action-row">
+               
+                <div class="search-bar">
+                    <input type="text" id="liveSearch"
+                        placeholder="Search by name, ID, department..."
+                        autocomplete="off">
+
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <!-- Calendar Filter-->
+                <form method="GET" action="{% url 'payroll_list' %}" class="filter-form" style="margin-left:100px; position: relative;">
+                    <!-- Hidden month picker -->
+                    <input type="month" name="month" value="{{ month_filter }}" id="monthPicker">
+                    <!-- When changed, triggers form submit with month parameter -->
+                </form>
+            </div>
+        </div>
+
+        <!--Payroll List -->
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered text-center align-middle">
+                <thead class="table-header">
+                    <tr>
+                        <th>EMP ID</th>
+                        <th>EMP NAME</th>
+                        <th>DESIGNATION</th>
+                        <th>DEPARTMENT</th>
+                        <th>DATE OF JOINING</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr>
+                        <td>{{ emp.employee_code }}</td>
+                        <td style="color: rgb(3, 3, 74); font-weight: bold;">{{ emp.first_name }} {{ emp.last_name }}</td>
+                        <td>{{ emp.designation_name }}</td>
+                        <td>{{ emp.department }}</td>
+                        <td>{{ emp.join_date|date:'d-m-Y' }}</td>
+                        <td class="action-buttons">
+                            <a href="{% url 'payslip_detail' emp.id %}?month={{ raw_month_filter }}&mode=modal" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </a>
+
+                            {% if emp.latest_payroll_id %}
+                            <a href="{% url 'download_payslip_pdf' emp.latest_payroll_id %}" title="Download Payslip">
+                                <i class="fas fa-file-download"></i>
+                            </a>
+                            {% endif %}
+
+
+
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr id="noDataRow">
+                        <td colspan="6" style="text-align:center; color:#888; font-weight:bold;">No employee records found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <!-- Pagination -->
+            <nav aria-label="Page navigation" class="d-flex justify-content-end mt-4">
+                <ul class="pagination custom-pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">
+                        &#8592;
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">&#8592;</span></li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if month_filter %}&month={{ month_filter }}{% endif %}">
+                        &#8594;
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">&#8594;</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+<script>
+function enableEditing(sectionId) {
+    const section = document.getElementById(sectionId);
+    const inputs = section.querySelectorAll('.form-control, select');
+    inputs.forEach(input => input.removeAttribute('readonly'));
+    section.querySelector('.edit-btn').classList.add('d-none');
+    section.querySelector('.save-btn').classList.remove('d-none');
+    section.querySelector('.cancel-btn').classList.remove('d-none');
+}
+
+function cancelEditing(sectionId) {
+    const section = document.getElementById(sectionId);
+    const inputs = section.querySelectorAll('.form-control, select');
+    inputs.forEach(input => input.setAttribute('readonly', true));
+    section.querySelector('.edit-btn').classList.remove('d-none');
+    section.querySelector('.save-btn').classList.add('d-none');
+    section.querySelector('.cancel-btn').classList.add('d-none');
+}
+
+function saveSection(sectionId, employeeId) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = `/payroll/update-section/${employeeId}/`;
+
+    // CSRF token
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const csrfInput = document.createElement('input');
+    csrfInput.type = 'hidden';
+    csrfInput.name = 'csrfmiddlewaretoken';
+    csrfInput.value = csrfToken;
+    form.appendChild(csrfInput);
+
+    // section name
+    const sectionInput = document.createElement('input');
+    sectionInput.type = 'hidden';
+    sectionInput.name = 'section';
+    sectionInput.value = sectionId;
+    form.appendChild(sectionInput);
+
+    // form fields
+    const inputs = document.getElementById(sectionId).querySelectorAll('.form-control, select');
+    inputs.forEach(input => {
+        const hiddenField = document.createElement('input');
+        hiddenField.type = 'hidden';
+        hiddenField.name = input.name;
+        hiddenField.value = input.value;
+        form.appendChild(hiddenField);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+}
+
+function viewPayslip(payslipId) {
+    window.location.href = `/payroll/payslip/${payslipId}/`;
+}
+
+function confirmDownload(event) {
+    event.preventDefault();             
+
+    const downloadUrl = event.currentTarget.href;
+    const confirmAction = confirm("Do you want to download this payroll list?");
+    if (confirmAction) {
+        // triggering
+        window.location.href = downloadUrl;
+
+        // show success alert after a short delay
+        setTimeout(() => {
+            alert("Payroll Downloaded successfully.");
+        }, 1000);
+
+        return true;
+    } else {
+        return false; 
+    }
+}
+
+//month with calendar filtering 
+document.getElementById('monthPicker').addEventListener('change', function() {
+    this.form.submit();
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.getElementById("liveSearch");
+    const tableRows = document.querySelectorAll("tbody tr");
+    const noDataRow = document.getElementById("noDataRow");
+
+    searchInput.addEventListener("keyup", function () {
+        const filter = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        tableRows.forEach(row => {
+            const cells = Array.from(row.querySelectorAll("td"));
+            const text = cells.map(cell => cell.textContent.toLowerCase()).join(" ");
+            
+            if (text.includes(filter)) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        if (noDataRow) {
+            noDataRow.style.display = visibleCount === 0 ? "" : "none";
+        }
+    });
+});
+</script>
+
+{% endblock %}

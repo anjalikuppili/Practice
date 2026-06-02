@@ -1,0 +1,272 @@
+{% extends 'sidebar.html' %}
+{% block title %}Salary Details{% endblock %}
+{% block content %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/salary.css' %}">
+<style>
+    body {
+        background: #fceaea;
+    }
+</style>
+
+    <div class="container-fluid">
+        <!-- Search & Filter -->
+        <form method="GET" class="search-bar">
+            {% if request.user.role == "admin" or request.user.role == "manager" %}
+            
+            <div class="search-input">
+                <input type="text" name="q" placeholder="Search by name, ID, department..." value="{{ query }}">
+                <button type="submit" class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            {% endif %}
+            <div class="action-buttons">
+                <div style="position: relative; display: inline-block;">
+                    <input 
+                        type="month" 
+                        id="monthPicker" 
+                        name="month" 
+                        value="{{ raw_month_filter }}" 
+                        style="opacity:0; position:absolute; left:-240px; top:0; width:1px; height:1px; border:none; padding:0; margin:0;"
+                    >
+                    <button type="button" class="calendar-btn" onclick="openMonthPicker()">
+                        <img src="{% static 'img/calendar.png' %}" alt="Calendar" class="calendar-icon">
+                    </button>
+                </div>
+                {% if request.user.role == "admin" or request.user.role == "manager" %}
+                    <a href="{% url 'download_salary_csv' %}?q={{ query }}&month={{ raw_month_filter }}"
+                    class="download-btn"><i class="fas fa-download"></i> Download
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+
+        <!-- Employee Table -->
+        <table class="table table-hover table-bordered text-center align-middle" style="font-size: 14px;">
+            <thead class="table-header">
+                <tr>
+                    <th>EMP ID</th>
+                    <th>EMP NAME</th>
+                    <th>DEPARTMENT</th>
+                    <th>MONTH</th>
+                    <th>SALARY STATUS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if employees and employees|length > 0 %}
+                    {% for emp in employees %}
+                        {% if emp.salaries %}
+                            {% for s in emp.salaries %}
+                            <tr>
+                                <td>{{ emp.employee_code }}</td>
+                                <td style="color: rgb(2, 2, 70); font-weight: 600;">{{ emp.first_name }} {{ emp.last_name }}</td>
+                                <td>{{ emp.department }}</td>
+                                <td>{{ s.month }}</td>
+                                <td>
+                                    {% if request.user.role == "admin" %}
+                                        
+                                        {% if s.salary_status == "CREDITED" %}
+                                            <span class="text-success" style="font-weight: bold;">
+                                                CREDITED (Locked)
+                                            </span>
+                                        {% else %}
+                                            <form method="post" action="{% url 'update_salary' s.pk %}" class="inline-form">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                                <select name="salary_status" class="status-select" onchange="this.form.submit()">
+                                                    <option value="PENDING" {% if s.salary_status == "PENDING" %}selected{% endif %}>Pending</option>
+                                                    <option value="CREDITED">Credited</option>
+                                                </select>
+                                            </form>
+                                        {% endif %}
+
+                                    {% else %}
+                                        <span class="{% if s.salary_status == 'CREDITED' %}text-success{% else %}text-danger{% endif %}" style="font-weight: bold;">
+                                            {{ s.salary_status }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td>{{ emp.id }}</td>
+                                <td>{{ emp.first_name }} {{ emp.last_name }}</td>
+                                <td>{{ emp.department }}</td>
+                                <td colspan="2" style="text-align: center; font-weight: bold;">STATUS</td>
+                            </tr>
+                        {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align:center; font-weight:bold; color:#888;">
+                            No salary records found
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+
+        </table>
+
+        <nav aria-label="Page navigation" class="d-flex justify-content-end mt-4">
+            <ul class="pagination custom-pagination">
+                {% if employees.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ employees.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if raw_month_filter %}&month={{ raw_month_filter }}{% endif %}">
+                        &#8592;
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">&#8592;</span></li>
+                {% endif %}
+
+                {% for num in employees.paginator.page_range %}
+                    {% if employees.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if raw_month_filter %}&month={{ raw_month_filter }}{% endif %}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if employees.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ employees.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if raw_month_filter %}&month={{ raw_month_filter }}{% endif %}">
+                        &#8594;
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">&#8594;</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+    </div>
+
+<script>
+function updateStatusColor(select){
+    if(select.value === "CREDITED"){
+        select.classList.add("credited");
+        select.classList.remove("pending");
+    } else if(select.value === "PENDING"){
+        select.classList.add("pending");
+        select.classList.remove("credited");
+    }
+}
+
+// Run on page load
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".status-select").forEach(updateStatusColor);
+    // Update color on change
+    document.querySelectorAll(".status-select").forEach(select => {
+        select.addEventListener("change", () => updateStatusColor(select));
+    });
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+    const searchInput = document.querySelector("input[name='q']");
+    const searchForm = document.querySelector(".search-bar");
+    const tableBody = document.querySelector("table tbody");
+
+    if (!searchInput || !tableBody || !searchForm) return;
+
+    // Live filter (client-side)
+    function filterRows() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        // Remove old "no data" row
+        const oldNoData = document.getElementById("noDataRow");
+        if (oldNoData) oldNoData.remove();
+
+        // Loop through all table rows
+        tableBody.querySelectorAll("tr").forEach(row => {
+            if (row.id === "noDataRow") return;
+            const text = row.innerText.toLowerCase();
+
+            // Show row if matches query or query is empty
+            if (query === "" || text.includes(query)) {
+                row.style.display = "";
+                visibleCount++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        // Add "No employee records found" if none visible
+        if (visibleCount === 0) {
+            const tr = document.createElement("tr");
+            tr.id = "noDataRow";
+            tr.innerHTML = `<td colspan="5" style="text-align:center; color:#888; font-weight:bold;">No employee records found</td>`;
+            tableBody.appendChild(tr);
+        }
+    }
+
+    //  Run live filter as user types or deletes
+    searchInput.addEventListener("input", function() {
+        const query = searchInput.value.trim();
+        if (query === "") {
+            filterRows();
+        } else {
+            filterRows();
+        }
+    });
+
+    //  Allow Enter to perform actual server search (form submit)
+    searchInput.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            // If Enter pressed with empty query, reload to show full list
+            if (searchInput.value.trim() === "") {
+                e.preventDefault();
+                window.location.href = window.location.pathname; // reload base page
+            } else {
+                // Let form submit normally (server search)
+                searchForm.submit();
+            }
+        }
+    });
+
+    // Run once on page load (e.g. if query pre-filled)
+    filterRows();
+});
+
+function openMonthPicker() {
+    const monthInput = document.getElementById("monthPicker");
+    monthInput.showPicker(); // Opens the month picker
+    // Optional: auto-submit when month selected
+    monthInput.addEventListener("change", function() {
+        monthInput.form.submit();
+    }, { once: true });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    const downloadBtn = document.querySelector(".download-btn");
+
+    if (downloadBtn) {
+        downloadBtn.addEventListener("click", function(event) {
+            event.preventDefault(); // stop default link action for now
+            const downloadUrl = this.getAttribute("href");
+
+            // Confirmation popup
+            const confirmDownload = confirm("Do you want to download the salary status?");
+            if (confirmDownload) {
+                // Trigger file download
+                window.location.href = downloadUrl;
+
+                // Show success alert after short delay
+                setTimeout(() => {
+                    alert("Salary Status downloaded successfully!");
+                }, 1500); // delay ensures file starts downloading
+            }
+        });
+    }
+});
+
+
+
+
+</script>
+
+
+
+{% endblock %}

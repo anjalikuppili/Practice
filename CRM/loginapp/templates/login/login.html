@@ -1,0 +1,413 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>  
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Secure Login</title>
+    
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    
+</head>
+
+<body class="min-h-screen flex justify-center items-start lg:items-center p-6 overflow-y-auto">
+    <div class="max-w-4xl w-full bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/20">
+        <div class="flex flex-col lg:flex-row ">
+
+            <!-- FORM START (wrap EVERYTHING) -->
+            <form id="login-form" action="{% url 'login' %}" method="POST" class="flex w-full">
+                {% csrf_token %}
+
+                <!-- LEFT PANEL -->
+                <div class="lg:w-6/12 left-panel p-6 lg:p-8 flex flex-col text-white">
+                    <div class="flex-1">
+                        <div class="mb-10 flex items-center gap-3">
+                            
+                            <img src="{% static 'images/nss_favicon.svg' %}" 
+                                class="w-10 h-10 object-contain">
+
+                            <h2 class="text-2xl font-semibold">
+                                NITHISH SOFTWARE SOLUCTIONS
+                            </h2>
+
+                        </div>  
+                        <div class="relative w-full">
+
+                            <!-- SLIDES -->
+                            <div id="slides" class="relative h-[280px] sm:h-[250px] lg:h-[230px]">
+
+                                <!-- Slide 1 -->
+                                <div class="slide absolute inset-0 flex flex-col items-center text-center transition-opacity duration-700 opacity-100">
+                                    <img src="{% static 'images/slide1.jpeg' %}" class="h-40 mb-4 object-contain">
+                                    <h3 class="text-lg font-semibold">Secure Face Authentication</h3>
+                                    <p class="text-sm opacity-80 px-4">
+                                        Authenticate instantly using facial recognition technology.
+                                    </p>
+                                </div>
+
+                                <!-- Slide 2 -->
+                                <div class="slide absolute inset-0 flex flex-col items-center text-center transition-opacity duration-700 opacity-0">
+                                    <img src="{% static 'images/slide2.jpeg' %}" class="h-40 mb-4 object-contain">
+                                    <h3 class="text-lg font-semibold">Enhanced Account Security</h3>
+                                    <p class="text-sm opacity-80 px-4">
+                                        A seamless and secure way to access your account without compromise.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                            <!-- DOTS -->
+                            <div class="flex justify-center mt-4 gap-2">
+                                <div class="dot w-2 h-2 rounded-full bg-white opacity-80"></div>
+                                <div class="dot w-2 h-2 rounded-full bg-white/40"></div>
+                            </div>
+
+                        </div>
+
+                        
+
+                        
+
+                        <!-- Email -->
+                        <div class="mb-4">
+                            <label class="block text-sm mb-1">Email Address</label>
+                            <input type="email" name="username" placeholder="name@company.com" id="emailInput"
+                                class="input-field w-full px-5 py-3 bg-white/10 border border-white/30 rounded-2xl text-white"
+                                required>
+                        </div>
+
+                        <!-- Password --> 
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Password</label>
+                            <div class="relative">
+                                <input type="password" name="password" id="password" placeholder="••••••••" required class="input-field w-full px-5 py-3 bg-white/10 border border-white/30 rounded-2xl text-white">
+                                <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-white/70">
+                                    <svg id="eyeOpen" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                    <svg id="eyeClosed" class="hidden w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL -->
+                <div class="lg:w-6/12 right-panel relative bg-gradient-to-br from-blue-50 via-indigo-10 to-purple-100 p-6 lg:p-8 flex flex-col overflow-hidden mobile-card">
+                <!--  Animated Bubbles Background -->
+                <div class="bubbles">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span>
+                </div>
+                    <!-- Messages -->
+                        {% if request.GET.reason or messages %}
+                        <div class="space-y-2 mb-4">
+                            {% if request.GET.reason %}
+                                <div class="p-3 text-sm rounded-xl border flex items-center gap-2
+                                    {% if request.GET.reason == 'invalid' %}
+                                        bg-red-100 text-red-700 border-red-300
+                                    {% elif request.GET.reason == 'expired' or request.GET.reason == 'idle' %}
+                                        bg-amber-100 text-amber-700 border-amber-300
+                                    {% elif request.GET.reason == 'manual' %}
+                                        bg-green-100 text-green-700 border-green-300
+                                    {% else %}
+                                        bg-slate-100 text-slate-700 border-slate-300
+                                    {% endif %}
+                                ">
+
+                                    
+                                    <!-- MESSAGE -->
+                                    <span>
+                                    {% if request.GET.reason == 'invalid' %}
+                                        Invalid session. Please login again.
+                                    {% elif request.GET.reason == 'expired' %}
+                                        Session expired due to inactivity.
+                                    {% elif request.GET.reason == 'idle' %}
+                                        You were logged out due to inactivity.
+                                    {% elif request.GET.reason == 'manual' %}
+                                        Logged out successfully.
+                                    {% else %}
+                                        You have been logged out.
+                                    {% endif %}
+                                    </span>
+                                </div>
+                            {% endif %}
+
+                            {% for message in messages %}
+                                <div class="p-3 text-sm rounded-xl border flex items-center gap-2
+                                    {% if message.tags == 'error' %}
+                                        bg-red-100 text-red-700 border-red-300
+                                    {% elif message.tags == 'success' %}
+                                        bg-green-100 text-green-700 border-green-300
+                                    {% elif message.tags == 'warning' %}
+                                        bg-amber-100 text-amber-700 border-amber-300
+                                    {% else %}
+                                        bg-slate-100 text-slate-700 border-slate-300
+                                    {% endif %}
+                                ">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="relative z-10">
+                            <h2 class="text-xl lg:text-2xl font-semibold text-slate-800 mb-4">Face Authentication</h2>
+
+                            <!-- Camera -->
+                            <div class="video-box mx-auto w-full max-w-md">
+                                <video id="video" autoplay playsinline class="hidden"></video>
+                                <canvas id="canvas"></canvas>
+
+                                <div id="videoPlaceholder"
+                                    class="absolute inset-0 flex items-center justify-center text-slate-400">
+                                    Camera preview will appear here
+                                </div>
+
+                                <div id="faceOverlay" class="face-overlay hidden"></div>
+                                <div id="liveIndicator"
+                                    class="hidden absolute top-3 right-3 flex items-center gap-2 
+                                        bg-black/60 text-white text-xs px-3 py-1 rounded-full backdrop-blur">
+                                    
+                                    <span class="w-2 h-2 bg-red-500 rounded-full live-dot"></span>
+                                    LIVE
+                                </div>
+                            </div>
+
+                            <!--  IMPORTANT: INSIDE FORM -->
+                            <input type="hidden" name="captured_image" id="captured_image">
+
+                            <!-- Buttons -->
+                            <div class="mt-8 flex flex-col gap-5">
+                                <button type="button" id="captureBtn"
+                                    class="w-full py-4 bg-gradient-to-r from-blue-600 to-blue-500 
+                                        text-white font-semibold rounded-xl shadow-md 
+                                        hover:shadow-lg hover:scale-[1.02] transition-all duration-300">
+                                    START CAMERA & CAPTURE
+                                </button>
+
+                                <button type="button" id="recaptureBtn"
+                                    class="hidden w-full py-4 bg-amber-500 
+                                        text-white font-semibold rounded-xl shadow-md 
+                                        hover:shadow-lg hover:scale-[1.02] transition-all duration-300">
+                                    RE-TAKE PHOTO
+                                </button>
+                            </div>
+
+                            <!-- Submit -->
+                            <button type="submit" id="loginBtn" class="w-full mt-3 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 
+                                text-white font-bold rounded-xl shadow-lg 
+                                hover:shadow-xl hover:scale-[1.02] transition-all duration-300">
+                                <span id="btnText">SIGN IN SECURELY</span>
+                            </button>
+                        </div>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</body>
+
+<script>
+(() => {
+    const bypassEmails = [
+        
+        's@gmail.com',
+        "anjalik@gmail.com",
+        "user3@company.com",
+        "testing.nss@iott.co.in",
+    ];
+
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('captureBtn');
+    const recaptureBtn = document.getElementById('recaptureBtn');
+    const hiddenInput = document.getElementById('captured_image');
+    const loginBtn = document.getElementById('loginBtn');
+    const placeholder = document.getElementById('videoPlaceholder');
+    const faceOverlay = document.getElementById('faceOverlay');
+    const emailInput = document.getElementById('emailInput');
+
+    let stream = null;
+    let cameraActive = false;
+    let isBypassUser = false;
+    let faceCaptured = false;
+
+    function updateLoginState() {
+        if (isBypassUser || faceCaptured) {
+            loginBtn.disabled = false;
+            loginBtn.classList.remove('btn-disabled');
+        } else {
+            loginBtn.disabled = true;
+            loginBtn.classList.add('btn-disabled');
+        }
+    }
+
+    function checkBypass() {
+        const email = emailInput.value.trim().toLowerCase();
+        isBypassUser = bypassEmails.map(e => e.toLowerCase()).includes(email);
+
+        if (isBypassUser) {
+            captureBtn.classList.add("hidden");
+            recaptureBtn.classList.add("hidden");
+            placeholder.innerHTML = `<p class="text-emerald-500">Face verification bypassed for this user</p>`;
+        } else {
+            captureBtn.classList.remove("hidden");
+        }
+        updateLoginState();
+    }
+
+    emailInput.addEventListener("input", checkBypass);
+
+    async function startCamera() {
+        document.getElementById("liveIndicator").classList.remove("hidden");
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            video.srcObject = stream;
+
+            await new Promise(resolve => {
+                video.onloadedmetadata = () => resolve();
+            });
+
+            video.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            faceOverlay.classList.remove('hidden');
+            
+
+            cameraActive = true;
+
+        } catch (err) {
+            alert("Camera access denied. Please allow camera access.");
+        }
+    }
+
+    function stopCamera() {
+        document.getElementById("liveIndicator").classList.add("hidden");
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        cameraActive = false;
+    }
+
+    captureBtn.addEventListener('click', async () => {
+        if (isBypassUser) return;
+
+        if (!cameraActive) {
+            await startCamera();
+            captureBtn.innerText = "CAPTURE FACE";
+            return;
+        }
+
+        if (!video.videoWidth || !video.videoHeight) {
+            alert("Camera not ready. Please wait a second and try again.");
+            return;
+        }
+
+        const ctx = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        hiddenInput.value = canvas.toDataURL('image/png');
+        faceCaptured = true;
+
+        canvas.style.display = "block";
+        video.classList.add('hidden');
+        faceOverlay.classList.add('hidden');
+
+        captureBtn.classList.add('hidden');
+        recaptureBtn.classList.remove('hidden');
+
+        stopCamera();
+        updateLoginState();
+    });
+
+    recaptureBtn.addEventListener('click', async () => {
+        if (isBypassUser) return;
+
+        hiddenInput.value = '';
+        faceCaptured = false;
+
+        canvas.style.display = "none";
+        video.classList.remove('hidden');
+        faceOverlay.classList.remove('hidden');
+
+        recaptureBtn.classList.add('hidden');
+        captureBtn.classList.remove('hidden');
+        captureBtn.innerText = "CAPTURE FACE";
+
+        await startCamera();
+        updateLoginState();
+    });
+    loginBtn.addEventListener('click', (e) => {
+        if (!isBypassUser && !faceCaptured) {
+            e.preventDefault();
+            alert('Please capture your face before logging in.');
+        }
+    });
+
+    // Password Toggle
+    document.getElementById('togglePassword').addEventListener('click', () => {
+        const pw = document.getElementById('password');
+        const eyeOpen = document.getElementById('eyeOpen');
+        const eyeClosed = document.getElementById('eyeClosed');
+        
+        if (pw.type === 'password') {
+            pw.type = 'text';
+            eyeOpen.classList.add('hidden');
+            eyeClosed.classList.remove('hidden');
+        } else {
+            pw.type = 'password';
+            eyeOpen.classList.remove('hidden');
+            eyeClosed.classList.add('hidden');
+        }
+    });
+
+    // Form Submit Loading
+    document.getElementById("login-form").addEventListener("submit", function () {
+        const btn = document.getElementById("loginBtn");
+        const text = document.getElementById("btnText");
+        const recaptureBtn = document.getElementById("recaptureBtn");
+
+        // Disable login button
+        btn.classList.add("opacity-75");
+        btn.disabled = true;
+
+        // Change text
+        text.innerText = "VERIFYING...";
+
+        //  Disable & fade recapture button
+        if (recaptureBtn) {
+            recaptureBtn.classList.add("btn-disabled");
+        }
+    });
+
+    updateLoginState();
+})();
+</script>
+<script>
+const slides = document.querySelectorAll(".slide");
+const dots = document.querySelectorAll(".dot");
+
+let current = 0;
+
+function showSlide(index) {
+    slides.forEach((slide, i) => {
+        slide.style.opacity = i === index ? "1" : "0";
+    });
+
+    dots.forEach((dot, i) => {
+        dot.classList.toggle("opacity-80", i === index);
+        dot.classList.toggle("opacity-40", i !== index);
+    });
+}
+
+setInterval(() => {
+    current = (current + 1) % slides.length;
+    showSlide(current);
+}, 3000);
+</script>
+</html>

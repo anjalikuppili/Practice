@@ -1,0 +1,403 @@
+<div class="pylearn-lesson-content">
+
+  <!-- ═══ HERO ═══ -->
+  <div class="pylearn-lesson-hero">
+    <h1 class="pylearn-lesson-title">Conditional Statements</h1>
+    <p class="pylearn-lesson-subtitle">
+      Learn how Python makes decisions using <code>if</code>, <code>elif</code>, and <code>else</code> —
+      including the edge cases and mistakes that trip up beginners and intermediate developers alike.
+    </p>
+    <div class="pylearn-meta-bar">
+      <span class="pylearn-meta-tag">Beginner–Intermediate</span>
+      <span class="pylearn-meta-tag">~20 min</span>
+      <span class="pylearn-meta-tag">5 Challenges</span>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 1: WHAT IS A CONDITION ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">What Is a Condition?</h2>
+    <p class="pylearn-body-text">
+      A condition is any expression Python can evaluate to <code>True</code> or <code>False</code>.
+      Conditions are the mechanism Python uses to make decisions. Every <code>if</code> statement is
+      simply asking: "is this <code>True</code> right now?"
+    </p>
+    <p class="pylearn-body-text">
+      Any expression becomes a condition inside an <code>if</code> statement. Python evaluates it at
+      runtime, not ahead of time. The result — truthy or falsy — determines which branch executes.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># A condition is just an expression
+user_age = 20
+is_adult = user_age >= 18    # evaluates to True
+
+if is_adult:
+    print("Access granted")  # → Access granted</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> Conditions don't have to be comparisons. <code>if my_list:</code> is valid
+        Python and means "if my_list is not empty". Any truthy value passes an <code>if</code> check.
+        Empty strings, <code>0</code>, <code>None</code>, and empty collections are all falsy.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 2: THE if STATEMENT ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">The <code>if</code> Statement</h2>
+    <p class="pylearn-body-text">
+      The <code>if</code> statement is the foundation of all decision-making in Python. Five rules govern
+      its syntax — break any one of them and Python raises an error before your code runs.
+    </p>
+
+    <ol class="pylearn-body-text">
+      <li>Starts with the keyword <code>if</code></li>
+      <li>Followed by a condition expression</li>
+      <li>Ends with a colon <code>:</code></li>
+      <li>Body is indented exactly 4 spaces (PEP 8 standard)</li>
+      <li>The body runs <strong>only</strong> if the condition is <code>True</code></li>
+    </ol>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">if condition:        # ← colon is mandatory
+    do_something()   # ← 4-space indent is mandatory</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      Here is a real-world age check showing both the false and true cases:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">user_age = 17
+if user_age >= 18:
+    print("You can vote")
+# Output: nothing (condition is False)
+
+user_age = 20
+if user_age >= 18:
+    print("You can vote")
+# Output: You can vote</code></pre>
+    </div>
+
+    <h3 class="pylearn-subsection-title">Common Mistakes</h3>
+
+    <div class="pylearn-callout pylearn-callout--danger">
+      <p>
+        <strong>🐛 Bug 1 — Missing colon</strong>
+      </p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python">if user_age >= 18        # ← SyntaxError: expected ':'
+    print("Access")
+
+# Correct:
+if user_age >= 18:
+    print("Access")</code></pre>
+      </div>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--danger">
+      <p>
+        <strong>🐛 Bug 2 — Missing indentation</strong>
+      </p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python">if user_age >= 18:
+print("Access")          # ← IndentationError: expected an indented block
+
+# Correct: body must be indented 4 spaces
+if user_age >= 18:
+    print("Access")</code></pre>
+      </div>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--danger">
+      <p>
+        <strong>🐛 Bug 3 — Assignment instead of comparison</strong>
+      </p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python">if user_age = 18:        # ← SyntaxError: cannot assign inside condition
+    print("Access")
+
+# Correct: == is comparison, = is assignment
+if user_age == 18:
+    print("Access")</code></pre>
+      </div>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>The <code>=</code> vs <code>==</code> confusion is one of the most common bugs in Python</strong>,
+        especially for developers coming from languages where <code>if (x = value)</code> is valid syntax
+        (like older C). Python makes this a hard error — the interpreter will refuse to run the file.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 3: if / else ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title"><code>if</code> / <code>else</code></h2>
+    <p class="pylearn-body-text">
+      <code>else</code> provides a fallback branch that runs when the <code>if</code> condition is
+      <code>False</code>. You never get both branches — exactly one runs every time.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">if condition:
+    # runs when True
+else:
+    # runs when False (and ONLY when False)</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      A pass/fail check is the clearest example of a two-branch decision:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">score = 45
+if score >= 50:
+    result = "Pass"
+else:
+    result = "Fail"
+
+print(result)  # → Fail</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      The same pattern applies to authentication — one branch for success, one for failure:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">def authenticate(username, password):
+    if username == "admin" and password == "secret":
+        return "Login successful"
+    else:
+        return "Invalid credentials"</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> <code>else</code> has no condition. It never takes a condition expression
+        after it. If you write <code>else x &gt; 5:</code> that is a <code>SyntaxError</code>. Use
+        <code>elif</code> when you need to test additional conditions.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 4: elif ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title"><code>elif</code> — Multiple Conditions</h2>
+    <p class="pylearn-body-text">
+      <code>elif</code> (short for "else if") lets you test additional conditions when the previous
+      condition was <code>False</code>. Python checks each branch in order and executes the
+      <strong>first one that is True</strong>, then skips the rest entirely.
+    </p>
+
+    <p class="pylearn-body-text">
+      The evaluation order matters. Each branch is annotated below to show what happens at runtime
+      when <code>score = 72</code>:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">score = 72
+
+if score >= 90:
+    grade = "A"      # skipped (72 < 90)
+elif score >= 80:
+    grade = "B"      # skipped (72 < 80)
+elif score >= 70:
+    grade = "C"      # ← executes (72 >= 70)
+elif score >= 60:
+    grade = "D"      # skipped (already matched above)
+else:
+    grade = "F"      # skipped
+
+print(grade)  # → C</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      Wrapping this in a function makes it reusable and testable:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">def get_grade(score):
+    if score >= 90:
+        return "A"
+    elif score >= 80:
+        return "B"
+    elif score >= 70:
+        return "C"
+    elif score >= 60:
+        return "D"
+    else:
+        return "F"
+
+print(get_grade(85))   # → B
+print(get_grade(59))   # → F
+print(get_grade(100))  # → A</code></pre>
+    </div>
+
+    <h3 class="pylearn-subsection-title">Edge Case — Independent <code>if</code> vs <code>elif</code></h3>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>Using separate <code>if</code> statements instead of <code>elif</code> is a silent logic bug.</strong>
+        All branches are independent, so multiple can fire and overwrite each other:
+      </p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python"># WRONG — multiple ifs fire independently
+if score >= 90: grade = "A"
+if score >= 80: grade = "B"   # overwrites A if score is 95!
+if score >= 70: grade = "C"   # overwrites B if score is 85!
+
+# CORRECT — elif stops after the first match
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+elif score >= 70:
+    grade = "C"</code></pre>
+      </div>
+      <p>Always use <code>elif</code> for mutually exclusive branches.</p>
+    </div>
+
+    <h3 class="pylearn-subsection-title">Edge Case — Nested Conditionals</h3>
+    <p class="pylearn-body-text">
+      Conditionals can be nested inside each other to handle multi-level decisions, such as checking
+      both authentication and role in a single function:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">def check_access(user):
+    if user.is_authenticated:
+        if user.role == "admin":
+            return "Full access"
+        elif user.role == "editor":
+            return "Edit access"
+        else:
+            return "Read-only access"
+    else:
+        return "Please log in"</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> Nested conditions beyond 2 levels deep signal that your logic should be
+        refactored. Consider early returns or combining conditions with <code>and</code> to flatten
+        the structure and improve readability.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ CHALLENGES ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Practice Challenges</h2>
+    <p class="pylearn-body-text">
+      Solve all five challenges to mark this lesson complete.
+      The system checks your answer automatically — no need to run any code.
+    </p>
+
+    <!-- Challenge 1 — Basic if Condition -->
+    <div class="pylearn-card" data-quiz
+         data-rules="if,age,>=,18"
+         data-patterns="ifage>=18:|if age>=18:|if age >= 18:|if(age>=18):"
+         data-hints="Start with the `if` keyword|Use >= for 'greater than or equal to'|Don't forget the colon at the end: if age >= 18:">
+      <p class="pylearn-body-text">
+        <strong>Challenge 1:</strong> Write an <code>if</code> condition that checks if a variable
+        named <code>age</code> is greater than or equal to 18. Write only the <code>if</code> line,
+        including the colon.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="if age ...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 2 — if / else Logic -->
+    <p class="pylearn-body-text">Given this starting code:</p>
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">score = 45
+# Write the if/else block below</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="if,score,>=,50,result,pass,else,result,fail"
+         data-hints="You need both an if and an else branch|Use quotes around 'Pass' and 'Fail'|if score >= 50:\n    result = 'Pass'\nelse:\n    result = 'Fail'">
+      <p class="pylearn-body-text">
+        <strong>Challenge 2:</strong> Write a complete <code>if</code>/<code>else</code> block:
+        if <code>score &gt;= 50</code>, set <code>result = 'Pass'</code>, otherwise set
+        <code>result = 'Fail'</code>. Write all lines of the block.
+      </p>
+      <textarea class="pylearn-input" rows="4" placeholder="if score >= 50:&#10;    result = 'Pass'&#10;else:&#10;    result = 'Fail'"></textarea>
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 3 — elif Chain -->
+    <p class="pylearn-body-text">Given this starting code:</p>
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">grade = 85
+# Complete the grading logic below</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="if,grade,>=,elif,else,letter,90,80,70,60"
+         data-patterns="ifgrade>=90:|if grade>=90:|if grade >= 90:"
+         data-hints="You need if, three elif branches, and one else|Use elif for multiple conditions|Order matters — check highest score first (>= 90), then >= 80, etc.">
+      <p class="pylearn-body-text">
+        <strong>Challenge 3:</strong> Write an <code>if</code>/<code>elif</code>/<code>else</code>
+        block that assigns a letter grade: A (≥ 90), B (≥ 80), C (≥ 70), D (≥ 60), F (everything
+        else). Use <code>grade</code> for the score and assign the letter to a variable named
+        <code>letter</code>.
+      </p>
+      <textarea class="pylearn-input" rows="6" placeholder="if grade >= 90:&#10;    letter = 'A'&#10;elif grade >= 80:&#10;    letter = 'B'&#10;..."></textarea>
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 4 — Logical Combination -->
+    <p class="pylearn-body-text">Given this starting code:</p>
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">username = "admin"
+password = "secret123"
+is_active = True</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="if,username,==,admin,and,password,==,secret123,and,is_active,else,print,granted,denied"
+         data-hints="Combine all three conditions using `and`|String comparisons need quotes: username == 'admin'|if username == 'admin' and password == 'secret123' and is_active:">
+      <p class="pylearn-body-text">
+        <strong>Challenge 4:</strong> Write a single <code>if</code>/<code>else</code> block that
+        grants access <strong>only</strong> when <code>username</code> equals <code>'admin'</code>
+        AND <code>password</code> equals <code>'secret123'</code> AND <code>is_active</code> is
+        <code>True</code>. Print <code>'Access granted'</code> on success,
+        <code>'Access denied'</code> otherwise.
+      </p>
+      <textarea class="pylearn-input" rows="4" placeholder="if username == 'admin' and password == 'secret123' and is_active:&#10;    print('Access granted')&#10;else:&#10;    print('Access denied')"></textarea>
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 5 — Combined Logic -->
+    <p class="pylearn-body-text">Given this starting code:</p>
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">age = 21
+is_logged_in = True</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="if,age>18,is_logged_in,and"
+         data-hints="Start with if|Use 'and' to combine conditions|Check both age > 18 and login status">
+      <h3 class="pylearn-subsection-title">Challenge 5: Combined Logic</h3>
+      <p class="pylearn-body-text">
+        Write a condition where a user can access a page only if they are <strong>above 18</strong>
+        and <strong>logged in</strong>. Write only the <code>if</code> line.
+      </p>
+      <input type="text" class="pylearn-input" placeholder="Type your condition here">
+      <button class="pylearn-btn pylearn-btn--outline" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+  </section>
+
+</div>

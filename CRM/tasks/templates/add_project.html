@@ -1,0 +1,133 @@
+{% extends 'sidebar.html' %}
+{% block title %}Add Project{% endblock %}
+{% load static %} 
+{% block content %}
+<link href="{% static 'css/add_project.css'%}" rel="stylesheet">
+ 
+<div class="wrapper">
+    <div class="ap-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="m-0" style="font-size: 20px;">ADD PROJECT</h4>
+            <a href="{% url 'project_list' %}" class="btn-close" aria-label="Close"></a>
+        </div>
+        <hr style="border: 1px solid #000000; margin-top: 0;">
+        {% if messages %}
+            <div class="alert-messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+           
+            <div class="ap-form-row">
+                <div class="ap-label">Project Name</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.project_name }}
+                </div>
+            </div>
+ 
+            <div class="ap-form-row">
+                <div class="ap-label">Assigned By</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line position-relative" style="width: 250px;">
+                    {{ form.employee_manager }}
+                    <i class="fa fa-chevron-down position-absolute end-0 top-50 translate-middle-y pe-2" style="pointer-events: none;"></i>
+                </div>
+            </div>
+ 
+ 
+            <div class="ap-form-row">
+                <div class="ap-label">Department</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line position-relative" style="width: 250px;">
+                    {{ form.department }}
+                    <i class="fa fa-chevron-down position-absolute end-0 top-50 translate-middle-y pe-2" style="pointer-events: none;"></i>
+                </div>
+            </div>
+ 
+ 
+            <div class="ap-form-row">
+                <div class="ap-label">Start Date</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.start_date }}
+                </div>
+            </div>
+ 
+            <div class="ap-form-row">
+                <div class="ap-label">End Date</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.end_date }}
+                </div>
+            </div>
+
+            <div class="ap-form-row">
+                <div class="ap-label">Priority</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line position-relative" style="width: 250px;">
+                    {{ form.priority }}
+                    <i class="fa fa-chevron-down position-absolute end-0 top-50 translate-middle-y pe-2" style="pointer-events: none;"></i>
+                </div>
+            </div>
+ 
+            <div class="ap-form-row">
+                <div class="ap-label">Status</div>
+                <div class="ap-separator">:</div>
+               
+                <div class="ap-input-line position-relative" style="width: 250px;">
+                    {{ form.status }}
+                    <i class="fa fa-chevron-down position-absolute end-0 top-50 translate-middle-y pe-2" style="pointer-events: none;"></i>
+                </div>
+            </div>
+ 
+            <div class="ap-remarks">
+                <div class="ap-label">Remarks</div>
+                <div class="ap-textarea">
+                    {{ form.remarks }}
+                </div>
+            </div>
+ 
+            <div class="ap-submit">
+                <button type="submit" class="ap-submit-btn">Submit</button>
+            </div>
+        </form>
+    </div>
+</div>
+ 
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.querySelector("form");
+ 
+    form.addEventListener("submit", function(event) {
+        event.preventDefault();
+ 
+        // Step 1: Ask user for confirmation
+        if (confirm("Are you sure you want to add this project?")) {
+            // Step 2: Submit the form
+            form.submit();
+        } else {
+            // Cancelled
+            alert("Project creation cancelled.");
+        }
+    });
+});
+</script>
+ 
+{% endblock %}
+ 
+ 
+  

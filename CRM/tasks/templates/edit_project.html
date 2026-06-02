@@ -1,0 +1,164 @@
+{% extends 'sidebar.html' %}
+{% block title %}EDIT PROJECT{% endblock %}
+{% load static %}
+{% block content %}
+
+<link href="{% static 'css/add_project.css' %}" rel="stylesheet">
+
+
+<div class="wrapper" style="background-color: #fceaea;">
+    
+    <div class="ap-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="m-0"style="font-size: 20px;">EDIT PROJECT</h4>
+            <a href="{% url 'project_list' %}" class="btn-close" aria-label="Close"></a>
+        </div>
+        <hr style="border: 1px solid #000000; margin-top: 0; margin-bottom: 10px;">
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="ap-form-row">
+                <div class="ap-label">Project Name</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.project_name }}
+                </div>                  
+            </div>
+
+            <div class="ap-form-row"> 
+                <div class="ap-label">Manager Name</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line position-relative" style="width: 250px;">
+                    <select class="form-select border-0 border-bottom pe-4" id="employeeManager" 
+                            name="employee_manager" 
+                            required 
+                            style="appearance: none; -webkit-appearance: none; -moz-appearance: none; background-color: transparent;">
+                    <option value="">Select Manager</option>
+                    {% for manager in managers %}
+                        <option value="{{ manager.id }}">{{ manager.first_name }} {{ manager.last_name }}</option>
+                    {% endfor %}
+                    </select>
+                    
+                </div>
+            </div>
+ 
+            <div class="ap-form-row">
+                <div class="ap-label">Department</div>
+                <div class="ap-separator">:</div>
+                
+                <div class="ap-input-line position-relative" style="width: 250px;">
+                    {{ form.department }}
+                    <i class="fa fa-chevron-down position-absolute end-0 top-50 translate-middle-y pe-2" style="pointer-events: none;"></i>
+                </div>
+            </div>
+
+            <div class="ap-form-row">
+                <div class="ap-label">Start Date</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.start_date }}
+                </div>
+            </div>
+
+            <div class="ap-form-row">
+                <div class="ap-label">End Date</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.end_date }}
+                </div>
+            </div>
+
+            <div class="ap-form-row">
+                <div class="ap-label">Due Date</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.due_date }}
+                </div>
+            </div>
+
+            <div class="ap-form-row">
+                <div class="ap-label">Priority</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line">
+                    {{ form.priority }}
+                </div>
+            </div>
+
+            <div class="ap-form-row">
+                <div class="ap-label">Status</div>
+                <div class="ap-separator">:</div>
+                <div class="ap-input-line position-relative" style="width: 250px;">
+                    {{ form.status }}
+                    <i class="fa fa-chevron-down position-absolute end-0 top-50 translate-middle-y pe-2" style="pointer-events: none;"></i>
+                </div>
+                
+
+                
+
+            </div>
+
+            <div class="ap-remarks">
+                <div class="ap-label">Remarks</div>
+                <div class="ap-textarea">
+                    {{ form.remarks }}
+                </div>
+            </div>
+
+            <div class="ap-submit">
+                <button type="submit" class="ap-submit-btn">Save Changes</button>
+                <a href="{% url 'project_list' %}" class="ap-cancel-btn">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.querySelector("form");
+
+    form.addEventListener("submit", function(event) {
+        event.preventDefault(); // stop auto-submit first
+
+        // Step 1: Ask for confirmation before saving
+        if (confirm("Are you sure you want to save these changes?")) {
+            
+            // Step 2: Submit via Fetch API
+            const formData = new FormData(form);
+
+            fetch(window.location.href, {
+                method: "POST",
+                body: formData,
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            })
+            .then(response => {
+                if (response.redirected) {
+                    alert("Project updated successfully.");
+                    window.location.href = response.url;
+                } else {
+                    alert("Project updated successfully.");
+                    window.location.href = "{% url 'project_list' %}";
+                }
+            })
+            .catch(error => {
+                console.error("Error updating project:", error);
+                alert("Something went wrong while saving changes.");
+            });
+
+        } else {
+            // Cancelled
+            alert("Changes were not saved.");
+            window.location.href = "{% url 'project_list' %}";
+        }
+    });
+});
+</script>
+
+{% endblock %}
+
+
+
+

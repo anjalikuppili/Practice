@@ -1,0 +1,1000 @@
+:root {
+  --navbar-height: 60px;
+}
+
+.modal {
+  display: none !important;
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3000 !important;
+  /* Above navbar (1100), sidebar (1200), and loaders (20000 -> wait, loader is 20k?) */
+}
+
+/* Page loader was 20000 in sidebar.css, let's go even higher or just below it if needed */
+/* Actually, sidebar.css line 722 says z-index: 20000 for #pageLoader. */
+/* We want modals to be above content but maybe below total screen loaders. 3000 is safe for content. */
+
+.modal.show {
+  display: block !important;
+}
+
+.modal-backdrop {
+  z-index: 2950 !important;
+}
+
+.modal-dialog {
+  margin: 1rem auto;
+  max-width: min(95%, 720px);
+  width: auto;
+}
+
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--navbar-height);
+  border-radius: 12px;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.modal-header,
+.modal-footer {
+  flex-shrink: 0;
+  background: #ffffff;
+}
+
+.modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+
+.modal-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  /* Critical flex overflow fix */
+  max-height: calc(100vh - var(--navbar-height) - 120px);
+  -webkit-overflow-scrolling: touch;
+  padding: 1.5rem;
+  padding-bottom: 20px;
+}
+
+
+html,
+body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #fceaea;
+  font-size: 15px;
+  color: #111827;
+}
+
+
+
+
+
+
+
+
+
+
+@media (min-width: 768px) {}
+
+
+/* Removed manual z-index on backdrop here to let global rule handle it */
+
+body.modal-open .sidebar-overlay {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+h5 {
+  font-weight: 700;
+}
+
+.dashboard-container {
+  width: 100%;
+  box-sizing: border-box;
+  padding-bottom: 80px;
+}
+
+.glass-modal .modal-content {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.glass-modal .modal-header,
+.glass-modal .modal-footer {
+  background: transparent;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.header-btns {
+  gap: 0.5rem;
+}
+
+.add-invoice-btn-client {
+  background: #292c47;
+}
+
+.add-invoice-btn-client:hover,
+.add-invoice-btn-client:focus {
+  background: linear-gradient(135deg, #1f2237 0%, #3b3f63 100%) !important;
+  border-color: #3b3f63 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(41, 44, 71, 0.28);
+  transform: translateY(-1px);
+}
+
+.add-invoice-btn-student {
+  background: #0d9488;
+}
+
+.add-invoice-btn-student:hover,
+.add-invoice-btn-student:focus {
+  background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%) !important;
+  border-color: #14b8a6 !important;
+  color: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(13, 148, 136, 0.28);
+  transform: translateY(-1px);
+}
+
+.add-invoice-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  min-width: 190px;
+  height: 42px;
+  border-radius: 8px;
+  white-space: nowrap;
+  text-align: center;
+  font-weight: 600;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.add-invoice-btn .btn-text {
+  display: inline-block;
+}
+
+.add-invoice-btn .btn-icon {
+  font-size: 14px;
+  margin-right: 2px;
+}
+
+.btn-short-text {
+  display: none;
+}
+
+.tab-buttons {
+  white-space: nowrap;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.status-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 1rem;
+}
+
+.status-btn {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  text-decoration: none;
+  transition: all 0.2s ease-in-out;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.status-btn:hover {
+  opacity: 1;
+}
+
+.status-btn.active {
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.12);
+  opacity: 1;
+}
+
+.table-card {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+  margin-top: 12px;
+}
+
+.table-scroll {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.table-scroll-client {
+  max-height: 500px;
+}
+
+.table-scroll-student {
+  max-height: 400px;
+}
+
+.table {
+  margin-bottom: 0;
+  border-collapse: collapse !important;
+  border-spacing: 0;
+}
+
+.table thead th {
+  background-color: #292c47;
+  color: #ffffff;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-align: center;
+  padding: 10px;
+}
+
+.table tbody td {
+  vertical-align: middle;
+  padding: 10px;
+}
+
+.table tbody tr {
+  border-bottom: 1.5px solid #bfbfbf !important;
+}
+
+.table tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.table td small {
+  color: #6b7280;
+}
+
+.action-icons {
+  min-width: 120px;
+  white-space: nowrap;
+}
+
+.status-paid {
+  color: #065f46;
+  font-weight: 700;
+}
+
+.status-partly {
+  color: #b3734c;
+  font-weight: 700;
+}
+
+.status-notpaid {
+  color: #e92828;
+  font-weight: 700;
+}
+
+.approval-status {
+  font-weight: 700;
+}
+
+.approval-approved {
+  color: #0d8f47;
+}
+
+.approval-pending {
+  color: #e68a00;
+}
+
+.approval-rejected {
+  color: #cc0000;
+}
+
+.invoice-project-name {
+  color: #03485f;
+  font-weight: 700;
+}
+
+.invoice-context {
+  color: #0e0e60;
+  font-weight: 700;
+}
+
+.invoice-assignee {
+  color: #2e5d69;
+}
+
+.invoice-approval-assignee {
+  color: #52556d;
+}
+
+.amount-total {
+  color: rgb(115, 71, 17);
+}
+
+.amount-paid {
+  color: #058840;
+}
+
+.amount-pending {
+  color: #a91a32;
+}
+
+/* Table buttons — default sizing (action-icons overrides below) */
+.table .btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.table .btn i {
+  line-height: 1;
+}
+
+.modal-content {
+  border-radius: 18px;
+  border: none;
+}
+
+.modal-header {
+  background-color: #f9fafb;
+  border-bottom: 1px solid #e5e7eb;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.invoice-modal-header {
+  background-color: #292c47 !important;
+  color: #ffffff !important;
+}
+
+.invoice-modal-header-accent {
+  background-color: #0d9488;
+}
+
+
+
+
+
+.invoice-section-title {
+  text-align: center;
+  font-weight: 700;
+}
+
+.modal-body label {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.modal-footer button {
+  font-weight: 600;
+}
+
+.modal-footer .btn-primary,
+.modal-footer .btn-primary:hover,
+.modal-footer .btn-primary:focus {
+  background-color: #1f2937;
+  border-color: #1f2937;
+}
+
+.modal-footer .btn-danger,
+.modal-footer .btn-danger:hover,
+.modal-footer .btn-danger:focus {
+  background-color: #dc2626;
+  border-color: #dc2626;
+}
+
+.invoice-submit-btn {
+  background-color: #292c47;
+  color: #ffffff;
+}
+
+.invoice-submit-btn:hover,
+.invoice-submit-btn:focus {
+  background-color: #1f2237;
+  color: #ffffff;
+}
+
+.invoice-submit-btn-accent {
+  background-color: #0d9488;
+}
+
+.invoice-submit-btn-accent:hover,
+.invoice-submit-btn-accent:focus {
+  background-color: #0b7f76;
+}
+
+.form-control:focus,
+.form-select:focus {
+  box-shadow: none;
+  border-color: #4f46e5;
+}
+
+.autofilled-field {
+  background-color: #f0fdfa !important; /* Very subtle teal tint */
+  border-color: #0d9488 !important;
+  transition: all 0.3s ease;
+}
+
+.autofill-badge {
+  font-size: 10px;
+  color: #0d9488;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0.8;
+}
+
+.btn {
+  font-weight: 600;
+}
+
+.btn-outline-dark.active,
+.btn-outline-dark:focus {
+  background-color: #292c47;
+  color: #ffffff;
+  border-color: #292c47;
+}
+
+.invoice-toast-container {
+  z-index: 1100;
+}
+
+.invoice-cards {
+  display: none;
+  margin-top: 12px;
+}
+
+.invoice-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.invoice-card-body {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #555555;
+  word-break: break-word;
+}
+
+.invoice-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.invoice-card-number {
+  font-weight: 700;
+  color: #1d4ed8;
+  margin-bottom: 4px;
+}
+
+.invoice-card-header {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.invoice-card-body div+div {
+  margin-top: 2px;
+}
+
+.invoice-badge {
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.invoice-badge.is-paid {
+  background: rgba(6, 95, 70, 0.12);
+  color: #065f46;
+}
+
+.invoice-badge.is-partly {
+  background: rgba(179, 115, 76, 0.15);
+  color: #9d6746;
+}
+
+.invoice-badge.is-notpaid {
+  background: rgba(233, 40, 40, 0.1);
+  color: #e92828;
+}
+
+.invoice-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.invoice-card-field span {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.invoice-card-field strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  word-break: break-word;
+}
+
+.invoice-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid #eee;
+  z-index: 2;
+}
+
+.invoice-actions button {
+  flex: 1;
+  margin-right: 6px;
+}
+
+.invoice-actions button:last-child {
+  margin-right: 0;
+}
+
+.invoice-actions .btn {
+  width: auto;
+  height: auto;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+}
+
+.invoice-actions .more-btn {
+  flex: 0 0 auto;
+  width: 44px;
+}
+
+.view-btn {
+  background-color: #2563eb !important;
+  color: white !important;
+}
+
+.edit-btn {
+  background-color: #10b981 !important;
+  color: white !important;
+}
+
+.more-btn {
+  background-color: #e5e7eb !important;
+  color: #374151 !important;
+}
+
+.invoice-actions button {
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  border: none;
+}
+
+.invoice-more-menu {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.invoice-card.menu-open .invoice-more-menu {
+  display: block;
+}
+
+.invoice-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 10px 0;
+  color: #111827;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.invoice-menu-item:hover {
+  color: #111827;
+}
+
+.invoice-menu-item-danger {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
+  color: #b91c1c;
+}
+
+.invoice-empty-state {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  color: #6b7280;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 576px) {
+  .header-btns {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 0.4rem;
+  }
+
+  .add-invoice-btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 13px;
+    min-width: auto;
+  }
+
+  .add-invoice-btn .btn-text {
+    display: none;
+  }
+
+  .add-invoice-btn .btn-short-text {
+    display: inline-block;
+    margin-left: 0.2rem;
+  }
+
+  .add-invoice-btn .btn-icon {
+    margin-right: 0.25rem;
+    font-size: 1rem;
+  }
+
+  .header-row {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .header-row h5 {
+    flex: 1 1 100%;
+    margin-bottom: 0.25rem;
+  }
+
+  .header-btns {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+  }
+
+  .status-container {
+    overflow-x: auto;
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+
+  .status-container {
+    scrollbar-width: none;
+  }
+
+  .status-container::-webkit-scrollbar,
+  .tab-buttons::-webkit-scrollbar {
+    display: none;
+  }
+
+  .table-card {
+    display: none;
+  }
+
+  .invoice-cards {
+    display: block;
+  }
+
+  .invoice-card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .invoice-card-grid .invoice-card-field {
+    min-width: 0;
+  }
+
+  .invoice-card-grid .invoice-card-field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .invoice-card-grid .invoice-card-field:nth-child(6) {
+    order: 5;
+  }
+
+  .invoice-card-grid .invoice-card-field:nth-child(5) {
+    order: 6;
+    grid-column: 1 / -1;
+    margin-top: 8px;
+  }
+
+  .invoice-card-grid .invoice-card-field span {
+    font-size: 10px;
+    color: #6b7280;
+  }
+
+  .invoice-card-grid .invoice-card-field strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .invoice-card-grid .invoice-card-field:first-child strong,
+  .invoice-card-grid .invoice-card-field:nth-child(5) strong {
+    font-size: 13px;
+  }
+
+  .invoice-card {
+    padding: 8px;
+    margin-bottom: 8px;
+  }
+
+  .invoice-card-field span {
+    font-size: 10px;
+  }
+
+  .invoice-card-field strong {
+    font-size: 13px;
+  }
+
+  .invoice-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 6px;
+    margin-top: 6px;
+    justify-content: flex-start;
+  }
+
+  .invoice-actions button {
+    flex: 1;
+    font-size: 14px;
+    padding: 10px;
+    margin-right: 0;
+    min-height: 44px;
+  }
+
+  .invoice-actions .more-btn {
+    flex: 0 0 44px;
+  }
+
+  .invoice-more-menu {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 16px 16px 0 0;
+    background: #fff;
+    padding: 16px;
+    z-index: 1030;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+    border-top: none;
+  }
+
+  .invoice-card.menu-open::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 1025;
+  }
+
+
+
+
+
+
+
+
+
+  .modal-body .form-control,
+  .modal-body .form-select {
+    font-size: 14px;
+    padding: 8px;
+  }
+
+  .modal-body label {
+    font-size: 12px;
+  }
+
+  [id^="deleteModal"] .modal-dialog {
+    top: auto;
+    bottom: 0;
+    height: auto;
+    transform: none !important;
+  }
+
+  [id^="deleteModal"] .modal-content {
+    margin-top: 0;
+    height: auto;
+    border-radius: 16px 16px 0 0;
+    padding: 16px;
+  }
+
+  #deleteModal .modal-header,
+  [id^="deleteModal"] .modal-header {
+    background: transparent !important;
+    color: #111827;
+    border-bottom: 0;
+    padding: 0 0 12px;
+  }
+
+  #deleteModal .btn-close,
+  [id^="deleteModal"] .btn-close {
+    filter: none;
+    opacity: 0.65;
+  }
+
+  #deleteModal .modal-body,
+  [id^="deleteModal"] .modal-body {
+    text-align: center;
+    font-size: 14px;
+    padding: 4px 0 16px;
+  }
+
+  #deleteModal .modal-footer,
+  [id^="deleteModal"] .modal-footer {
+    display: flex;
+    gap: 10px;
+    padding: 0;
+  }
+
+  #deleteModal .modal-footer form,
+  [id^="deleteModal"] .modal-footer form {
+    flex: 1 1 0;
+    margin: 0;
+  }
+
+  #deleteModal .modal-footer .btn,
+  [id^="deleteModal"] .modal-footer .btn {
+    flex: 1 1 0;
+    width: 100%;
+    height: 42px;
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+
+
+/* ============================================
+   PREMIUM ACTION ICON BUTTONS — ALL 3 TABLES
+   ============================================ */
+
+/* Base circle: fixed size, flex-centered icon */
+.action-icons .btn {
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  transition: all 0.22s ease-in-out !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10) !important;
+  flex-shrink: 0;
+}
+
+.action-icons .btn i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  line-height: 1;
+}
+
+/* View — blue */
+.action-icons .btn-outline-primary {
+  background-color: #eff6ff !important;
+  color: #2563eb !important;
+  border: 1.8px solid #93c5fd !important;
+}
+
+.action-icons .btn-outline-primary:hover,
+.action-icons .btn-outline-primary:focus {
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important;
+  transform: translateY(-2px) scale(1.08) !important;
+}
+
+/* Edit — green */
+.action-icons .btn-outline-success {
+  background-color: #f0fdf4 !important;
+  color: #16a34a !important;
+  border: 1.8px solid #86efac !important;
+}
+
+.action-icons .btn-outline-success:hover,
+.action-icons .btn-outline-success:focus {
+  background-color: #16a34a !important;
+  color: #ffffff !important;
+  border-color: #16a34a !important;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35) !important;
+  transform: translateY(-2px) scale(1.08) !important;
+}
+
+/* PDF download — orange/amber (distinct from delete red) */
+.action-icons a.btn-outline-danger {
+  background-color: #fff7ed !important;
+  color: #ea580c !important;
+  border: 1.8px solid #fdba74 !important;
+}
+
+.action-icons a.btn-outline-danger:hover,
+.action-icons a.btn-outline-danger:focus {
+  background-color: #ea580c !important;
+  color: #ffffff !important;
+  border-color: #ea580c !important;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35) !important;
+  transform: translateY(-2px) scale(1.08) !important;
+}
+
+/* Delete — red (button only, not anchor) */
+.action-icons button.btn-outline-danger {
+  background-color: #fff1f2 !important;
+  color: #dc2626 !important;
+  border: 1.8px solid #fca5a5 !important;
+}
+
+.action-icons button.btn-outline-danger:hover,
+.action-icons button.btn-outline-danger:focus {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35) !important;
+  transform: translateY(-2px) scale(1.08) !important;
+}
+
+/* Keep mobile card actions untouched */
+.invoice-actions .btn {
+  transition: all 0.2s ease-in-out;
+}
+
+/* FIX START */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+}
+/* FIX END */

@@ -1,0 +1,1004 @@
+/* =========================================================
+   LIVE SHARE PAGE (DATA FIRST MODE)
+   DO NOT TOUCH SIDEBAR.CSS
+========================================================= */
+
+html, body {
+  height: auto;
+  overflow: auto;
+}
+
+.liveshare-container {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.liveshare-container * {
+  box-sizing: border-box;
+}
+
+.liveshare-page {
+  background: transparent;
+  padding-bottom: 0;
+  margin-top: 0 !important;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 8px;
+  overflow: visible;
+  min-height: 0;
+}
+
+.liveshare-page > * {
+  flex-shrink: 1;
+}
+
+/* =========================================================
+   MAIN CONTAINER UI
+========================================================= */
+.excel-ui {
+  border-radius: 14px;
+  overflow: visible;
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.06);
+  display: block;
+  height: auto;
+}
+
+/* =========================================================
+   TITLE BAR
+========================================================= */
+.excel-titlebar {
+  background: linear-gradient(90deg, #0b5ed7, #2563eb);
+  color: white;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.title-left {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.app-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.20);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.title-text .main-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.title-text .sub-title {
+  font-size: 11px;
+  line-height: 1.2;
+  opacity: 0.9;
+}
+
+.excel-titlebar .title-right {
+  gap: 6px !important;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.excel-titlebar #onlineUsers {
+  font-size: 12px;
+  padding: 4px 8px;
+}
+
+/* Live badge */
+.badge-live {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.18);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  background: #4ade80;
+  border-radius: 50%;
+}
+
+.share-action-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.share-action-btn:hover {
+  background: #ffffff;
+  color: #0b5ed7;
+}
+
+.revoke-action-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  font-weight: 700;
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.revoke-action-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+@media (max-width: 992px) {
+  .excel-titlebar {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .excel-titlebar .title-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+/* =========================================================
+   MENU BAR
+========================================================= */
+.excel-menubar {
+  display: flex;
+  gap: 6px;
+  padding: 4px 10px;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.excel-menubar .menu-item {
+  font-size: 12px;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-weight: 600;
+  color: #334155;
+  transition: 0.2s ease;
+}
+
+.excel-menubar .menu-item:hover {
+  background: rgba(13,110,253,0.08);
+  color: #0d6efd;
+}
+
+.excel-menubar .menu-item.active {
+  background: rgba(13,110,253,0.12);
+  color: #0d6efd;
+}
+
+/* =========================================================
+   RIBBON (LESS DISTRACTION)
+========================================================= */
+.excel-ribbon {
+  padding: 6px 10px;
+  background: #fbfbfc;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  min-height: 84px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.excel-ribbon.collapsed {
+  display: none;
+}
+
+.ribbon-tab {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-height: 70px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.ribbon-tab.show {
+  display: flex;
+}
+
+/* Ribbon group (simple minimal box) */
+.ribbon-group {
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 10px;
+  padding: 6px 8px;
+  min-width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.ribbon-group.wide {
+  min-width: 220px;
+}
+
+.ribbon-divider {
+  width: 1px;
+  background: rgba(0,0,0,0.10);
+  height: 46px;
+  margin: 0 4px;
+}
+
+.liveshare-page .group-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: #6b7280;
+  line-height: 1;
+}
+
+/* =========================================================
+   ICON BUTTONS (MINIMAL)
+========================================================= */
+.liveshare-page .icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.06);
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.15s ease;
+  color: #0d6efd;
+}
+
+.liveshare-page .icon-btn:hover {
+  background: rgba(13,110,253,0.10);
+}
+
+.liveshare-page .icon-btn.danger {
+  color: #ef4444;
+}
+
+.liveshare-page .icon-btn.danger:hover {
+  background: rgba(239,68,68,0.10);
+}
+
+/* =========================================================
+   MINI BUTTONS + COLOR PICKERS
+========================================================= */
+.liveshare-page .mini-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.06);
+  background: #f8fafc;
+  cursor: pointer;
+  font-size: 12px;
+  transition: 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.liveshare-page .mini-btn:hover {
+  background: rgba(13,110,253,0.10);
+}
+
+.liveshare-page .color-picker {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.06);
+  background: #f8fafc;
+  cursor: pointer;
+  transition: 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.liveshare-page .color-picker:hover {
+  background: rgba(13,110,253,0.10);
+}
+
+.liveshare-page .color-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* =========================================================
+   SELECTS
+========================================================= */
+.liveshare-page .modern-select {
+  width: 100%;
+  height: 36px;
+  font-size: 12px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.10);
+  outline: none;
+  background: white;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.liveshare-page .modern-select:focus {
+  border-color: rgba(13,110,253,0.50);
+  box-shadow: 0 0 0 4px rgba(13,110,253,0.12);
+}
+
+.liveshare-page .font-size-select {
+  width: 78px;
+}
+
+/* Font groups */
+.font-select-group {
+  min-width: 240px !important;
+}
+
+.font-select-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.font-select-row #fontFamily {
+  flex: 1;
+}
+
+.font-tools-group {
+  min-width: 190px !important;
+}
+
+.font-tool-row {
+  display: flex;
+  gap: 6px;
+}
+
+/* Inline select+button */
+.ribbon-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.share-workbook-row {
+  margin-bottom: 6px !important;
+}
+
+.share-workbook-row label {
+  font-size: 13px;
+}
+
+.sheet-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sheet-toolbar .sheet-tabs {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
+
+.sheet-toolbar .share-workbook-row {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #ffffff;
+  white-space: nowrap;
+}
+
+.sheet-toolbar .share-workbook-row label {
+  font-size: 12px;
+}
+
+.sheet-toolbar #shareHint {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet-view-toggle {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  background: #f1f3f5;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+}
+
+.sheet-view-toggle .toggle-btn {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #555;
+  transition: all 0.2s ease;
+}
+
+.sheet-view-toggle .toggle-btn:hover {
+  background: #e2e6ea;
+}
+
+.sheet-view-toggle .toggle-btn.active {
+  background: #ffffff;
+  color: #1a73e8;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 1200px) {
+  .title-text .sub-title {
+    display: none;
+  }
+
+  .sheet-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sheet-toolbar .share-workbook-row {
+    width: fit-content;
+  }
+}
+
+.tab-row-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.08em;
+  margin: 2px 2px 6px;
+}
+
+.file-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.file-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 6px;
+  white-space: nowrap;
+  scrollbar-width: thin;
+}
+
+.file-tabs::-webkit-scrollbar {
+  height: 6px;
+}
+
+.file-tabs::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.25);
+  border-radius: 10px;
+}
+
+.file-tabs::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.file-btn {
+  flex: 0 0 auto;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #334155;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-btn:hover {
+  background: rgba(13,110,253,0.08);
+  border-color: rgba(13,110,253,0.20);
+}
+
+.file-btn.active {
+  background: rgba(13,110,253,0.14);
+  border-color: rgba(13,110,253,0.35);
+  color: #0d6efd;
+}
+
+.file-btn:focus-visible {
+  outline: 2px solid rgba(13,110,253,0.55);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.18);
+}
+
+/* =========================================================
+   SHEET TABS (SIMPLE + CLEAN)
+========================================================= */
+/* =========================================================
+   SHEET TABS (ONE LINE SCROLL)
+========================================================= */
+.sheet-tabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;              /* 🔥 no wrap */
+  overflow-x: auto;               /* 🔥 horizontal scroll */
+  overflow-y: hidden;
+  padding: 10px 6px;
+  margin-top: 14px;
+  white-space: nowrap;
+  scrollbar-width: thin;          /* firefox */
+}
+
+.sheet-tabs > label {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+
+.sheet-tabs > label .share-sheet-checkbox {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #0d6efd;
+}
+
+/* Chrome scrollbar */
+.sheet-tabs::-webkit-scrollbar {
+  height: 6px;
+}
+
+.sheet-tabs::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.25);
+  border-radius: 10px;
+}
+
+.sheet-tabs::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sheet-btn {
+  flex: 0 0 auto;                 /* 🔥 prevents shrinking */
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #334155;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheet-btn:hover {
+  background: rgba(13,110,253,0.08);
+  border-color: rgba(13,110,253,0.20);
+}
+
+.sheet-tabs .sheet-btn.active {
+  background: rgba(13,110,253,0.14);
+  border-color: rgba(13,110,253,0.35);
+  color: #0d6efd;
+}
+
+/* =========================================================
+   SEARCH BAR (CLEAN)
+========================================================= */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 10px 14px;
+  border: 1px solid rgba(0,0,0,0.08);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.search-bar i {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.search-bar input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: #111827;
+  padding: 2px 0;
+}
+
+.search-bar:focus-within {
+  border-color: rgba(13,110,253,0.35);
+  box-shadow: 0 0 0 4px rgba(13,110,253,0.10);
+}
+
+.search-bar input::placeholder {
+  color: #94a3b8;
+}
+
+.search-bar input:focus-visible {
+  outline: none;
+}
+
+.excel-menubar .menu-item:focus-visible,
+.sheet-btn:focus-visible,
+.liveshare-page .icon-btn:focus-visible,
+.liveshare-page .mini-btn:focus-visible,
+.share-action-btn:focus-visible,
+.revoke-action-btn:focus-visible,
+.sheet-tabs > label .share-sheet-checkbox:focus-visible {
+  outline: 2px solid rgba(13,110,253,0.55);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(13,110,253,0.18);
+}
+
+/* =========================================================
+   SHEET SCROLL + TABLE (DATA FIRST)
+========================================================= */
+.sheet-scroll {
+  overflow: visible;
+  height: auto;
+  background: #ffffff;
+  border: 1px solid rgba(0,0,0,0.08);
+  border-radius: 14px;
+  /* Prevent automatic scroll when editing contentEditable cells */
+  scroll-behavior: auto;
+}
+
+.sheet-scroll table {
+  width: 100%;
+}
+
+/* Table layout should allow content */
+.sheet-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: auto; /* IMPORTANT: no fixed width */
+  font-size: 14px;
+  color: #111827;
+  min-width: max-content; /* Prevent columns from being squeezed */
+}
+
+/* Header */
+.sheet-table th {
+  background: #f9fafb;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 10px 14px;
+  border: 1px solid rgba(0,0,0,0.08);
+  min-width: 120px; /* Minimum column width */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Cells */
+.sheet-table td {
+  padding: 12px 14px;
+  border: 1px solid rgba(0,0,0,0.08);
+  background: #ffffff;
+  min-width: 120px; /* Minimum column width */
+  max-width: 300px; /* Maximum width before wrapping */
+
+  white-space: normal;        /* allow wrap */
+  overflow: visible;          /* show full */
+  text-overflow: unset;       /* remove ... */
+  word-break: break-word;     /* break long words */
+  line-height: 1.4;
+  /* Prevent scrolling when contentEditable receives focus */
+  scroll-behavior: auto !important;
+}
+
+/* Plain text cell display / textarea editor styles */
+.sheet-table td .cell-display {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.4;
+  min-height: 24px;
+}
+.sheet-table td .cell-editor {
+  width: 100%;
+  min-height: 40px;
+  border: none;
+  resize: none;
+  outline: none;
+  font: inherit;
+  background: #ffffff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.sheet-table td .cell-editor:focus {
+  outline: none;
+  background: rgba(13,110,253,0.04);
+}
+
+/* Prevent contentEditable cells from triggering scroll */
+.sheet-table td[contenteditable="true"] {
+  cursor: text;
+}
+
+.sheet-table th[contenteditable="true"] {
+  cursor: text;
+}
+
+/* Zebra rows (helps reading big data) */
+.sheet-table tbody tr:nth-child(even) td {
+  background: #fcfcfd;
+}
+
+/* Hover row highlight */
+.sheet-table tbody tr:hover td {
+  background: rgba(13,110,253,0.06);
+}
+
+/* Cell focus */
+.sheet-table td:focus {
+  outline: none;
+  background: rgba(13,110,253,0.08);
+  box-shadow: inset 0 0 0 2px rgba(13,110,253,0.65);
+}
+
+/* Active cell */
+td.active-cell {
+  background: rgba(13,110,253,0.12) !important;
+  box-shadow: inset 0 0 0 2px rgba(13,110,253,0.85);
+  font-weight: 600;
+}
+
+#headerRow th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+/* Active column */
+#headerRow th.active-col {
+  background: #dbeafe !important;   /* solid blue */
+  color: #0f172a !important;
+  border-bottom: 2px solid #2563eb !important;
+  box-shadow: inset 0 -2px 0 #2563eb;
+  z-index: 200 !important;
+}
+
+/* Column resizer */
+.sheet-table th {
+  position: relative;
+}
+
+
+
+/* =========================================================
+   STATUS DROPDOWN (DATA FRIENDLY)
+========================================================= */
+select.status-select {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+/* Status colors */
+.status-open { background: rgba(239, 68, 68, 0.14) !important; }
+.status-in-progress { background: rgba(234, 179, 8, 0.16) !important; }
+.status-fixed { background: rgba(34, 197, 94, 0.14) !important; }
+.status-closed { background: rgba(59, 130, 246, 0.14) !important; }
+.status-reopened { background: rgba(168, 85, 247, 0.14) !important; }
+
+/* =========================================================
+   LOADER
+========================================================= */
+.loader-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 99999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.loader-box {
+  background: rgb(56, 210, 230);
+  padding: 16px 22px;
+  border-radius: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(0,0,0,0.10);
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(13,110,253,0.25);
+  border-top: 3px solid #0d6efd;
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+/* =========================================================
+   TOAST
+========================================================= */
+.toast-msg {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0d6efd;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  z-index: 99999;
+  font-weight: 700;
+}
+/* =========================================================
+   FREEZE HEADER / COLUMN (WORKING)
+========================================================= */
+
+/* Freeze Header */
+.sheet-table.freeze-header thead th {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #f9fafb;
+}
+
+/* Freeze First Column */
+.sheet-table.freeze-column td:first-child,
+.sheet-table.freeze-column th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 60;
+  background: #ffffff;
+  border-right: 2px solid rgba(0,0,0,0.12);
+}
+
+/* When both freeze header + freeze column */
+.sheet-table.freeze-header.freeze-column thead th:first-child {
+  z-index: 100;
+  background: #f1f5f9;
+}
+
+.import-progress-box {
+  position: fixed;
+  top: 110px;
+  right: 20px;
+  width: 260px;
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  z-index: 99999;
+  font-family: Arial;
+}
+
+.progress-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 10px;
+  border-radius: 20px;
+  background: #eaeaea;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: #0d6efd;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.progress-percent {
+  text-align: right;
+  font-size: 13px;
+  margin-top: 6px;
+  font-weight: 600;
+  color: #333;
+}
+
+.progress {
+    background: #e9efea;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #4ade80, #22c55e);
+    transition: width 0.3s ease;
+}
+
+.share-section {
+  margin-top: -10px;
+}
+
+.file-delete-btn {
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.file-delete-btn:hover {
+  color: #dc2626;
+}
+
+.liveshare-swal-popup {
+  border-radius: 16px !important;
+}
+
+.sheet-table td textarea.cell-editor {
+    caret-color: #2563eb;
+}
+

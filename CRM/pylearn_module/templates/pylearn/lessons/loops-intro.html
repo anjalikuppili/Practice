@@ -1,0 +1,400 @@
+<div class="pylearn-lesson-content">
+
+  <!-- ═══ HERO ═══ -->
+  <div class="pylearn-lesson-hero">
+    <h1 class="pylearn-lesson-title">Loops — Part 1: Introduction</h1>
+    <p class="pylearn-lesson-subtitle">
+      Discover why loops exist, how Python's <code>for</code> loop works, and the
+      most common mistakes beginners make — before writing anything complex.
+    </p>
+    <div class="pylearn-meta-bar">
+      <span class="pylearn-meta-tag">Beginner</span>
+      <span class="pylearn-meta-tag">~15 min</span>
+      <span class="pylearn-meta-tag">4 Challenges</span>
+    </div>
+  </div>
+
+  <!-- ═══ SECTION 1: WHAT IS REPETITION AND WHY LOOPS EXIST ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">What Is Repetition and Why Loops Exist</h2>
+
+    <p class="pylearn-body-text">
+      Before loops existed in programs, repeating an action meant writing the same line of code
+      over and over. Loops are Python's way of saying: "do this thing N times, or for every item
+      in a collection."
+    </p>
+
+    <p class="pylearn-body-text">
+      Consider the problem first — printing the numbers 1 through 5 without a loop:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># Printing 1 to 5 manually — bad approach
+print(1)
+print(2)
+print(3)
+print(4)
+print(5)
+# 5 lines for 5 numbers. What if you needed 1,000?</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      Now the solution — the same result in two lines, no matter how large the range:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># Printing 1 to 5 with a loop — correct approach
+for i in range(1, 6):
+    print(i)
+# Output: 1  2  3  4  5  (one per line)</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> A loop is not just shorter code — it's code that scales. The manual
+        approach breaks the moment the requirement changes. The loop adapts by changing a single
+        number.
+      </p>
+    </div>
+
+    <p class="pylearn-body-text">
+      Loops appear in almost every real program: processing each row in a spreadsheet, checking
+      every item in a shopping cart, sending a notification to each user in a database, or
+      repeatedly asking for input until valid. Understanding loops unlocks the ability to write
+      programs that work on data of any size.
+    </p>
+
+  </section>
+
+  <!-- ═══ SECTION 2: THE for LOOP — ANATOMY AND FIRST EXAMPLES ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">The <code>for</code> Loop</h2>
+
+    <h3 class="pylearn-subsection-title">The for Loop</h3>
+
+    <p class="pylearn-body-text">
+      Every <code>for</code> loop is built from six parts that must appear in the correct order:
+    </p>
+
+    <p class="pylearn-body-text">
+      1. The <code>for</code> keyword — starts the loop<br>
+      2. A loop variable — takes a new value on each iteration<br>
+      3. The <code>in</code> keyword — connects the variable to the sequence<br>
+      4. A sequence — defines what to iterate over<br>
+      5. A colon <code>:</code> — ends the loop header<br>
+      6. An indented body — runs once per iteration
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for   i   in   range(5)  :
+^^^   ^   ^^   ^^^^^^^^  ^
+│     │   │    │         └─ mandatory colon
+│     │   │    └─ sequence (range produces 0,1,2,3,4)
+│     │   └─ keyword connecting variable to sequence
+│     └─ loop variable (changes each iteration)
+└─ keyword starting the loop
+
+    print(i)   # ← body: indented 4 spaces, runs 5 times</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      Here is the execution trace — what Python does on each pass through the loop:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># Iteration 1: i = 0 → prints 0
+# Iteration 2: i = 1 → prints 1
+# Iteration 3: i = 2 → prints 2
+# Iteration 4: i = 3 → prints 3
+# Iteration 5: i = 4 → prints 4</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>Off-by-one with range():</strong> <code>range(5)</code> produces: 0, 1, 2, 3, 4.
+        It does <strong>NOT</strong> include 5. <code>range</code> always starts at 0 by default
+        and stops <strong>before</strong> the end value. To print 1 through 5, use
+        <code>range(1, 6)</code>.
+      </p>
+    </div>
+
+    <p class="pylearn-body-text">
+      The two-argument form <code>range(start, stop)</code> lets you control where counting begins:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(1, 6):
+    print(i)
+# Output: 1  2  3  4  5</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      The three-argument form <code>range(start, stop, step)</code> adds a step size, enabling
+      counting by twos, tens, or even counting backwards:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(0, 10, 2):
+    print(i)
+# Output: 0  2  4  6  8  (every 2nd number)
+
+for i in range(10, 0, -1):
+    print(i)
+# Output: 10  9  8  7  6  5  4  3  2  1  (countdown)</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> The loop variable name <code>i</code> is a convention, not a rule.
+        You can name it anything meaningful: <code>for student in students</code>,
+        <code>for day in week</code>, <code>for price in prices</code>. Use <code>i</code> when
+        the value is just a counter and the name doesn't matter.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- ═══ SECTION 3: WHAT IS ITERATION ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Understanding Iteration</h2>
+
+    <h3 class="pylearn-subsection-title">Understanding Iteration</h3>
+
+    <p class="pylearn-body-text">
+      Iteration means moving through a sequence one item at a time. Each pass through the loop
+      body is called one <em>iteration</em>. The loop variable holds the current item during
+      each iteration.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">word = "Python"
+for letter in word:
+    print(letter)
+# Output: P  y  t  h  o  n  (one per line)</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      Python can iterate over any sequence — strings, lists, ranges, and more. In this lesson we
+      focus on <code>range()</code>. Later lessons cover iterating over lists, dictionaries,
+      and files.
+    </p>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> Think of a <code>for</code> loop as: "For each thing in this group,
+        do this action." The loop handles the counting. You focus on what to do with each item.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- ═══ SECTION 4: COMMON MISTAKES ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Common Mistakes</h2>
+
+    <h3 class="pylearn-subsection-title">Common Mistakes</h3>
+
+    <p class="pylearn-body-text">
+      These three mistakes cause the most errors for beginners learning loops. Each one produces
+      a different type of error in Python.
+    </p>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>🐛 Missing Colon</strong></p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python"># WRONG — SyntaxError
+for i in range(5)    # ← SyntaxError: expected ':'
+    print(i)
+
+# CORRECT
+for i in range(5):
+    print(i)</code></pre>
+      </div>
+      <p>
+        Python's parser requires the colon to know where the loop header ends and the body begins.
+        Without it, Python raises: <code>SyntaxError: expected ':'</code>
+      </p>
+    </div>
+
+    <p class="pylearn-body-text">
+      The second mistake is indentation — Python uses whitespace to define code structure, unlike
+      languages that use braces.
+    </p>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>🐛 Indentation Error</strong></p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python"># WRONG — IndentationError
+for i in range(5):
+print(i)          # ← BUG: not indented
+
+# ALSO WRONG — inconsistent indent
+for i in range(5):
+  print(i)        # ← 2 spaces (PEP 8 requires 4)
+    print("---")  # ← inconsistent with above line
+
+# CORRECT
+for i in range(5):
+    print(i)      # ← exactly 4 spaces</code></pre>
+      </div>
+      <p>
+        Python uses indentation to define the loop body. Unlike most languages that use braces
+        <code>{}</code>, Python trusts indentation. Inconsistent indentation causes
+        <code>IndentationError</code>.
+      </p>
+    </div>
+
+    <p class="pylearn-body-text">
+      The third mistake is misreading how <code>range()</code> counts — the off-by-one trap.
+    </p>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>🐛 Off-by-One with range()</strong></p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python"># WRONG — prints 0 to 4, not 1 to 5
+for i in range(5):
+    print(i)
+# Output: 0  1  2  3  4  ← not what was intended
+
+# CORRECT — if you want 1 to 5:
+for i in range(1, 6):
+    print(i)
+# Output: 1  2  3  4  5
+
+# ANOTHER COMMON MISTAKE — range(1, 5) misread as "1 to 5"
+for i in range(1, 5):
+    print(i)
+# Output: 1  2  3  4  ← stops at 4, not 5!</code></pre>
+      </div>
+      <p>
+        <code>range(start, stop)</code> always <strong>excludes</strong> the stop value. To include
+        <code>n</code> in the output, pass <code>n+1</code> as the stop argument.
+      </p>
+    </div>
+
+    <p class="pylearn-body-text">
+      Here is a quick reference for the three mistakes and how to fix each one:
+    </p>
+
+    <table class="pylearn-table">
+      <thead>
+        <tr>
+          <th>Mistake</th>
+          <th>Error Type</th>
+          <th>Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Missing colon after <code>range(...)</code></td>
+          <td>SyntaxError</td>
+          <td>Add <code>:</code> at end of <code>for</code> line</td>
+        </tr>
+        <tr>
+          <td>Wrong indentation in loop body</td>
+          <td>IndentationError</td>
+          <td>Use exactly 4 spaces</td>
+        </tr>
+        <tr>
+          <td><code>range(5)</code> when you want 1–5</td>
+          <td>Logic error</td>
+          <td>Use <code>range(1, 6)</code></td>
+        </tr>
+        <tr>
+          <td><code>range(1, 5)</code> when you want 1–5</td>
+          <td>Logic error</td>
+          <td>Use <code>range(1, 6)</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- ═══ CHALLENGES ═══ -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Practice Challenges</h2>
+    <p class="pylearn-body-text">
+      Solve all four challenges to mark this lesson complete.
+      The system validates your answer automatically — no running code needed.
+    </p>
+
+    <!-- Challenge 1 — Identify Loop Output -->
+    <p class="pylearn-body-text">What does this loop print?</p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(4):
+    print(i)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="0,1,2,3"
+         data-patterns="0 1 2 3|0123|0,1,2,3"
+         data-hints="Hint 1: range(4) produces 4 numbers starting from 0|Hint 2: range(n) always starts at 0, so range(4) = 0, 1, 2, 3|Hint 3: The output is: 0 1 2 3 (range stops BEFORE 4)">
+      <p class="pylearn-body-text">
+        <strong>Challenge 1:</strong> What does this loop print? Type the output as a single line
+        of space-separated numbers (example: 0 1 2 3 4).
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 0 1 2 3 4">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 2 — Write a Simple Loop -->
+    <div class="pylearn-card" data-quiz
+         data-rules="for,in,range,1,6"
+         data-patterns="foriinrange(1,6):|forninrange(1,6):|forxinrange(1,6):|fornuminrange(1,6):"
+         data-hints="Hint 1: Use range() with two arguments to set the start value|Hint 2: range(1, 6) gives you 1, 2, 3, 4, 5 — remember the stop is exclusive|Hint 3: for i in range(1, 6):">
+      <p class="pylearn-body-text">
+        <strong>Challenge 2:</strong> Write a <code>for</code> loop that prints the numbers 1
+        through 5. Write only the <code>for</code> line (the header), including the colon.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="for i in range(...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 3 — Fix the Broken Loop -->
+    <p class="pylearn-body-text">This loop has a bug. Can you spot it?</p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(3)    # ← SyntaxError
+print(i)             # ← BUG: not indented</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="for,i,in,range,3"
+         data-patterns="foriinrange(3):"
+         data-hints="Hint 1: Look carefully at the end of the for line — something is missing|Hint 2: Every for loop header must end with a colon :|Hint 3: The corrected line is: for i in range(3):">
+      <p class="pylearn-body-text">
+        <strong>Challenge 3:</strong> This loop has two bugs. Type the corrected <code>for</code>
+        line only (the header line — not the <code>print</code> statement).
+      </p>
+      <input class="pylearn-input" type="text" placeholder="for i in range(3)...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 4 — Predict Loop Output -->
+    <p class="pylearn-body-text">What does this loop print?</p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(2, 8, 2):
+    print(i)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="2,4,6"
+         data-patterns="2 4 6|246|2,4,6"
+         data-hints="Hint 1: range(start, stop, step) — this one has a step of 2|Hint 2: Starting at 2, add 2 each time, stop before 8|Hint 3: The output is: 2 4 6 (range stops before 8, so 8 is excluded)">
+      <p class="pylearn-body-text">
+        <strong>Challenge 4:</strong> What does this loop print? Type the output as
+        space-separated numbers.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 0 2 4 6">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+  </section>
+
+</div>

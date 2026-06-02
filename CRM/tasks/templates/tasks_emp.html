@@ -1,0 +1,739 @@
+{% extends 'sidebar.html' %}
+{% block title %}My Tasks{% endblock %}
+{% load static %}       
+{% block content %}
+<title>Project List</title>
+<link rel="stylesheet" href="{% static 'css/task.css' %}?v=11">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+     
+<style>
+      
+.headers-controls h1 { 
+    font-size: 22px;
+    font-weight: 700;
+    color: #081c3a;
+}
+
+.drop {
+    min-width: 200px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #999;
+    width: 250px;
+    height: 42px;
+    margin-right: 0%;
+  
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* Fix status dropdown cut issue */
+.status-select {
+    width: 100% !important;
+    min-width: 120px;
+    font-size: 15px;
+    padding: 4px 6px;
+}
+
+
+@media (max-width: 768px) {
+
+    table {
+        font-size: 12px;
+    }
+
+    .status-select {
+        min-width: 110px;
+        font-size: 15px;
+        padding: 3px 30px 5px 10px;
+        
+    }
+
+    .modal-content {
+        font-size: 13px;
+    }
+
+    .modal-body {
+        padding: 10px;
+    }
+
+    .modal table input {
+        font-size: 12px;
+        padding: 4px;
+    }
+}
+
+.headers-controls{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 20px;
+}
+
+.headers-left{
+    width: 350px;
+}
+
+.headers-right{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
+
+
+.calendar-wrapper{
+    position: relative;
+   
+}
+
+.calendar-custom{
+    width: 220px;
+    height: 42px;
+    border: 1.5px solid #0a2342;
+    border-radius: 10px;
+    background: #fff;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 12px;
+    cursor:pointer;
+}
+
+
+.right-icons{
+    display: flex;
+    gap: 0px;   
+    color: #0a2342;
+    font-size: 15px;
+}
+
+.calendar-text{
+    flex: 1;
+    color: #666;
+    font-size: 14px;
+    margin-right: 0px;
+}
+
+
+.left-icon{
+    color: #0a2342;
+    font-size: 15px;
+}
+
+
+
+#calendarinput{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+.calendar-custom{
+    width:210px;
+    padding:0 8px;
+}
+
+.right-icons{
+    margin-left:0;
+}
+</style>
+<div class="headers-controls">
+
+    <!-- LEFT -->
+    <div class="headers-left">
+        <form method="get" action="{% url 'list_task' %}" class="search-container position-relative">
+            <i class="fas fa-search search-icon"></i>
+            <input 
+                type="text"
+                name="search"
+                id="searchInput"
+                class="form-control search-input"
+                placeholder="Search tasks..."
+                value="{{ search_query }}">
+        </form>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="headers-right">
+
+        <form method="get" action="{% url 'list_task' %}">
+            <select name="project" onchange="this.form.submit()" class="drop">
+                <option value="">--Select Projects--</option>
+                {% for project in projects %}
+                <option value="{{ project.id }}"
+                    {% if project.id|stringformat:"s" == selected_project %}selected{% endif %}>
+                    {{ project.project_name }}
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <form method="get" action="{% url 'list_task' %}" id="calendarForm" class="calendar-wrapper">
+    
+            <div class="calendar-custom" onclick="document.getElementById('calendarinput').showPicker()">
+                
+
+                <span class="calendar-text">
+                    {{ selected_month|default:"Select Month" }}
+                </span>
+
+                <div class="right-icons">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+            </div>
+
+            <input type="month"
+                name="month"
+                id="calendarinput"
+                value="{{ selected_month }}">
+        </form>
+
+    </div>
+</div>       
+    
+<div class="table-responsive">
+    <table id="empTable" class="table table-bordered text-center align-middle" style="font-size: 14px;">
+        <thead class="table-header">
+            <tr>
+                <th>SL.NO</th>
+                <th>TASK TITLE</th> 
+                <th>ST.DATE</th>
+                <th>DUE DATE</th>      
+                <th>PRIORITY</th>
+                <th>STATUS</th>
+                <th>TASK UPDATE</th>
+            </tr>
+        </thead>
+        <tbody  id="taskTableBody">  
+            {% for task in tasks %}
+            <tr>   
+                <td>{{ forloop.counter }}</td>
+                <td>
+                    {{ task.task_title }}
+                    {% if task.is_reassigned %}
+                        <span style="color:#df6636; font-weight:600; font-size: 12px;">
+                            (Reassigned)
+                        </span>
+                    {% endif %}
+                </td>
+                <td>{{ task.start_date|date:'d-m-Y' }}</td>
+                <td>
+                    <div class="due-date-box" id="dueBox{{ task.id }}">
+                            <span class="due-date-text 
+                                {% if task.is_due_updated %}text-primary fw-bold{% endif %}">
+                                
+                                {% if task.is_due_updated %}
+                                    🔄     
+                                {% endif %}
+                                
+                                {{ task.due_date|date:'d-m-Y' }}
+                            </span>
+                            {% if task.is_due_updated %}
+                                <small class="due-updated-text show">
+                                    (Updated)
+                                </small>
+                            {% endif %}
+                        </div>
+                </td>
+                <td>
+                        <span class="
+                            {% if task.priority == 'Low' %}priority-low
+                            {% elif task.priority == 'Medium' %}priority-medium
+                            {% elif task.priority == 'High' %}priority-high
+                            {% endif %}
+                        ">
+                            {{ task.priority }}
+                        </span>
+                    </td> 
+                <td>
+
+                    {% if task.employee_review == "Completed" %}
+
+                        <!-- SHOW BADGE -->
+                        <span class="status-badge completed">
+                            <i class="fas fa-check-circle"></i> Completed
+                        </span>
+
+                    {% else %}
+
+                        <!-- NORMAL DROPDOWN -->
+                        <form method="post" action="{% url 'update_review' task.id %}">
+                            {% csrf_token %}
+
+                            <select name="employee_review"
+                                    class="form-select status-select
+                                    {% if task.employee_review == 'Not Started' %}status-notstarted
+                                    {% elif task.employee_review == 'Inprogress' %}status-inprogress
+                                    {% endif %}"
+                                    onchange="this.form.submit()">
+
+                                <option value="Not Started" {% if task.employee_review == "Not Started" %}selected{% endif %}>Not Started</option>
+                                <option value="Inprogress" {% if task.employee_review == "Inprogress" %}selected{% endif %}>Inprogress</option>
+                                <option value="Completed">Completed</option>
+
+                            </select>
+                        </form>
+
+                    {% endif %}
+ 
+                </td>         
+                
+                <td class="actions">
+                    <button type="button"
+                        class="btn btn-sm emp-remark-btn position-relative"
+                        data-bs-toggle="modal"
+                        data-bs-target="#taskModal{{ task.id }}">
+                        <i class="bi bi-eye-fill"></i>
+
+                        {% if task.unread_admin_count > 0 %}
+                        <span class="remark-badge">
+                            {{ task.unread_admin_count }}
+                        </span>
+                        {% endif %}
+
+                       
+                    </button>
+                </td>              
+            </tr>
+            
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- MOBILE CARD VIEW -->
+<div class="emp-card-container">
+
+    {% for task in tasks %}
+    <div class="emp-card 
+        {% if task.priority == 'High' %}emp-high
+        {% elif task.priority == 'Medium' %}emp-medium
+        {% elif task.priority == 'Low' %}emp-low
+        {% endif %}
+    ">
+
+        <!-- Header -->
+        <div class="emp-card-header">
+            <span class="emp-title">
+                {{ task.task_title }}
+            </span>
+
+            {% if task.is_reassigned %}
+                <span class="emp-reassign">(Reassigned)</span>
+            {% endif %}
+        </div>
+
+        <!-- Dates -->
+        <div class="emp-row">
+            <span>Start:</span>
+            <span>{{ task.start_date|date:'d-m-Y' }}</span>
+        </div>
+
+        <div class="emp-row">
+            <span>Due:</span>
+            <span>
+                {% if task.is_due_updated %} 🔄 {% endif %}
+                {{ task.due_date|date:'d-m-Y' }}
+            </span>
+        </div>
+
+        <!-- Priority -->
+        
+
+        <!-- Status -->
+        <div class="emp-row">
+            <span>Status:</span>
+
+            {% if task.employee_review == "Completed" %}
+                <span class="status-badge completed">
+                    ✔ Completed
+                </span>
+            {% else %}
+                <form method="post" action="{% url 'update_review' task.id %}">
+                    {% csrf_token %}
+                    <select name="employee_review"
+                        class="form-select status-select emp-status"
+                        onchange="this.form.submit()">
+
+                        <option value="Not Started" {% if task.employee_review == "Not Started" %}selected{% endif %}>Not Started</option>
+                        <option value="Inprogress" {% if task.employee_review == "Inprogress" %}selected{% endif %}>Inprogress</option>
+                        <option value="Completed">Completed</option>
+
+                    </select>
+                </form>
+            {% endif %}
+        </div>
+
+        <!-- Button -->
+        <div class="emp-footer">
+
+            <!-- LEFT: PRIORITY BADGE -->
+            <span class="emp-badge
+                {% if task.priority == 'High' %}emp-badge-high
+                {% elif task.priority == 'Medium' %}emp-badge-medium
+                {% elif task.priority == 'Low' %}emp-badge-low
+                {% endif %}
+            ">
+                {{ task.priority }}
+            </span>
+
+            <!-- RIGHT: BUTTON -->
+            <button type="button"
+                class="btn emp-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#taskModal{{ task.id }}">
+                Add Remark    
+            </button>   
+
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+<div id="empPagination" class="d-flex justify-content-center mt-3"></div>
+<!-- View Modal -->  
+{% for task in tasks %}
+<div class="modal fade" id="taskModal{{ task.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header custom-header d-flex flex-column align-items-start">     
+                <h5 class="modal-title mb-1" style="color: aliceblue;">Work Update for "{{task.task_title}}"</h5>
+                <span class="project-pill">
+                    {{ task.project.project_name }}
+                </span> 
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 top-3 m-3" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form method="POST" action="{% url 'add_remark' task.id %}">
+                    {% csrf_token %}
+                    
+                    <!-- Task Duration -->
+                    <div class="task-period-box 
+                        {% if task.priority == 'High' %}priority-border-high
+                        {% elif task.priority == 'Medium' %}priority-border-medium
+                        {% elif task.priority == 'Low' %}priority-border-low
+                        {% endif %}
+                        mb-3">
+                        <div class="period-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <div>
+                                <small>Start Date</small>
+                                <strong>{{ task.start_date|date:"d M Y" }}</strong>
+                            </div>
+                        </div>
+
+                        <div class="period-divider">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+
+                        <div class="period-item">
+                            <i class="fas fa-calendar-times"></i>
+                            <div>
+                                <small>Due Date</small>
+                                <strong>{{ task.due_date|date:"d M Y" }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table text-center align-middle no-border-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Employee Remark</th>
+                                    <th>Admin Remark</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="remarkTable{{ task.id }}">
+
+                                {% for row in task.remark_rows %}
+                                <tr>
+                                    <!-- DATE -->
+                                    <td>
+                                        <input type="hidden" name="row_id[]" value="{{ row.id }}">
+                                        <input type="date" name="date[]" class="form-control" value="{{ row.date }}">
+                                    </td>
+
+                                    <!-- EMPLOYEE REMARK -->
+                                    <td>
+                                        <input type="text"
+                                            name="employee_remark[]"
+                                            class="form-control"
+                                            value="{{ row.employee_remark }}"
+                                       
+                                            {% if row.employee_remark %}readonly{% endif %}
+                                            placeholder="Add your update">
+
+                                    <!-- ADMIN REMARK -->
+                                    <td>
+                                        <input type="text"
+                                            name="admin_remark[]"
+                                            class="form-control bg-light"
+                                            value="{{ row.admin_remark }}"
+                                            
+                                            readonly>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ➕ ADD ROW -->
+                    <div class="text-start mt-2">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="addRow({{ task.id }})">
+                            + Add Row
+                        </button>
+                    </div>
+
+                    <!-- SAVE -->
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-success save-remark-btn">
+                            <span class="save-text">Save Remarks</span>
+                            <span class="save-loader d-none">
+                                <i class="fas fa-spinner fa-spin"></i> Saving...
+                            </span>
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const calendarInput = document.getElementById("calendarinput");
+
+    calendarInput.addEventListener("change", function () {
+        document.getElementById("calendarForm").submit();
+    });
+});
+
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const selects = document.querySelectorAll(".status-select");
+
+    selects.forEach(select => {
+
+        function applyStyle(value) {
+            select.classList.remove("status-notstarted", "status-inprogress", "status-completed");
+
+            if (value === "Not Started") {
+                select.classList.add("status-notstarted");
+            } else if (value === "Inprogress") {
+                select.classList.add("status-inprogress");
+            } else if (value === "Completed") {
+                select.classList.add("status-completed");
+            }
+        }
+
+        // Initial load
+        applyStyle(select.value);
+
+        // On change
+        select.addEventListener("change", function () {
+            applyStyle(this.value);
+        });
+
+    });
+
+});
+function sendMessage(btn) {
+    const form = btn.closest("form");
+    form.submit();
+}
+
+</script>
+<script>
+function addRow(taskId) {
+
+    const table = document.getElementById("remarkTable" + taskId);
+
+    const newRow = `
+        <tr>
+            <td>
+                <input type="hidden" name="row_id[]" value="">
+                <input type="date" name="date[]" class="form-control">
+            </td>
+
+            <td>
+                <input type="text" name="employee_remark[]" class="form-control" placeholder="Enter employee remark">
+            </td>
+
+            <td>
+                <input type="text" name="admin_remark[]" class="form-control" readonly>
+            </td>
+        </tr>
+    `;
+
+    table.insertAdjacentHTML('beforeend', newRow);
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const rowsPerPage = 10;
+    let currentPage = 1;
+
+    const tbody = document.getElementById("taskTableBody");
+    const allRows = tbody ? Array.from(tbody.querySelectorAll("tr")) : [];
+
+    const allCards = Array.from(document.querySelectorAll(".emp-card"));
+
+    const searchInput = document.getElementById("searchInput");
+
+    let filteredRows = [...allRows];
+    let filteredCards = [...allCards];
+
+    //------------------------------------
+    // SEARCH
+    //------------------------------------
+    function filterAll() {
+        const query = searchInput.value.toLowerCase();
+
+        filteredRows = allRows.filter(row =>
+            row.innerText.toLowerCase().includes(query)
+        );
+
+        filteredCards = allCards.filter(card =>
+            card.innerText.toLowerCase().includes(query)
+        );
+
+        currentPage = 1;
+        renderAll();
+    }
+
+    //------------------------------------
+    // RENDER BOTH TABLE + CARDS
+    //------------------------------------
+    function renderAll() {
+
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        //---------------- TABLE ----------------
+        if (tbody) {
+            tbody.innerHTML = "";
+
+            const paginatedRows = filteredRows.slice(start, end);
+
+            if (paginatedRows.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align:center; color:blue; font-weight:bold;">
+                            No tasks found
+                        </td>
+                    </tr>
+                `;
+            } else {
+                paginatedRows.forEach(row => tbody.appendChild(row));
+            }
+        }
+
+        //---------------- CARDS ----------------
+        allCards.forEach(card => card.style.display = "none");
+
+        const paginatedCards = filteredCards.slice(start, end);
+        paginatedCards.forEach(card => card.style.display = "block");
+
+        renderPagination();
+    }
+
+    //------------------------------------
+    // PAGINATION
+    //------------------------------------
+    function renderPagination() {
+        const container = document.getElementById("empPagination");
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        const totalItems = window.innerWidth <= 768
+            ? filteredCards.length
+            : filteredRows.length;
+
+        const totalPages = Math.ceil(totalItems / rowsPerPage);
+
+        if (totalPages <= 1) return;
+
+        if (currentPage > 1) {
+            container.innerHTML += `
+                <button class="btn btn-sm btn-light me-1"
+                    onclick="changePage(${currentPage - 1})">Prev</button>`;
+        }
+
+        for (let i = 1; i <= totalPages; i++) {
+            container.innerHTML += `
+                <button class="btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-light'} me-1"
+                    onclick="changePage(${i})">${i}</button>`;
+        }
+
+        if (currentPage < totalPages) {
+            container.innerHTML += `
+                <button class="btn btn-sm btn-light"
+                    onclick="changePage(${currentPage + 1})">Next</button>`;
+        }
+    }
+
+    //------------------------------------
+    // PAGE CHANGE
+    //------------------------------------
+    window.changePage = function (page) {
+        currentPage = page;
+        renderAll();
+    };
+
+    //------------------------------------
+    // EVENT
+    //------------------------------------
+    if (searchInput) {
+        searchInput.addEventListener("keyup", filterAll);
+    }
+
+    //------------------------------------
+    // INIT
+    //------------------------------------
+    renderAll();
+});
+</script>
+<script>
+document.querySelectorAll('[data-bs-toggle="modal"]').forEach(btn => {
+    btn.addEventListener("click", function () {
+
+        const taskId = this.getAttribute("data-bs-target")
+                          .replace("#taskModal", "");
+
+        fetch(`/mark-seen/${taskId}/`)
+        .then(() => {
+            const dot = this.querySelector(".dot-red");
+
+            if (dot) {
+                dot.remove();
+            }
+        });
+
+    });
+});
+</script>
+
+{% endblock %}
+

@@ -1,0 +1,847 @@
+/* =======================
+   LEAD MANAGEMENT PAGE CSS
+   ======================= */
+
+/* ---------- Body ---------- */
+body {
+  background-color: #fae7e7;
+  overflow-x: auto;
+}
+
+/* ---------- Header ---------- */
+.lead-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.2rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid #e8caca;
+}
+
+/* ---------- Add Lead Button ---------- */
+.add-lead-btn {
+  display: inline-flex;
+  background: #292c47;
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: none;
+  transition: all 0.25s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.add-lead-btn:hover {
+  background: #202336;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* Hide desktop Add Lead button on mobile (≤576px); FAB replaces it */
+@media (max-width: 576px) {
+  .add-lead-btn {
+    display: none !important;
+  }
+}
+
+/* ---------- Lead Type Select ---------- */
+.lead-type-select {
+  width: 180px;
+}
+
+@media (max-width: 576px) {
+  .lead-type-select {
+    width: 140px;
+  }
+}
+
+/* ---------- Filter Groups ---------- */
+.filter-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+/* Suppress flex-fill on filter buttons to prevent stretching on mobile */
+.filter-primary-row .btn,
+.filter-primary-row .dropdown {
+  white-space: nowrap;
+}
+
+/* ---------- Filter Button Colors ---------- */
+.filter-today {
+  background-color: #5a3993 !important;
+}
+
+.filter-yesterday {
+  background-color: #e04891 !important;
+}
+
+.filter-7d {
+  background-color: #18013f !important;
+}
+
+.filter-30d {
+  background-color: #d39090 !important;
+}
+
+.filter-interested {
+  background-color: #0f9bb0 !important;
+}
+
+.filter-followup {
+  background-color: #eca92c !important;
+}
+
+.filter-closed {
+  background-color: #0a8950 !important;
+}
+
+.filter-not-interested {
+  background-color: #510240 !important;
+}
+
+.filter-high {
+  background-color: #dc3545 !important;
+}
+
+.filter-medium {
+  background-color: #1f6cb9 !important;
+}
+
+.filter-low {
+  background-color: #d593bc !important;
+}
+
+/* Ensure text stays white on all filter buttons */
+.btn-pri {
+  color: #fff !important;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.btn-pri:hover {
+  opacity: 0.88;
+  color: #fff !important;
+  transform: translateY(-1px);
+}
+
+/* ---------- Summary Badge ---------- */
+.badge-summary {
+  padding: 7px 12px;
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid #dcdcdc;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+  font-size: 0.9rem;
+}
+
+/* ---------- Status Badges in All-Summary ---------- */
+.badge.blue {
+  color: #2f6cc8;
+  font-size: 17px;
+}
+
+.badge.orange {
+  color: #856404;
+  font-size: 17px;
+}
+
+.badge.green {
+  color: rgb(1, 106, 1);
+  font-size: 17px;
+}
+
+.badge.red {
+  color: red;
+  font-size: 17px;
+}
+
+/* ---------- Priority Spans ---------- */
+.priority-high {
+  color: red;
+  font-weight: bold;
+}
+
+.priority-medium {
+  color: orange;
+  font-weight: bold;
+}
+
+.priority-low {
+  color: rgb(98, 93, 93);
+  font-weight: bold;
+}
+
+/* ---------- Table-level ---------- */
+.leads-table-wrap {
+  border-radius: 10px;
+  overflow-x: auto;
+  overflow-y: auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  background: #fff;
+  max-height: 475px;
+}
+
+.leads-table-wrap table {
+  min-width: 1300px;
+}
+
+.table th,
+.table td {
+  white-space: nowrap;
+}
+
+.action-cell {
+  position: sticky;
+  right: 0;
+  background: #fff;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.lead-table .table thead th:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+}
+
+.table thead th {
+  background: #102a36;
+  color: #fff;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+.table tbody td {
+  vertical-align: middle;
+}
+
+/* ---------- Specific Cell Classes ---------- */
+.lead-name-cell {
+  width: 15%;
+}
+
+.contact-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.contact-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.whatsapp-link {
+  display: inline-flex;
+  align-items: center;
+  color: #25d366;
+  text-decoration: none !important;
+  line-height: 1;
+}
+
+.whatsapp-link:hover,
+.whatsapp-link:focus {
+  color: #25d366;
+  text-decoration: none !important;
+}
+
+.whatsapp-link i {
+  display: block;
+}
+
+.contact-info .email {
+  font-size: 13px;
+  color: #6c757d;
+  word-break: break-all;
+}
+
+.project-cell {
+  color: #000c6a;
+  font-weight: bold;
+}
+
+.course-cell {
+  color: #000c6a;
+  font-weight: bold;
+}
+
+.created-by-cell {
+  color: #0d47a1;
+  font-weight: bold;
+}
+
+.passedout-year {
+  color: gray;
+  font-weight: bold;
+}
+
+/* ---------- All-Summary Card ---------- */
+.all-summary-card {
+  max-height: 600px;
+  overflow-y: auto;
+}
+
+/* ---------- Status Select ---------- */
+.status-select {
+  color: #222;
+  background-color: #fff;
+  border: 1px solid #999;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-weight: 600;
+  transition: border-color 0.2s ease;
+}
+
+.status-select:hover,
+.status-select:focus {
+  border-color: #444;
+}
+
+.status-select option.option-interested {
+  background-color: #e3f2fd !important;
+  color: #0d47a1 !important;
+  font-weight: bold;
+}
+
+.status-select option.option-follow-up {
+  background-color: #fff3cd !important;
+  color: #856404 !important;
+  font-weight: bold;
+}
+
+.status-select option.option-not-interested {
+  background-color: #f8d7da !important;
+  color: #721c24 !important;
+  font-weight: bold;
+}
+
+.status-select option.option-closed {
+  background-color: #d4edda !important;
+  color: #155724 !important;
+  font-weight: bold;
+}
+
+.status-select option:checked {
+  background-color: #ffecec !important;
+  color: #000 !important;
+}
+
+/* ---------- Action Buttons ---------- */
+.open-edit,
+.delete-lead-btn,
+.submit {
+  margin: 0 !important;
+  padding: 0 3px !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.open-edit i,
+.delete-lead-btn i,
+.submit i {
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.open-edit i {
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.open-edit:hover i {
+  transform: scale(1.2);
+  color: #0062ff;
+}
+
+.delete-lead-btn i {
+  transition: transform 0.2s ease, color 0.2s ease;
+  color: rgb(216, 81, 81);
+}
+
+.delete-lead-btn:hover i {
+  transform: scale(1.2);
+  color: #fc0000;
+}
+
+.submit:hover i {
+  color: #0d6efd;
+  transform: scale(1.12);
+}
+
+/* ---------- Modal / Offcanvas Styles ---------- */
+.lead-modal-header {
+  background-color: #292C47;
+  color: white;
+}
+
+.lead-modal-content {
+  margin-top: 10%;
+}
+
+.lead-offcanvas-header {
+  background-color: #292C47;
+  color: white;
+}
+
+.lead-save-btn {
+  background-color: #292C47;
+  color: white;
+}
+
+.lead-save-btn:hover {
+  background-color: #202336;
+  color: white;
+}
+
+/* ---------- Custom Lead Modal Polish ---------- */
+.custom-lead-modal {
+  max-width: 75vw;
+  width: 100%;
+}
+
+.custom-lead-modal .modal-content {
+  max-height: 72vh;
+  overflow-y: auto;
+  border-radius: 1rem;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(6px);
+}
+
+.custom-lead-modal .modal-body {
+  max-height: 58vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 992px) {
+  .custom-lead-modal {
+    max-width: 90vw;
+  }
+}
+
+/* ---------- Form Controls ---------- */
+.form-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+input.form-control,
+select.form-select,
+textarea.form-control {
+  font-size: 0.9rem;
+  border-radius: 6px;
+}
+
+textarea.form-control {
+  resize: vertical;
+}
+
+/* ---------- Generic Button Transitions ---------- */
+button,
+.btn {
+  transition: all 0.2s ease-in-out;
+}
+
+/* ---------- Empty card guard ---------- */
+#leadsTableWrapper .card:empty {
+  display: none !important;
+}
+
+
+/* ==============================================================
+   MOBILE FLOATING ACTION BUTTON (FAB) — ≤576px only
+   ============================================================== */
+.mobile-fab {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #292C47;
+  color: #fff;
+  border: none;
+  font-size: 22px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  z-index: 1050;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#mobileAddLeadBtn {
+  display: none;
+}
+
+.mobile-fab:hover,
+.mobile-fab:focus {
+  transform: scale(1.08);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  outline: none;
+}
+
+/* Show FAB only on ≤576px */
+@media (max-width: 576px) {
+  #mobileAddLeadBtn {
+    display: flex;
+  }
+}
+
+
+/* ==============================================================
+   MOBILE TABLE → CARD LAYOUT (≤576px)
+   ============================================================== */
+@media (max-width: 576px) {
+
+  /* Make the table-responsive wrapper reset overflow for card mode */
+  .leads-table-wrap {
+    overflow: visible;
+    box-shadow: none;
+    background: transparent;
+    max-height: none;
+  }
+
+  .leads-table-wrap table {
+    min-width: 100%;
+  }
+
+  /* Unset table display — convert to block stacking */
+  .lead-table .table,
+  .lead-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  /* Hide the thead entirely */
+  .lead-table thead {
+    display: none;
+  }
+
+  /* Each row becomes a card */
+  .lead-table tbody tr.lead-row {
+    display: block;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .lead-table tbody tr.lead-row:active {
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Empty row (no leads) stays normal */
+  .lead-table tbody tr:not(.lead-row) {
+    display: table-row;
+  }
+
+  /* Each td becomes a labelled row */
+  .lead-table tbody td {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 0;
+    border: none !important;
+    font-size: 0.875rem;
+    width: 100%;
+    white-space: normal;
+  }
+
+  /* Data-label pseudo element */
+  .lead-table tbody td::before {
+    content: attr(data-label) ": ";
+    font-weight: 700;
+    color: #555;
+    min-width: 90px;
+    flex-shrink: 0;
+    font-size: 0.8rem;
+  }
+
+  /* Hide action column on mobile — tap-row opens modal instead */
+  .lead-table tbody td.action-cell {
+    display: none !important;
+  }
+
+  /* Status cell — widen the select on mobile */
+  .status-cell {
+    min-width: 0;
+  }
+
+  .status-select {
+    min-width: 140px;
+    width: 100%;
+    font-size: 13px;
+  }
+
+
+  /* ---- Swipe-reveal quick actions ---- */
+  .lead-table tbody tr.lead-row {
+    position: relative;
+  }
+
+  /* The quick-action strip revealed by swipe */
+  .swipe-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    background: linear-gradient(90deg, transparent, #f0f4ff 30%);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    z-index: 2;
+  }
+
+  .lead-row.swipe-open .swipe-actions {
+    transform: translateX(0);
+  }
+
+  .swipe-action-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+
+  .swipe-action-btn:active {
+    transform: scale(0.92);
+  }
+
+  .swipe-action-edit {
+    background: #292C47;
+    color: #fff;
+  }
+
+  .swipe-action-call {
+    background: #0a8950;
+    color: #fff;
+  }
+
+  .swipe-action-menu {
+    background: #6c757d;
+    color: #fff;
+  }
+}
+
+
+/* ==============================================================
+   TABLET (768px – 1024px) STABILITY
+   ============================================================== */
+@media (min-width: 577px) and (max-width: 1024px) {
+  .filter-primary-row {
+    flex-wrap: wrap;
+  }
+
+  .filter-primary-row .btn,
+  .filter-primary-row .dropdown {
+    flex-shrink: 0;
+  }
+
+  .leads-table-wrap {
+    max-height: 420px;
+  }
+}
+
+
+/* ==============================================================
+   SIDEBAR + CONTENT-WRAPPER STABILITY
+   Prevents shrinking / overflow when sidebar state changes
+   ============================================================== */
+.content-wrapper.leads-content-wrapper {
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 769px) {
+  body:not(.sidebar-hidden) .content-wrapper.leads-content-wrapper {
+    width: calc(100% - var(--sidebar-w));
+    flex: 0 0 calc(100% - var(--sidebar-w));
+  }
+}
+
+/* Prevent horizontal overflow on the leads page */
+.container-fluid {
+  max-width: 100%;
+}
+
+@media (max-width: 576px) {
+
+  /* =========================================================
+     MOBILE "MORE ▾" DROPDOWN — Bottom sheet (native mobile UX)
+     =========================================================
+     Why bottom-sheet?
+     - position:fixed + top:auto fights Popper.js in Bootstrap 5
+     - bottom:0 is 100% reliable: exact full-width, correct position
+     - Matches native iOS/Android filter drawer UX
+     ========================================================= */
+
+  /* 1. The dropdown container: keep it in flow (don't displace it) */
+  .filter-primary-row .dropdown {
+    position: static;
+  }
+
+  /* 2. Bottom-sheet menu: fixed to viewport bottom, full width */
+  .filter-primary-row .dropdown-menu {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    width: 100% !important;
+    transform: none !important;
+    /* disable Popper.js transform */
+    max-height: 70vh;
+    overflow-y: auto;
+
+    /* Visual style */
+    background-color: #ffffff !important;
+    border: none !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+    border-radius: 20px 20px 0 0 !important;
+    box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.20) !important;
+    padding: 12px 8px 24px !important;
+    /* extra bottom padding (safe area) */
+
+    /* Stack above everything including modals */
+    z-index: 1065 !important;
+
+    /* Slide up animation */
+    animation: moreMenuSlideUp 0.22s cubic-bezier(0.32, 0.72, 0, 1) both;
+  }
+
+  @keyframes moreMenuSlideUp {
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  /* Pull-handle visual hint at top of sheet */
+  .filter-primary-row .dropdown-menu::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    background: #d0d0d8;
+    border-radius: 2px;
+    margin: 0 auto 14px;
+  }
+
+  /* 3. Touch-friendly items — 44px minimum tap target */
+  .filter-primary-row .dropdown-menu .dropdown-item {
+    min-height: 48px;
+    display: flex !important;
+    align-items: center;
+    padding: 12px 20px !important;
+    font-size: 1rem !important;
+    font-weight: 500;
+    color: #1a1a2e !important;
+    /* full opacity, no fade */
+    border-radius: 10px;
+    margin: 2px 4px !important;
+    transition: background 0.15s ease, color 0.15s ease;
+    text-decoration: none !important;
+  }
+
+  /* 4. Visible hover / active / focus feedback */
+  .filter-primary-row .dropdown-menu .dropdown-item:hover,
+  .filter-primary-row .dropdown-menu .dropdown-item:focus,
+  .filter-primary-row .dropdown-menu .dropdown-item:active {
+    background-color: #f0f0f8 !important;
+    color: #292c47 !important;
+    outline: none;
+  }
+
+  /* 5. Visible divider */
+  .filter-primary-row .dropdown-menu .dropdown-divider {
+    border-color: rgba(0, 0, 0, 0.10) !important;
+    margin: 8px 16px !important;
+  }
+
+  /* 6. "More" toggle — easy to tap */
+  .filter-primary-row .dropdown>.dropdown-toggle {
+    min-height: 38px;
+    padding: 6px 14px !important;
+    font-size: 0.875rem !important;
+    font-weight: 600;
+    border-radius: 8px !important;
+  }
+
+  /* 7. Dim the page behind the sheet (optional but polished) */
+  .filter-primary-row .dropdown-menu.show~.dropdown-backdrop-fake,
+  body:has(.filter-primary-row .dropdown-menu.show)::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 1064;
+    animation: fadeInBackdrop 0.18s ease both;
+  }
+
+  @keyframes fadeInBackdrop {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+
+
+#editLeadPanel {
+  right: 0 !important;
+  margin-right: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Fix edit panel hidden under navbar (desktop only) */
+@media (min-width: 768px) {
+  #editLeadPanel {
+    top: 70px;
+    /* adjust based on your navbar height */
+    height: calc(100% - 70px);
+  }
+}

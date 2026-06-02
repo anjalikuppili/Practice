@@ -1,0 +1,314 @@
+{% extends 'sidebar.html' %}
+{% block content %}
+
+<h3 class="ms-3 mb-4">Assigned Projects</h3>
+<div class="d-flex gap-2 mt-2 mb-3">
+
+    <button class="btn btn-sm filter-btn active"
+            data-type="all">
+        All
+    </button>
+
+    <button class="btn btn-sm filter-btn"
+            data-type="client">
+        Clients
+    </button>
+
+    <button class="btn btn-sm filter-btn"
+            data-type="student">
+        Students
+    </button>
+
+    <button class="btn btn-sm filter-btn"
+            data-type="graduate">
+        Graduates
+    </button>
+
+</div>
+
+
+<style>
+.details-col { font-size: 14px; }
+
+.detail-row {
+    display: grid;
+    grid-template-columns: 160px 15px auto;
+    margin-bottom: 6px;
+}
+
+.detail-row .label { color: #e0e0e0; }
+.detail-row .colon { text-align: center; }
+.detail-row .value { color: #cfd8dc; }
+
+.project-card {
+    background-color: #263238;
+    border-radius: 14px;
+    padding: 20px 25px;
+    margin: 0 20px 25px 20px;
+    color: #eaeaea;
+}
+
+.view-more {
+    color: #b4ff00;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.btn-accept { background-color: #17c964; color: white; }
+.btn-reject { background-color: #ff3b30; color: white; }
+
+.status-badge {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+.filter-btn {
+    background: #37474f;
+    color: #e0e0e0;
+    border-radius: 20px;
+    padding: 5px 14px;
+    border: 1px solid #455a64;
+    font-size: 13px;
+}
+
+.filter-btn:hover {
+    background: #455a64;
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #00e676, #00c853);
+    color: #000;
+    border: none;
+}
+
+</style>
+
+{% for inv in invoices %}
+<div class="project-card" data-lead-type="{{ inv.lead.lead_type }}">
+
+    <div class="d-flex justify-content-between">
+        <h6>Client Project Details</h6>
+    </div>
+    <hr>
+
+    <!-- DETAILS -->
+    <div class="row mt-3">
+        <div class="col-md-6 details-col">
+
+            <div class="detail-row">
+                <span class="label">Full Name</span>
+                <span class="colon">:</span>
+                <span class="value">{{ inv.client_name|default:"-" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="label">Email</span>
+                <span class="colon">:</span>
+                <span class="value">{{ inv.client_email|default:"-" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="label">Mobile Number</span>
+                <span class="colon">:</span>
+                <span class="value">{{ inv.lead.client_number|default:"-" }}</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="label">Lead Type</span>
+                <span class="colon">:</span>
+                <span class="value">
+                    {{ inv.lead.lead_type|title }}
+                </span>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            {% if inv.client and inv.client.client_type == "new" %}
+                {% with p=inv.client.newclientproject_set.first %}
+                    <p><strong>Student Project</strong> : {{ p.project_name|default:"-" }}</p>
+                    <p><strong>Duration</strong> : {{ p.duration|default:"-" }}</p>
+                    <p><strong>Manpower</strong> : {{ p.manpower|default:"-" }}</p>
+                {% endwith %}
+
+            {% elif inv.client and inv.client.client_type == "experience" %}
+                {% with p=inv.client.experienceproject_set.first %}
+                    <p><strong>Graduate Project</strong> : {{ p.project_name|default:"-" }}</p>
+                    <p><strong>Duration</strong> : {{ p.duration|default:"-" }}</p>
+                    <p><strong>Manpower</strong> : {{ p.manpower|default:"-" }}</p>
+                {% endwith %}
+            {% endif %}
+        </div>
+    </div>
+
+    <a href="javascript:void(0)"
+       data-bs-toggle="modal"
+       data-bs-target="#summaryModal{{ inv.id }}"
+       class="view-more">
+        View More Details →
+    </a>
+
+    <div class="d-flex justify-content-end gap-2 mt-3">
+        {% if inv.approval_status == "Pending" %}
+            <button class="btn btn-sm btn-reject"
+                    data-bs-toggle="modal"
+                    data-bs-target="#rejectModal{{ inv.id }}">
+                Reject
+            </button>
+
+            <a href="{% url 'approve_invoice' inv.id %}"
+               class="btn btn-sm btn-accept">
+                Accept
+            </a>
+
+        {% elif inv.approval_status == "Approved" %}
+            <span class="status-badge bg-success">Approved</span>
+
+        {% elif inv.approval_status == "Rejected" %}
+            <span class="status-badge bg-danger">Rejected</span>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<p class="text-muted ms-3">No Projects Assigned.</p>
+{% endfor %}
+
+<!-- ================= MODALS ================= -->
+
+{% for inv in invoices %}
+
+<div class="modal fade" id="rejectModal{{ inv.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form method="POST" action="{% url 'reject_invoice' inv.id %}">
+                {% csrf_token %}
+                <div class="modal-header" style="background:#292C47;color:white;">
+                    <h5 class="modal-title">Reject Project</h5>
+                    <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <label>Reason for Declining Project : </label>
+                    <textarea name="remark" class="form-control" required></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn w-100" style="background:#292C47;color:white;">
+                        Submit
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="summaryModal{{ inv.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+
+            <div class="modal-header" style="background:#292C47;color:white;">
+                <h5>Client Details Project Summary</h5>
+                <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+           <div class="modal-body">
+
+    <h6 class="text-muted">Basic Info</h6>
+    <p><strong>Invoice:</strong> #{{ inv.invoice_number }}</p>
+    <p><strong>Client:</strong> {{ inv.client_name }} ({{ inv.client_email }})</p>
+    <p><strong>Mobile:</strong> {{ inv.lead.client_number }}</p>
+    <p><strong>Lead Type:</strong> {{ inv.lead.lead_type|title }}</p>
+    <p><strong>Status:</strong> {{ inv.lead.status }}</p>
+    <p><strong>Priority:</strong> {{ inv.lead.priority }}</p>
+    <p><strong>Source:</strong> {{ inv.lead.source }}</p>
+    <p><strong>Service Interested:</strong> {{ inv.lead.service_interested }}</p>
+    <p><strong>Call Type:</strong> {{ inv.lead.client_call_type }}</p>
+    <p><strong>City:</strong> {{ inv.lead.city }}</p>
+    <p><strong>Branch:</strong> {{ inv.lead.branch }}</p>
+
+    {% if inv.lead.lead_type != "client" %}
+        <p><strong>Education:</strong> {{ inv.lead.client_educational_details }}</p>
+        <p><strong>Passed Out Year:</strong> {{ inv.lead.passedout_year }}</p>
+        <p><strong>Course Interested:</strong> {{ inv.lead.client_course_interested }}</p>
+    {% endif %}
+
+    <hr>
+
+    <h6 class="text-muted">Project Info</h6>
+
+    {% if inv.client and inv.client.client_type == "new" %}
+        {% with p=inv.client.newclientproject_set.first %}
+            <p><strong>Project Name:</strong> {{ p.project_name }}</p>
+            <p><strong>Total Budget:</strong> ₹{{ p.total_budget }}</p>
+            <p><strong>Duration:</strong> {{ p.duration }}</p>
+            <p><strong>Manpower:</strong> {{ p.manpower }}</p>
+            <p><strong>Description:</strong> {{ p.description }}</p>
+        {% endwith %}
+
+    {% elif inv.client and inv.client.client_type == "experience" %}
+        {% with main=inv.client.experienceproject_set.first %}
+            <p><strong>Main Project:</strong> {{ main.project_name }}</p>
+            <p><strong>Total Budget:</strong> ₹{{ main.total_budget }}</p>
+            <p><strong>Duration:</strong> {{ main.duration }}</p>
+            <p><strong>Manpower:</strong> {{ main.manpower }}</p>
+            <p><strong>Description:</strong> {{ main.description }}</p>
+        {% endwith %}
+
+        {% if inv.client.previousexperienceproject_set.all %}
+            <hr>
+            <h6 class="text-muted">Previous Projects</h6>
+
+            {% for prev in inv.client.previousexperienceproject_set.all %}
+                <div class="border rounded p-2 mb-2">
+                    <p><strong>Project:</strong> {{ prev.project_name }}</p>
+                    <p><strong>Company:</strong> {{ prev.company_name }}</p>
+                    <p><strong>Budget:</strong> ₹{{ prev.total_budget }}</p>
+                    <p><strong>Duration:</strong> {{ prev.duration }}</p>
+                    <p><strong>Description:</strong> {{ prev.description }}</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+
+    {% if inv.rejection_remark %}
+        <hr>
+        <p><strong>Rejection Remark:</strong> {{ inv.rejection_remark }}</p>
+    {% endif %}
+
+</div>
+
+
+        </div>
+    </div>
+</div>
+
+{% endfor %}
+
+<script>
+document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+
+        document.querySelectorAll(".filter-btn")
+            .forEach(b => b.classList.remove("active"));
+
+        this.classList.add("active");
+
+        const type = this.dataset.type;
+
+        document.querySelectorAll(".project-card").forEach(card => {
+            const leadType = card.dataset.leadType;
+
+            if (type === "all" || leadType === type) {
+                card.style.display = "";
+            } else {
+                card.style.display = "none";
+            }
+        });
+    });
+});
+</script>
+
+
+{% endblock %}

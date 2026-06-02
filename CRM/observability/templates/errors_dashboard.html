@@ -1,0 +1,435 @@
+{% extends 'base_observability.html' %}
+
+{% block title %}Error Diagnostics | Observability{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── Endpoint failure table ────────────────────────────────────────── */
+    .fail-table-wrap {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        background: var(--bg-card);
+        overflow: hidden;
+    }
+    .fail-table-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .fail-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        min-width: 600px;
+    }
+    .fail-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 0.58rem 0.8rem;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+        background: var(--bg-th);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .fail-table tbody td {
+        padding: 0.46rem 0.75rem;
+        font-size: 12px;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .fail-table tbody tr:last-child td { border-bottom: none; }
+    .fail-table tbody tr:hover td { background: var(--bg-row-hover); }
+
+    /* severity left border on first cell */
+    .fail-table tbody tr.row-danger  td:first-child { border-left: 3px solid var(--red);   padding-left: calc(0.875rem - 3px); }
+    .fail-table tbody tr.row-warning td:first-child { border-left: 3px solid var(--amber); padding-left: calc(0.875rem - 3px); }
+
+    /* ─── Status code badge ─────────────────────────────────────────────── */
+    .status-code {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 0.15rem 0.4rem;
+        border-radius: 3px;
+        letter-spacing: 0.02em;
+    }
+    .status-code.s5xx { background: rgba(248,113,113,0.1); color: var(--red); }
+    .status-code.s4xx { background: rgba(251,191,36,0.08);  color: var(--amber); }
+    .status-code.s403 { background: rgba(251,191,36,0.1);  color: var(--amber); }
+    .status-code.s404 { background: rgba(255,255,255,0.05); color: var(--text-secondary); }
+
+    /* ─── Method tag ────────────────────────────────────────────────────── */
+    .method-tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 600;
+        padding: 1px 4px;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.06);
+        color: var(--text-tertiary);
+    }
+
+    /* ─── View name truncation ──────────────────────────────────────────── */
+    .view-name {
+        max-width: 280px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    /* ─── Incident panel ────────────────────────────────────────────────── */
+    .incident-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .incident-panel__header {
+        padding: 0.42rem 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.02);
+    }
+    .incident-panel__dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    
+    .incident-row {
+        display: flex;
+        align-items: center;
+        gap: 0.68rem;
+        padding: 0.5rem 0.85rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .incident-row:last-child { border-bottom: none; }
+    .incident-row:hover { background: var(--bg-row-hover); }
+    .incident-rank { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); width: 16px; flex-shrink: 0; text-align: right; }
+    .incident-view { flex: 1; font-size: 11px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .incident-rate { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); flex-shrink: 0; }
+
+    /* ─── Grid ──────────────────────────────────────────────────────────── */
+    .four-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0.7rem;
+    }
+
+    /* ─── Responsive ────────────────────────────────────────────────────── */
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Error Diagnostics</h1>
+        <p class="page-header__sub">HTTP failure analysis, incident detection, and route-level error intelligence</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 1 — ERROR HEALTH GRID
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-summary-grid">
+
+    <div class="ops-card sev-{{ err_severity.total }}">
+        <span class="ops-card__label">Errors/sec</span>
+        <span class="ops-card__value {{ err_severity.total }}">{{ total_error_rate }}/s</span>
+        <span class="ops-card__sub">4xx + 5xx combined</span>
+    </div>
+
+    <div class="ops-card sev-{{ err_severity.4xx }}">
+        <span class="ops-card__label">4xx Rate</span>
+        <span class="ops-card__value {{ err_severity.4xx }}">{{ rate_4xx }}/s</span>
+        <span class="ops-card__sub">client errors</span>
+    </div>
+
+    <div class="ops-card sev-{{ err_severity.5xx }}">
+        <span class="ops-card__label">5xx Rate</span>
+        <span class="ops-card__value {{ err_severity.5xx }}">{{ rate_5xx }}/s</span>
+        <span class="ops-card__sub">server errors</span>
+    </div>
+
+    <div class="ops-card sev-{{ err_severity.pct }}">
+        <span class="ops-card__label">Error %</span>
+        <span class="ops-card__value {{ err_severity.pct }}">{{ error_pct }}%</span>
+        <span class="ops-card__sub">of all requests</span>
+    </div>
+
+    <div class="ops-card sev-none">
+        <span class="ops-card__label">Top Failing</span>
+        <span class="ops-card__value none" title="{{ top_failing_ep }}">{{ top_failing_ep }}</span>
+        <span class="ops-card__sub">highest error route</span>
+    </div>
+
+    <div class="ops-card sev-{{ err_severity.recurring }}">
+        <span class="ops-card__label">Recurring</span>
+        <span class="ops-card__value {{ err_severity.recurring }}">{{ recurring_incidents }}</span>
+        <span class="ops-card__sub">active 5xx routes</span>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 2 — FAILURE BREAKDOWN
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--red);"></div>
+        <h2 class="section-head__title">Failure Breakdown</h2>
+        <span class="section-head__desc">Per-status error rates over the last 5 minutes</span>
+    </div>
+
+    <div class="metric-row">
+
+        <div class="mcard {{ err_severity.404 }}">
+            <div class="mcard__label">404 Not Found</div>
+            <div class="mcard__value">
+                {{ status_breakdown.404 }}<small>/s</small>
+            </div>
+            <div class="mcard__desc">Missing resources — check dead links and stale routes</div>
+        </div>
+
+        <div class="mcard {{ err_severity.403 }}">
+            <div class="mcard__label">403 Forbidden</div>
+            <div class="mcard__value">
+                {{ status_breakdown.403 }}<small>/s</small>
+            </div>
+            <div class="mcard__desc">Auth failures — potential unauthorized access attempts</div>
+        </div>
+
+        <div class="mcard {{ err_severity.500 }}">
+            <div class="mcard__label">500 Server Error</div>
+            <div class="mcard__value">
+                {{ status_breakdown.500 }}<small>/s</small>
+            </div>
+            <div class="mcard__desc">Unhandled exceptions — requires immediate investigation</div>
+        </div>
+
+        <div class="mcard {% if status_breakdown.502 > 0 or status_breakdown.504 > 0 %}warning{% else %}normal{% endif %}">
+            <div class="mcard__label">502 / 504 Upstream</div>
+            <div class="mcard__value">
+                {{ status_breakdown.502 }}<small>/s</small>
+                <span style="font-size: 13px; color: var(--text-tertiary); margin: 0 0.25rem;">·</span>
+                {{ status_breakdown.504 }}<small>/s</small>
+            </div>
+            <div class="mcard__desc">Bad gateway / timeout — upstream service degradation</div>
+        </div>
+
+        <div class="mcard {% if status_breakdown.other_4xx > 1 %}warning{% else %}normal{% endif %}">
+            <div class="mcard__label">Other 4xx</div>
+            <div class="mcard__value">
+                {{ status_breakdown.other_4xx }}<small>/s</small>
+            </div>
+            <div class="mcard__desc">400, 405, 429, and other client-side errors</div>
+        </div>
+
+        <!-- WebSocket failures: not exposed by django-prometheus -->
+        <div class="mcard none">
+            <div class="mcard__label">WebSocket Failures</div>
+            <div class="mcard__value" style="font-size: 13px; color: var(--text-tertiary);">--</div>
+            <div class="mcard__desc">
+                Requires Channels / Daphne instrumentation.
+                <span style="display: inline-block; margin-top: 0.35rem; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.1rem 0.35rem; border-radius: 3px; background: rgba(255,255,255,0.05); color: var(--text-tertiary); border: 1px solid var(--border-subtle);">not instrumented</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 3 — ENDPOINT FAILURE INTELLIGENCE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--orange);"></div>
+        <h2 class="section-head__title">Endpoint Failure Intelligence</h2>
+        <span class="section-head__desc">Top failing routes by error rate — sorted by severity</span>
+    </div>
+
+    <div class="fail-table-wrap">
+        <div class="fail-table-scroll">
+            <table class="fail-table">
+                <thead>
+                    <tr>
+                        <th>Endpoint / View</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Errors/sec</th>
+                        <th>% of Route</th>
+                        <th>Severity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ep in failing_endpoints %}
+                    <tr class="row-{{ ep.severity }}">
+                        <td>
+                            <span class="view-name" title="{{ ep.view }}">{{ ep.view }}</span>
+                        </td>
+                        <td>
+                            <span class="method-tag">{{ ep.method }}</span>
+                        </td>
+                        <td>
+                            <span class="status-code
+                                {% if ep.status|slice:':1' == '5' %}s5xx
+                                {% elif ep.status == '403' %}s403
+                                {% elif ep.status == '404' %}s404
+                                {% else %}s4xx{% endif %}">
+                                {{ ep.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="mono" style="color: var(--text-secondary);">{{ ep.errors_per_sec }}</span>
+                        </td>
+                        <td>
+                            <span class="mono" style="color: var(--text-tertiary);">{{ ep.pct }}%</span>
+                        </td>
+                        <td>
+                            <span class="
+                                {% if ep.severity == 'danger' %}mono" style="color: var(--red);">danger
+                                {% elif ep.severity == 'warning' %}mono" style="color: var(--amber);">warning
+                                {% else %}mono" style="color: var(--green);">normal
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="padding: 1.5rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary);">
+                            No endpoint errors detected in the last 5 minutes
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 4 — INCIDENT DIAGNOSTICS
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--amber);"></div>
+        <h2 class="section-head__title">Incident Diagnostics</h2>
+        <span class="section-head__desc">Noisy routes, recurring 500s, auth hotspots, and high-volume 404s</span>
+    </div>
+
+    <div class="four-col">
+
+        <!-- Noisy Endpoints -->
+        <div class="incident-panel">
+            <div class="incident-panel__header">
+                <span class="incident-panel__dot" style="background: var(--red);"></span>
+                Noisy Endpoints
+            </div>
+            {% for ep in noisy_endpoints %}
+            <div class="incident-row">
+                <span class="incident-rank">#{{ ep.rank }}</span>
+                <span class="incident-view" title="{{ ep.view }}">{{ ep.view }}</span>
+                <span class="incident-rate">{{ ep.errors_per_sec }}/s</span>
+            </div>
+            {% empty %}
+            <div style="padding: 1.25rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary);">
+                No noisy endpoints
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Recurring 500 Routes -->
+        <div class="incident-panel">
+            <div class="incident-panel__header">
+                <span class="incident-panel__dot" style="background: var(--red);"></span>
+                Recurring 500s
+            </div>
+            {% for r in routes_500 %}
+            <div class="incident-row">
+                <span class="method-tag" style="flex-shrink: 0;">{{ r.method }}</span>
+                <span class="incident-view" title="{{ r.view }}">{{ r.view }}</span>
+                <span class="incident-rate" style="color: var(--red);">{{ r.errors_per_sec }}/s</span>
+            </div>
+            {% empty %}
+            <div style="padding: 1.25rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary);">
+                No 500 errors detected
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Auth Failure Hotspots (403) -->
+        <div class="incident-panel">
+            <div class="incident-panel__header">
+                <span class="incident-panel__dot" style="background: var(--amber);"></span>
+                Auth Hotspots
+            </div>
+            {% for r in routes_403 %}
+            <div class="incident-row">
+                <span class="method-tag" style="flex-shrink: 0;">{{ r.method }}</span>
+                <span class="incident-view" title="{{ r.view }}">{{ r.view }}</span>
+                <span class="incident-rate" style="color: var(--amber);">{{ r.errors_per_sec }}/s</span>
+            </div>
+            {% empty %}
+            <div style="padding: 1.25rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary);">
+                No 403 failures detected
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- High-Volume 404 Routes -->
+        <div class="incident-panel">
+            <div class="incident-panel__header">
+                <span class="incident-panel__dot" style="background: var(--text-tertiary);"></span>
+                High-Volume 404s
+            </div>
+            {% for r in routes_404 %}
+            <div class="incident-row">
+                <span class="method-tag" style="flex-shrink: 0;">{{ r.method }}</span>
+                <span class="incident-view" title="{{ r.view }}">{{ r.view }}</span>
+                <span class="incident-rate">{{ r.errors_per_sec }}/s</span>
+            </div>
+            {% empty %}
+            <div style="padding: 1.25rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary);">
+                No 404 routes detected
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <!-- CSRF / Auth anomaly notice — not exposed by django-prometheus -->
+    <div class="perf-notice" style="margin-top: 1.5rem;">
+        <div class="perf-notice__icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        </div>
+        <div class="perf-notice__body">
+            <p class="perf-notice__title">CSRF &amp; auth anomaly detection pending instrumentation</p>
+            <p class="perf-notice__desc">
+                Granular CSRF rejection counts and session auth anomaly tracking are not exposed by
+                <code class="mono" style="background: rgba(255,255,255,0.06); padding: 0.1rem 0.3rem; border-radius: 3px;">django-prometheus</code>
+                by default. 403 auth failures above are the closest available proxy.
+            </p>
+            <span class="perf-notice__tag">Pending instrumentation</span>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

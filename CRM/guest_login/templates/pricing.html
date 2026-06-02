@@ -1,0 +1,65 @@
+{% extends 'base_guest.html' %}
+
+{% load static %}
+{% block title %}Pricing{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/pricing.css' %}">
+
+<section class="pricing-section">
+    <h1 class="pricing-title">Simple, Transparent Pricing</h1>
+    <p class="pricing-subtitle">
+        Choose a plan that fits your business needs
+    </p>
+
+    <div class="pricing-grid">
+
+        <!-- BASIC PLAN -->
+        <div class="pricing-card">
+            <h3>Basic</h3>
+            <p class="price">₹0<span>/month</span></p>
+
+            <ul>
+                <li>Employee Dashboard</li>
+                <li>Attendance View</li>
+                <li>Basic Reports</li>
+                <li>Email Support</li>
+            </ul>
+
+            <a href="#" class="btn-outline">Get Started</a>
+        </div>
+
+        <!-- STANDARD PLAN -->
+        <div class="pricing-card featured">
+            <h3>Standard</h3>
+            <p class="price">₹999<span>/month</span></p>
+
+            <ul>
+                <li>Everything in Basic</li>
+                <li>Payroll Management</li>
+                <li>Leave Management</li>
+                <li>Priority Support</li>
+            </ul>
+
+            <a href="#" class="btn-primary">Choose Plan</a>
+        </div>
+
+        <!-- PREMIUM PLAN -->
+        <div class="pricing-card">
+            <h3>Premium</h3>
+            <p class="price">₹1999<span>/month</span></p>
+
+            <ul>
+                <li>Everything in Standard</li>
+                <li>Advanced Analytics</li>
+                <li>Custom Reports</li>
+                <li>Dedicated Support</li>
+            </ul>
+
+            <a href="#" class="btn-outline">Choose Plan</a>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

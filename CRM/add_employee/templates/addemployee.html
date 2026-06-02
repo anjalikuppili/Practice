@@ -1,0 +1,1515 @@
+{% extends 'sidebar.html' %}
+{% block title %}ADD EMPLOYEE{% endblock %}
+{% block content %}
+{% load static %}
+
+<div class="toast-container position-fixed top-0 end-0 p-3" id="toastContainer" style="z-index: 9999;"></div>
+
+<link rel="stylesheet" href="{% static 'css/addemployee.css' %}?v=2">
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<style>
+    #profilePreview:hover {
+        opacity: 0.8;
+    }
+
+    select.form-select option {
+        color: #000 !important;
+        background-color: #fff !important;
+    }
+
+    #email.is-valid {
+        border-bottom: 2px solid #28a745 !important;
+        box-shadow: 0 1px 0 0 #28a745;
+        transition: all 0.2s ease;
+    }
+
+    #email.is-invalid {
+        border-bottom: 2px solid #dc3545 !important;
+        box-shadow: 0 1px 0 0 #dc3545;
+        transition: all 0.2s ease;
+    }
+
+    .add_employee_container {
+        background: #fceaea;
+    }
+
+    .dropdown-arrow {
+        position: absolute;
+        right: 12px;
+        top: 35%;
+        right: 5%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #666;
+    }
+
+    html,
+    body {
+        overflow-x: hidden;
+    }
+</style>
+
+
+<div class="container-fluid add_employee_container py-5 ">
+    <form method="POST" enctype="multipart/form-data" id="multiTabForm">
+        {% csrf_token %}
+        <h3><strong>ADD EMPLOYEE</strong></h3>
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-tabs mb-4" id="formTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="emp-info-tab" data-bs-toggle="tab" data-bs-target="#emp-info"
+                    type="button" role="tab">
+                    EMP INFO
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="emp-official-info-tab" data-bs-toggle="tab"
+                    data-bs-target="#emp-official-info" type="button" role="tab">
+                    EMP OFFICIAL INFO
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="personal-info-tab" data-bs-toggle="tab" data-bs-target="#personal-info"
+                    type="button" role="tab">
+                    PERSONAL INFO
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="dates-tab" data-bs-toggle="tab" data-bs-target="#dates" type="button"
+                    role="tab">
+                    DATES
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="payroll-tab" data-bs-toggle="tab" data-bs-target="#payroll" type="button"
+                    role="tab">
+                    PAYROLL
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="leaves-tab" data-bs-toggle="tab" data-bs-target="#leaves" type="button"
+                    role="tab">
+                    LEAVES
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content employeeFields border border-dark rounded p-3" id="formTabsContent">
+            <!--Emp Info-->
+            <div class="tab-pane fade show active" id="emp-info" role="tabpanel">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="firstName" placeholder="Enter first name"
+                            style="border: 2px solid rgb(213, 212, 212); background-color: white" required>
+                        <div class="invalid-feedback">This field is required</div>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="lastName" placeholder="Enter last name"
+                            style="border: 2px solid rgb(213, 212, 212);background-color: white" required>
+                        <div class="invalid-feedback">This field is required</div>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <input type="email" class="form-control" id="email" placeholder="Enter email"
+                            style="border: 2px solid rgb(213, 212, 212);background-color: white" required>
+                    </div>
+
+                    <div class="col-md-6 position-relative">
+                        <input type="password" class="form-control" id="password" placeholder="Enter password"
+                            style="border: 2px solid rgb(213, 212, 212); background-color: white" required>
+                        <div class="invalid-feedback">This field is required</div>
+                        <ul id="passwordRules" class="small text-muted mt-1 list-unstyled">
+                            <li id="ruleUpper">❌ Uppercase letter</li>
+                            <li id="ruleLower">❌ Lowercase letter</li>
+                            <li id="ruleNumber">❌ Number</li>
+                            <li id="ruleSpecial">❌ Special character</li>
+                            <li id="ruleSequence">❌ No sequences (abc, 123)</li>
+                        </ul>
+
+                        <span id="togglePassword"
+                            style="position: absolute; right: 20px; top: 40%; transform: translateY(-50%); cursor: pointer;">
+
+                            <!-- Eye open -->
+                            <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                                viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+
+                            <!-- Eye closed -->
+                            <svg id="eyeClosed" xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                                viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" style="display: none;">
+                                <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19
+                                        c-7 0-11-7-11-7a21.78 21.78 0 0 1 5.06-5.94" />
+                                <path d="M1 1l22 22" />
+                            </svg>
+                        </span>
+
+                        <!--<div class="invalid-feedback" style="display:none;">
+                            Password must be at least 8 characters long and include uppercase, lowercase, number, and special symbol.
+                            </div>-->
+                    </div>
+
+
+                </div>
+
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="employeeCode" placeholder="Enter employee code"
+                            style="border: 2px solid rgb(213, 212, 212);background-color: white" required>
+                        <div class="invalid-feedback">This field is required</div>
+                    </div>
+                    <div class="col-md-6">
+                        <input type="text" class="form-control" id="jobTitle" placeholder="Enter job title"
+                            style="border: 2px solid rgb(213, 212, 212);background-color: white"" required>
+                        <div class=" invalid-feedback">This field is required
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary save-next" data-next="#emp-official-info-tab">
+                Save and Next
+            </button>
+        </div>
+
+        <!-- Employee Official Info Tab -->
+        <div class="tab-pane fade" id="emp-official-info" role="tabpanel">
+
+            <div class="row mb-3">
+                <div class="col-md-6 position-relative">
+                    <select class="form-select border-0 border-bottom" id="experience_level" name="experience_level"
+                        style="background-color: white;" required>
+                        <option value="">Select Experience Level</option>
+                        {% for key, val in experience_choices %}
+                        <option value="{{ key }}">{{ val }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+
+                <div class="col-md-6 position-relative">
+                    <select class="form-select border-0 border-bottom" id="employeeType"
+                        style="background-color: white;">
+                        <option value="">Select Employee Type</option>
+                        <option value="Permanent">Permanent</option>
+                        <option value="contractual">Contractual</option>
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+
+
+            </div>
+
+
+            <div class="row mb-3">
+                <div class="col-md-6 position-relative">
+                    <select class="form-select" id="location" style="background-color: white;">
+                        <option value="">Select Work Type</option>
+                        <option value="on-site">On-site</option>
+                        <option value="off-site">Off-site</option>
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6 position-relative">
+                    <select class="form-select border-0 border-bottom" id="assigned_shift" name="assigned_shift"
+                        style="background-color: white;">
+                        <option value="">Select Shifts</option>
+                        {% for shift in shifts %}
+                        <option value="{{ shift.id }}">
+                            {{ shift.code|default:shift.name|default:"Shift " }}{{ shift.id }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+
+
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6 position-relative">
+                    <select name="department" class="form-select" id="department" style="background-color: white;"
+                        required>
+                        <option value="">Select Department</option>
+                        {% for department in departments %}
+                        <option value="{{ department.id }}">{{ department.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6 position-relative">
+                    <select class="form-select border-0 border-bottom" id="designation" style="background-color: white;"
+                        required>
+                        <option value="">Select Designation</option>
+                        {% for designation in designations %}
+                        <option value="{{ designation.id }}">{{ designation.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+
+            </div>
+            <div class="row mb-3">
+                <div class="col-md-6 position-relative">
+                    <select class="form-select border-0 border-bottom" id="role" style="background-color: white;"
+                        required>
+                        <option value="">Select Role</option>
+                        <option value="admin">Admin</option>
+                        <option value="employee">Employee</option>
+                        <option value="tele_caller">Tele Caller</option>
+                        <option value="trainee">Trainee</option>
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6 position-relative" id="employeeContainer" style="display:none;">
+                    <select class="form-select border-0 border-bottom" id="employeeSelect" name="assigned_employee"
+                        style="background-color: white;">
+                        <option value="">Select Employee</option>
+                        {% for emp in employees %}
+                        <option value="{{ emp.id }}">{{ emp.first_name }} {{ emp.last_name }}</option>
+                        {% endfor %}
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                </div>
+
+            </div>
+                
+
+
+
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="d-flex justify-content-between"> </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary save-next" data-next="#personal-info-tab">
+                Save and Next
+            </button>
+        </div>
+
+        <!-- Personal Info Tab -->
+        <div class="tab-pane fade" id="personal-info" role="tabpanel">
+            <div class="row mb-3">
+                <div class="col-md-6 ">
+                    <input type="text" class="form-control" id="address1" placeholder="Enter Address 1"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="address2" placeholder="Enter Address 2"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6 position-relative">
+                    <select class="form-select border-0 border-bottom" id="country" style="background-color: white;"
+                        required>
+                        <option value="">Select Country</option>
+                        <option value="india">India</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6 position-relative" id="stateContainer">
+                    <input type="text" class="form-control border-0 border-bottom" id="state"
+                        style="background-color: white;" placeholder="Select country first" required>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+            </div>
+
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input type="text" class="form-control " id="city" placeholder="Enter City"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" class="form-control  " id="zip" placeholder="Enter Zip Code"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="mobile" placeholder="Enter Mobile Number" maxlength="10"
+                        minlength="10" pattern="[0-9]{10}"
+                        oninvalid="this.setCustomValidity('Please enter exactly 10 digits')"
+                        oninput="this.setCustomValidity('')"
+                        onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                        title="Contact number must be exactly 10 digits"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" class="form-control" id="emergencyContact" maxlength="10" minlength="10"
+                        pattern="[0-9]{10}" oninvalid="this.setCustomValidity('Please enter exactly 10 digits')"
+                        oninput="this.setCustomValidity('')"
+                        onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                        title="Contact number must be exactly 10 digits" placeholder="Enter Emergency Contact Number"
+                        style="width: 100%;" style="border: 2px solid rgb(213, 212, 212); background-color: white;"
+                        required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6 position-relative">
+                    <select class="form-select border-0 border-bottom" id="gender" style="background-color: white;"
+                        required>
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <i class="fa fa-chevron-down dropdown-arrow"></i>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary save-next" data-next="#dates-tab">
+                Save and Next
+            </button>
+        </div>
+
+        <!-- Dates Tab -->
+        <div class="tab-pane fade " id="dates" role="tabpanel">
+            <div class="row d-flex justify-content-around ">
+                <div class="col-md-5 border border-dark rounded p-3">
+                    <div class="form-group mb-3">
+                        <label for="joinDate">Join Date</label>
+                        <input type="date" id="joinDate" class="form-control  border-0 border-bottom" required>
+                        <div class="invalid-feedback">This field is required</div>
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="terminationDate">Termination Date</label>
+                        <input type="date" id="terminationDate" class="form-control  border-0 border-bottom">
+                    </div>
+                    <div class="form-group mb-3">
+                        <label for="dob">Date of Birth</label>
+                        <input type="date" id="dob" class="form-control  border-0 border-bottom" required>
+                        <div class="invalid-feedback">This field is required</div>
+                    </div>
+                </div>
+                <!-- profile and signature -->
+                <div class="col-md-5 border border-dark rounded p-3">
+                    <div class="signature-box">
+                        <!-- Profile Picture Section -->
+                        <div class="text-center mb-4">
+                            <div class="position-relative d-inline-block">
+                                <!-- Profile Image Preview -->
+                                <img id="profile-preview" src="{% static 'images/person.png' %}" alt="Profile"
+                                    class="rounded-circle border"
+                                    style="width: 120px; height: 120px; object-fit: cover;">
+
+                                <!-- Upload Button -->
+                                <div class="text-center mb-3">
+                                    <p class="text-secondary mb-2 fw-semibold">
+                                        <i class="bi bi-person-circle me-1 text-primary"></i> Upload Profile
+                                    </p>
+                                    <button type="button"
+                                        class="btn btn-outline-primary btn-sm px-3 rounded-pill shadow-sm"
+                                        onclick="document.getElementById('employeeImageUpload').click();">
+                                        <i class="bi bi-upload me-1"></i> Choose Picture
+                                    </button>
+                                </div>
+                                <!-- Hidden File Input -->
+                                <input type="file" id="employeeImageUpload" name="image" accept="image/*"
+                                    style="display: none;" required onchange="previewProfileImage(event)">
+                                <div class="invalid-feedback">This field is required</div>
+                            </div>
+                        </div>
+                        <!-- Electronic Signature Section -->
+                        <div class="text-center mb-4 p-3">
+                            <label for="signatureUpload" class="form-label fw-semibold text-dark mb-2">
+                                <i class="bi bi-pencil-square text-success me-1"></i> Electronic Signature
+                            </label>
+
+                            <!-- E-sign preview -->
+                            <div class="mb-2">
+                                <img id="signature-preview" src="{% static 'images/signature-placeholder.png' %}"
+                                    alt="Signature Preview" class="border rounded"
+                                    style="width: 180px; height: 80px; object-fit: contain; display: none;">
+                            </div>
+
+                            <div>
+                                <button type="button" class="btn btn-outline-success btn-sm px-3 rounded-pill shadow-sm"
+                                    onclick="document.getElementById('signatureUpload').click();">
+                                    <i class="bi bi-upload me-1"></i> Upload E-Sign
+                                </button>
+                            </div>
+
+                            <input type="file" id="signatureUpload" name="signature" accept="image/*"
+                                style="display: none;" onchange="previewSignature(event)">
+                        </div>
+                    </div>
+                    <div class="form-group text-center mt-3">
+                        <label for="language" class="form-label fw-semibold text-dark mb-2">
+                            <i class="bi bi-chat-dots me-1 text-primary"></i> Language
+                        </label>
+                        <input type="text" id="language" name="language"
+                            class="form-control text-center border-0 border-bottom rounded-0 mx-auto"
+                            style="max-width: 250px; background-color: white;" placeholder="Enter your language......"
+                            required>
+
+
+
+                        <div class="invalid-feedback">This field is required</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary save-next mt-3" data-next="#payroll-tab">
+                Save and Next
+            </button>
+        </div>
+
+        <!-- Payroll Tab -->
+        <div class="tab-pane fade" id="payroll" role="tabpanel">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input type="text" id="basic" class="form-control numeric-only" placeholder="Basic"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" id="bankName" class="form-control" placeholder="Bank Name"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input type="text" id="hra" class="form-control numeric-only" placeholder="HRA"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;">
+                </div>
+                <div class="col-md-6">
+                    <input type="text" id="accountNumber" class="form-control  numeric-only"
+                        placeholder="Account Number"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input type="text" id="companyAllowance" class="form-control numeric-only"
+                        placeholder="Company Allowance"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;">
+                </div>
+                <div class="col-md-6">
+                    <input type="text" id="ifscCode" name="ifsc_code" class="form-control" placeholder="IFSC Code"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input type="text" id="medicalAllowance" class="form-control numeric-only"
+                        placeholder="Medical Allowance"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;">
+                </div>
+                <div class="col-md-6">
+                    <input type="text" id="esiNumber" class="form-control numeric-only" placeholder="ESI Number"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;" required>
+                    <div class="invalid-feedback">This field is required</div>
+                </div>
+
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <input type="text" id="otherAllowance" class="form-control numeric-only"
+                        placeholder="Other Allowance"
+                        style="border: 2px solid rgb(213, 212, 212); background-color: white;">
+                </div>
+
+            </div>
+
+            <button type="button" class="btn btn-primary save-next" data-next="#leaves-tab">
+                Save and Next
+            </button>
+        </div>
+        <!-- Leaves Tab -->
+        <div class="tab-pane fade" id="leaves" role="tabpanel">
+            <div id="predefinedLeaves" class="mb-4 p-3 border rounded bg-light">
+                <h6>Quick Templates</h6>
+                <div class="d-flex gap-4 align-items-center">
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="mb-0">
+                            <input type="checkbox" class="leave-template" value="Annual" data-code="AL"
+                                data-default="12">
+                            Annual Leave
+                        </label>
+                        <input type="number" class="leave-count form-control form-control-sm" value="12"
+                            style="width: 70px;">
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="mb-0">
+                            <input type="checkbox" class="leave-template" value="Sick" data-code="SL" data-default="6">
+                            Sick Leave
+                        </label>
+                        <input type="number" class="leave-count form-control form-control-sm" value="6"
+                            style="width: 70px;">
+                    </div>
+                </div>
+            </div>
+            <div class="row mb-4 p-3 border rounded">
+                <div class="col-md-12">
+                    <h6 class="mb-3">Add Custom Leave</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <select class="form-select border-0 border-bottom" id="leaveName">
+                                <option value="">Select leave type</option>
+                                <option value="Annual">Annual Leave</option>
+                                <option value="Sick">Sick Leave</option>
+                                <option value="Personal">Personal Leave</option>
+                                <option value="Maternity">Maternity Leave</option>
+                                <option value="Paternity">Paternity Leave</option>
+                                <option value="Unpaid">Unpaid Leave</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select border-0 border-bottom" id="shortCode">
+                                <option value="">Select code</option>
+                                <option value="AL">AL</option>
+                                <option value="SL">SL</option>
+                                <option value="PL">PL</option>
+                                <option value="ML">ML</option>
+                                <option value="UL">UL</option>
+                                <option value="OT">OT</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" class="form-control" id="numLeaves" min="0"
+                                placeholder="Number of Leaves" style="border: 2px solid rgb(213, 212, 212);">
+                        </div>
+                    </div>
+
+                    <!-- Hidden fields to keep addLeave() working -->
+                    <div class="d-none">
+                        <input type="number" id="yearlyQuota" value="0">
+                        <input type="number" id="monthlyLimit" value="0">
+                        <select id="carryForward">
+                            <option value="No">No</option>
+                        </select>
+                        <textarea id="procedure"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="button" class="btn btn-primary d-flex align-items-center gap-2"
+                                onclick="addLeave()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <path d="M12 5v14m-7-7h14" />
+                                </svg>
+                                Add Leave
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leave Table Section -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="color: white;">LEAVE NAME</th>
+                                    <th style="color: white;">SHORT CODE</th>
+                                    <th style="color: white;">NO.OF LEAVES</th>
+                                    <th style="color: white;">ACTIONS</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12 d-flex justify-content-end">
+                        <button type="button" class="btn btn-primary d-flex align-items-center gap-2" id="submitForm">
+                            Submit
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M5 12h14m-7-7l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
+</form>
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const roleSelect = document.getElementById("role");
+        const employeeContainer = document.getElementById("employeeContainer");
+        const employeeSelect = document.getElementById("employeeSelect");
+
+        function toggleAssignedFields() {
+            const role = roleSelect.value;
+
+            // Default: hide both
+            employeeContainer.style.display = "none";
+
+            employeeSelect.required = false;
+
+            employeeSelect.value = "";
+
+
+            if (role === "trainee") {
+                employeeContainer.style.display = "block";
+                employeeSelect.required = true;
+            }
+        }
+
+        // Initial state (on page load)
+        toggleAssignedFields();
+
+        // On role change
+        roleSelect.addEventListener("change", toggleAssignedFields);
+    });
+</script>
+
+
+<script>
+    const numericFields = document.querySelectorAll('.numeric-only');
+
+    numericFields.forEach(field => {
+        field.addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+    });
+</script>
+
+<script>
+
+
+
+    // Real-time removal of invalid highlight
+    document.querySelectorAll("input, select, textarea").forEach((field) => {
+        field.addEventListener("input", function () {
+            if (this.checkValidity()) {
+                this.classList.remove("is-invalid");
+                const feedback = this.nextElementSibling;
+                if (feedback && feedback.classList.contains("invalid-feedback")) {
+                    feedback.style.display = "none";
+                }
+            }
+        });
+
+        field.addEventListener("change", function () {
+            if (this.checkValidity()) {
+                this.classList.remove("is-invalid");
+                const feedback = this.nextElementSibling;
+                if (feedback && feedback.classList.contains("invalid-feedback")) {
+                    feedback.style.display = "none";
+                }
+            }
+        });
+    });
+
+
+
+    // Function to preview uploaded signature image
+    function previewSignature(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const preview = document.getElementById('signature-preview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+<script>
+    function handleBackendError(message) {
+        console.log("BACKEND ERROR:", message);
+
+        message = (message || "").toLowerCase().replace(/[_]/g, " ").trim();
+
+        const mappings = [
+            // EMAIL
+            { keywords: ["email already exists", "email exists"], fieldId: "email", tab: "#emp-info" },
+            {
+                keywords: ["invalid email"], fieldId: "email", tab: "#emp-info",
+                customMessage: "Enter a valid email (e.g. name@gmail.com)"
+            },
+
+            // PASSWORD
+            { keywords: ["password"], fieldId: "password", tab: "#emp-info" },
+
+            // NAME
+            { keywords: ["first name"], fieldId: "firstName", tab: "#emp-info" },
+            { keywords: ["last name"], fieldId: "lastName", tab: "#emp-info" },
+
+            // EMPLOYEE CODE
+            { keywords: ["employee code"], fieldId: "employeeCode", tab: "#emp-info" },
+
+            // MOBILE
+            { keywords: ["invalid mobile number", "mobile"], fieldId: "mobile", tab: "#personal-info" },
+
+            // IFSC
+            {
+                keywords: ["ifsc"], fieldId: "ifscCode", tab: "#payroll",
+                customMessage: "Enter valid IFSC (e.g. SBIN0001234)"
+            },
+
+            // LEAVES
+            { keywords: ["leave"], tab: "#leaves" },
+
+            // DATES
+            { keywords: ["date of birth", "dob", "age"], fieldId: "dob", tab: "#dates" },
+            { keywords: ["join date"], fieldId: "joinDate", tab: "#dates" },
+            { keywords: ["termination"], fieldId: "terminationDate", tab: "#dates" }
+        ];
+
+        const match = mappings.find(rule =>
+            rule.keywords.some(k => message.includes(k))
+        );
+
+        if (!match) {
+            console.warn("No mapping found for:", message);
+            showToast(message || "Something went wrong", "error");
+            return;
+        }
+
+        const tabButton = document.querySelector(`[data-bs-target="${match.tab}"]`);
+        const field = match.fieldId ? document.getElementById(match.fieldId) : null;
+
+        console.log("Matched:", match);
+
+        if (!tabButton) {
+            console.error("Tab button not found for:", match.tab);
+            showToast(message, "error");
+            return;
+        }
+
+        // STEP 1: Switch tab using Bootstrap API (reliable vs .click())
+        const tabInstance = new bootstrap.Tab(tabButton);
+        tabInstance.show();
+
+        // STEP 2: Wait for Bootstrap to render the tab pane before DOM ops
+        setTimeout(() => {
+
+            if (field) {
+                field.classList.add("is-invalid");
+
+                const feedback = field.nextElementSibling;
+                if (feedback && feedback.classList.contains("invalid-feedback")) {
+                    feedback.style.display = "block";
+                    feedback.textContent = match.customMessage || message;
+                }
+
+                // Scroll with offset
+                const yOffset = -120;
+                const y = field.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                window.scrollTo({ top: y, behavior: "smooth" });
+
+                field.focus();
+            }
+
+        }, 300);
+    }
+
+    const submitBtn = document.getElementById("submitForm");
+    submitBtn.onclick = function (e) {
+        if (submitBtn.disabled) return;
+
+        e.preventDefault();
+        const originalBtnHTML = submitBtn.innerHTML;
+        console.log("Submit triggered once");
+        const form = document.getElementById("multiTabForm");
+        const allTabs = document.querySelectorAll(".tab-pane");
+
+        // Strict Email Validation
+        const emailField = document.getElementById("email");
+        const emailVal = emailField.value.trim();
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        if (!emailPattern.test(emailVal)) {
+            emailField.classList.add("is-invalid");
+
+            let feedback = emailField.nextElementSibling;
+            if (feedback) {
+                feedback.style.display = "block";
+                feedback.textContent = "Enter a valid email (e.g. name@gmail.com)";
+            }
+
+            showToast("Invalid email format", "error");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+            return;
+        }
+
+        // Email Smart Suggestion
+        const emailParts = emailVal.split("@");
+        const commonDomains = {
+            "gmaicom": "gmail.com",
+            "gmailcom": "gmail.com",
+            "yahoocom": "yahoo.com",
+            "outlookcom": "outlook.com"
+        };
+
+        if (emailParts.length === 2) {
+            const domain = emailParts[1].toLowerCase();
+            if (commonDomains[domain]) {
+                showToast(`Did you mean ${emailParts[0]}@${commonDomains[domain]} ?`, "warning");
+            }
+        }
+
+        let firstInvalidField = null;
+        let firstInvalidTab = null;
+
+        allTabs.forEach((tab) => {
+            const inputs = tab.querySelectorAll("input, select, textarea");
+
+            inputs.forEach((input) => {
+                if (!input.checkValidity()) {
+                    input.classList.add("is-invalid");
+
+                    if (!firstInvalidField) {
+                        firstInvalidField = input;
+                        firstInvalidTab = tab;
+                    }
+                }
+            });
+        });
+
+        // If any invalid
+        if (firstInvalidField) {
+            showToast("Please fix all required fields", "error");
+
+            // Switch to tab
+            const tabId = firstInvalidTab.id;
+            const tabButton = document.querySelector(`[data-bs-target="#${tabId}"]`);
+            if (tabButton) tabButton.click();
+
+            // Scroll
+            // Premium Scroll Fix
+            const yOffset = -100;
+            const y = firstInvalidField.getBoundingClientRect().top + window.pageYOffset + yOffset;
+            window.scrollTo({ top: y, behavior: "smooth" });
+
+            setTimeout(() => {
+                if (firstInvalidField) firstInvalidField.focus();
+            }, 300);
+
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+            return;
+        }
+
+        // Leaves validation
+        const leaveTableEl = document.getElementById("leaveTable");
+        if (leaveTableEl.rows.length === 0) {
+            showToast("Please add at least one leave", "error");
+            document.querySelector('[data-bs-target="#leaves"]').click();
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+            return;
+        }
+
+        // Create a new FormData object to collect all inputs
+        const formData = new FormData();
+
+        // === EMPLOYEE INFO ===
+        formData.append("first_name", document.getElementById("firstName").value);
+        formData.append("last_name", document.getElementById("lastName").value);
+        formData.append("email", document.getElementById("email").value);
+        formData.append("password", document.getElementById("password").value);
+        formData.append("designation", document.getElementById("designation").value);
+
+        // === OFFICIAL INFO ===
+        formData.append("employee_code", document.getElementById("employeeCode").value);
+        formData.append("experience_level", document.getElementById("experience_level").value);
+
+        formData.append("job_title", document.getElementById("jobTitle").value);
+        formData.append("employee_type", document.getElementById("employeeType").value);
+        formData.append("department", document.getElementById("department").value);
+        formData.append("role", document.getElementById("role").value);
+        formData.append("location", document.getElementById("location").value);
+        formData.append("assigned_shift", document.getElementById("assigned_shift").value);
+
+        // === PERSONAL INFO ===
+        formData.append("address1", document.getElementById("address1").value);
+        formData.append("address2", document.getElementById("address2").value);
+        formData.append("country", document.getElementById("country").value);
+        formData.append("state", document.getElementById("state").value);
+        formData.append("city", document.getElementById("city").value);
+        formData.append("zip_code", document.getElementById("zip").value);
+        formData.append("mobile_number", document.getElementById("mobile").value);
+        formData.append("emergency_contact", document.getElementById("emergencyContact").value);
+        formData.append("gender", document.getElementById("gender").value);
+
+        // === DATES ===
+        formData.append("join_date", document.getElementById("joinDate").value);
+        formData.append("termination_date", document.getElementById("terminationDate").value);
+        formData.append("date_of_birth", document.getElementById("dob").value);
+        formData.append("employee_language", document.getElementById("language").value);
+
+        // === FILES ===
+        const profileInput = document.getElementById("employeeImageUpload");
+        if (profileInput.files.length > 0) {
+            formData.append("image", profileInput.files[0]);
+        }
+        const signatureInput = document.getElementById("signatureUpload");
+        if (signatureInput.files.length > 0) {
+            formData.append("electronic_signature", signatureInput.files[0]);
+        }
+
+        // === PAYROLL ===
+        formData.append("basic_salary", document.getElementById("basic").value);
+        formData.append("hra", document.getElementById("hra").value);
+        formData.append("conveyance_allowance", document.getElementById("companyAllowance").value);
+        formData.append("medical_allowance", document.getElementById("medicalAllowance").value);
+        formData.append("other_allowance", document.getElementById("otherAllowance").value);
+        //formData.append("bonus", document.getElementById("bonus").value);
+        //formData.append("uan_number", document.getElementById("uanNumber").value);
+        formData.append("bank_name", document.getElementById("bankName").value);
+        formData.append("account_number", document.getElementById("accountNumber").value);
+        formData.append("ifsc_code", document.getElementById("ifscCode") ? document.getElementById("ifscCode").value : "");
+        formData.append("esi_number", document.getElementById("esiNumber").value);
+
+        // === LEAVES (from table) ===
+        const leaves = [];
+        for (let i = 0; i < leaveTableEl.rows.length; i++) {
+            const row = leaveTableEl.rows[i];
+            leaves.push({
+                leave_name: row.cells[0].textContent.trim(),
+                short_code: row.cells[1].textContent.trim(),
+                number_of_leaves: parseInt(row.cells[2].textContent.trim()) || 0,
+                yearly_quota: "0",
+                monthly_limit: "0",
+                carry_forward: "No",
+                procedure: "",
+            });
+        }
+        formData.append("leaves", JSON.stringify(leaves));
+
+        // Mobile Fake Number Block
+        const mobileVal = document.getElementById("mobile").value.trim();
+        if (/^(\d)\1{9}$/.test(mobileVal)) {
+            const mobileField = document.getElementById("mobile");
+            mobileField.classList.add("is-invalid");
+
+            let feedback = mobileField.nextElementSibling;
+            if (feedback) {
+                feedback.style.display = "block";
+                feedback.textContent = "Enter a valid mobile number";
+            }
+
+            showToast("Invalid mobile number", "error");
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
+            return;
+        }
+
+        // === CSRF TOKEN ===
+        const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+        formData.append("csrfmiddlewaretoken", csrfToken);
+
+        // === SEND REQUEST ===
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Saving...
+        `;
+        fetch("/add_employee/", {
+            method: "POST",
+            body: formData,
+            headers: { "X-CSRFToken": csrfToken },
+            credentials: "same-origin",
+        })
+            .then(async (response) => {
+                let data = null;
+
+                try {
+                    data = await response.json();
+                } catch (e) {
+                    console.error("Invalid JSON response", e);
+                    showToast("Server error (invalid response)", "error");
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHTML;
+                    return;
+                }
+
+                console.log("BACKEND RESPONSE:", data);
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHTML;
+
+                if (!response.ok) {
+                    const errorMsg = data?.error || "Unknown server error";
+
+                    console.error("BACKEND ERROR:", errorMsg);
+
+                    // IMPORTANT: ALWAYS SHOW REAL ERROR
+                    showToast(errorMsg, "error");
+
+                    // ALSO trigger field mapping
+                    handleBackendError(errorMsg);
+
+                    return;
+                }
+
+                // SUCCESS
+                showToast("Employee added successfully!", "success");
+
+                setTimeout(() => {
+                    window.location.href = "/employees/";
+                }, 1200);
+            })
+            .catch((error) => {
+                console.error("NETWORK ERROR:", error);
+
+                showToast(error.message || "Network error", "error");
+
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHTML;
+            });
+    };
+</script>
+
+
+
+<script>
+    function previewProfileImage(event) {
+        const reader = new FileReader();
+        reader.onload = function () {
+            document.getElementById('profile-preview').src = reader.result;
+        };
+        reader.readAsDataURL(event.target.files[0]);
+    }
+
+    function previewSignature(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            const preview = document.getElementById('signature-preview');
+            preview.src = e.target.result;
+            preview.style.display = 'inline-block';
+        };
+        reader.readAsDataURL(file);
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+        const indiaStates = [
+            "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+            "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
+            "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
+            "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab",
+            "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+            "Uttar Pradesh", "Uttarakhand", "West Bengal",
+            "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu",
+            "Delhi", "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
+        ];
+
+        $('#country').on('change', function () {
+            const country = $(this).val();
+            const stateContainer = $('#stateContainer');
+
+            if (country === 'india') {
+                // Show dropdown of Indian states
+                let options = '<option value="">Select State</option>';
+                indiaStates.forEach(state => {
+                    options += `<option value="${state}">${state}</option>`;
+                });
+                stateContainer.html(`<select class="form-select border-0 border-bottom" id="state" required>${options}</select>`);
+            } else if (country === 'other') {
+                // Show manual input
+                stateContainer.html(`<input type="text" class="form-control border-0 border-bottom" id="state" placeholder="Enter state manually" required>`);
+            } else {
+                // Reset
+                stateContainer.html(`<input type="text" class="form-control border-0 border-bottom" id="state" placeholder="Select country first" required>`);
+            }
+
+            setTimeout(() => {
+                const stateField = document.getElementById("state");
+                if (stateField) {
+                    stateField.classList.remove("is-invalid");
+                }
+            }, 0);
+        });
+    });
+
+</script>
+<script>
+    function makePhoneInput(inputId) {
+        const input = document.getElementById(inputId);
+
+        input.addEventListener('keydown', function (e) {
+            // Allow: backspace, delete, tab, escape, enter, arrows
+            if (
+                [8, 9, 13, 27, 46, 37, 38, 39, 40].includes(e.keyCode) ||
+                // Allow Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
+                (e.ctrlKey && ['a', 'c', 'v', 'x'].includes(e.key.toLowerCase()))
+            ) {
+                return;
+            }
+
+            // Allow only numbers and special characters +, (, ), -
+            if (!/[\d+\-\(\)]/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
+
+        // Prevent pasting invalid characters
+        input.addEventListener('paste', function (e) {
+            const paste = (e.clipboardData || window.clipboardData).getData('text');
+            if (!/^[\d+\-\(\)]+$/.test(paste)) {
+                e.preventDefault();
+            }
+        });
+    }
+
+
+    makePhoneInput('mobile');
+
+    function makeNumericInput(inputId) {
+        const input = document.getElementById(inputId);
+
+        input.addEventListener('keydown', function (e) {
+            if (
+                [8, 9, 13, 27, 46, 37, 38, 39, 40].includes(e.keyCode) ||
+                (e.ctrlKey && ['a', 'c', 'v', 'x'].includes(e.key.toLowerCase()))
+            ) return;
+
+            if (e.key < '0' || e.key > '9') e.preventDefault();
+        });
+
+        input.addEventListener('paste', function (e) {
+            const paste = (e.clipboardData || window.clipboardData).getData('text');
+            if (!/^\d+$/.test(paste)) e.preventDefault();
+        });
+    }
+    makeNumericInput('zip');
+</script>
+
+<script>
+    function addLeave() {
+        const leaveName = document.getElementById('leaveName').value;
+        const shortCode = document.getElementById('shortCode').value;
+        const numLeaves = document.getElementById('numLeaves').value;
+        const yearlyQuota = document.getElementById('yearlyQuota').value;
+        const monthlyLimit = document.getElementById('monthlyLimit').value;
+        const carryForward = document.getElementById('carryForward').value;
+        const procedure = document.getElementById('procedure').value;
+
+        if (!leaveName || !shortCode || !numLeaves) {
+            alert("Please fill in Leave Name, Short Code, and Number of Leaves.");
+            return;
+        }
+
+        const table = document.getElementById('leaveTable');
+
+        // Check if leave already exists
+        const exists = Array.from(table.rows).some(
+            row => row.cells[0].textContent.trim() === leaveName
+        );
+        if (exists) {
+            alert("Leave already added");
+            return;
+        }
+
+        const row = document.createElement('tr');
+
+        // Carry Forward badge
+        const carryBadge = carryForward === 'Yes'
+            ? '<span class="badge bg-success">Yes</span>'
+            : carryForward === 'No'
+                ? '<span class="badge bg-danger">No</span>'
+                : '-';
+
+        row.innerHTML = `
+        <td>${leaveName}</td>
+        <td>${shortCode}</td>
+        <td>${numLeaves}</td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteLeave(this)">Delete</button>
+        </td>
+    `;
+
+        table.appendChild(row);
+
+        // Clear inputs
+        document.getElementById('leaveName').value = '';
+        document.getElementById('shortCode').value = '';
+        document.getElementById('numLeaves').value = '';
+        document.getElementById('yearlyQuota').value = '';
+        document.getElementById('monthlyLimit').value = '';
+        document.getElementById('carryForward').value = '';
+        document.getElementById('procedure').value = '';
+    }
+
+    function deleteLeave(button) {
+        const row = button.closest('tr');
+        const leaveName = row.cells[0].textContent.trim();
+        row.remove();
+
+        // Uncheck corresponding template if exists
+        document.querySelectorAll('.leave-template').forEach(cb => {
+            if (cb.value === leaveName) cb.checked = false;
+        });
+    }
+
+    document.querySelectorAll('.leave-template').forEach(checkbox => {
+        checkbox.addEventListener('change', function () {
+            const leaveName = this.value;
+            const shortCode = this.dataset.code;
+            const countInput = this.closest('.d-flex').querySelector('.leave-count');
+            const numLeaves = countInput.value;
+            const table = document.getElementById('leaveTable');
+
+            if (this.checked) {
+                let existingRow = Array.from(table.rows).find(row => row.cells[0].textContent.trim() === leaveName);
+                if (existingRow) {
+                    existingRow.cells[2].textContent = numLeaves;
+                } else {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                    <td>${leaveName}</td>
+                    <td>${shortCode}</td>
+                    <td>${numLeaves}</td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteLeave(this)">Delete</button>
+                    </td>
+                `;
+                    table.appendChild(row);
+                }
+            } else {
+                let existingRow = Array.from(table.rows).find(row => row.cells[0].textContent.trim() === leaveName);
+                if (existingRow) existingRow.remove();
+            }
+        });
+    });
+
+    document.querySelectorAll('.leave-count').forEach(input => {
+        input.addEventListener('input', function () {
+            const checkbox = this.closest('.d-flex').querySelector('.leave-template');
+            if (checkbox && checkbox.checked) {
+                const leaveName = checkbox.value;
+                const table = document.getElementById('leaveTable');
+                let existingRow = Array.from(table.rows).find(row => row.cells[0].textContent.trim() === leaveName);
+                if (existingRow) {
+                    existingRow.cells[2].textContent = this.value;
+                }
+            }
+        });
+    });
+
+    document.getElementById('leaveName').addEventListener('change', function () {
+        const leaveCodeMap = {
+            "Annual": "AL",
+            "Sick": "SL",
+            "Personal": "PL",
+            "Maternity": "ML",
+            "Paternity": "PL",
+            "Unpaid": "UL",
+            "Others": "OT"
+        };
+        const selected = this.value;
+        const shortCodeSelect = document.getElementById('shortCode');
+        if (leaveCodeMap[selected]) {
+            shortCodeSelect.value = leaveCodeMap[selected];
+        }
+    });
+</script>
+
+<script>
+    // Persist form data in localStorage
+    $(document).ready(function () {
+        const form = $('#multiTabForm');
+
+        // Load saved data
+        const saved = localStorage.getItem('addEmployeeData');
+        if (saved) {
+            const data = JSON.parse(saved);
+            Object.keys(data).forEach(id => {
+                const el = document.getElementById(id);
+                if (el && el.type !== 'file') el.value = data[id];
+            });
+        }
+
+        // Save on change
+        form.on('input change', 'input, select, textarea', function () {
+            const data = {};
+            form.find('input, select, textarea').each(function () {
+                if (this.id) data[this.id] = this.value;
+            });
+            localStorage.setItem('addEmployeeData', JSON.stringify(data));
+        });
+
+        // Clear after successful submit
+    });
+
+</script>
+<script>
+
+
+
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("multiTabForm");
+
+        // When clicking Save & Next
+        document.querySelectorAll(".save-next").forEach((btn) => {
+            btn.addEventListener("click", function () {
+
+                const currentTab = this.closest(".tab-pane");
+                const inputs = currentTab.querySelectorAll("input, select, textarea");
+
+                let valid = true;
+
+                inputs.forEach((input) => {
+                    if (!input.checkValidity()) {
+                        input.classList.add("is-invalid");
+                        valid = false;
+                    } else {
+                        input.classList.remove("is-invalid");
+                    }
+                });
+
+                // If invalid → stay on same tab
+                if (!valid) {
+                    showToast("Please fill all required fields", "error");
+                    const firstInvalid = currentTab.querySelector(".is-invalid");
+                    if (firstInvalid) {
+                        // Premium Scroll Fix
+                        const yOffset = -100;
+                        const y = firstInvalid.getBoundingClientRect().top + window.pageYOffset + yOffset;
+                        window.scrollTo({ top: y, behavior: "smooth" });
+
+                        setTimeout(() => {
+                            if (firstInvalid) firstInvalid.focus();
+                        }, 300);
+                    }
+                    return;
+                }
+
+                // Move to next tab
+                const nextTabButton = document.querySelector(this.dataset.next);
+                nextTabButton.click();
+            });
+        });
+
+    });
+
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+        const eyeOpen = document.getElementById("eyeOpen");
+        const eyeClosed = document.getElementById("eyeClosed");
+
+        togglePassword.addEventListener("click", function () {
+            if (passwordInput.type === "password") {
+                // Show password
+                passwordInput.type = "text";
+                eyeOpen.style.display = "none";
+                eyeClosed.style.display = "inline";
+            } else {
+                // Hide password
+                passwordInput.type = "password";
+                eyeOpen.style.display = "inline";
+                eyeClosed.style.display = "none";
+            }
+        });
+
+        passwordInput.addEventListener("input", function () {
+            const val = this.value;
+            const checks = {
+                upper: /[A-Z]/.test(val),
+                lower: /[a-z]/.test(val),
+                number: /\d/.test(val),
+                special: /[@$!%*?&]/.test(val)
+            };
+
+            const hasSequence = /(abc|bcd|cde|123|234|345)/i.test(val);
+
+            document.getElementById("ruleUpper").textContent = (checks.upper ? "✔" : "❌") + " Uppercase letter";
+            document.getElementById("ruleLower").textContent = (checks.lower ? "✔" : "❌") + " Lowercase letter";
+            document.getElementById("ruleNumber").textContent = (checks.number ? "✔" : "❌") + " Number";
+            document.getElementById("ruleSpecial").textContent = (checks.special ? "✔" : "❌") + " Special character";
+            document.getElementById("ruleSequence").textContent = (hasSequence ? "❌" : "✔") + " No sequences (abc, 123)";
+        });
+
+        const ifscField = document.getElementById("ifscCode");
+        if (ifscField) {
+            ifscField.addEventListener("input", function () {
+                this.value = this.value.toUpperCase();
+            });
+        }
+    });
+</script>
+
+<script>
+    function showToast(message, type = "error") {
+        const bgClass = type === "success" ? "bg-success" :
+            type === "warning" ? "bg-warning text-dark" :
+                "bg-danger";
+
+        const toastHTML = `
+        <div class="toast align-items-center text-white ${bgClass} border-0 mb-2" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `;
+
+        const container = document.getElementById("toastContainer");
+        const toastEl = document.createElement("div");
+        toastEl.innerHTML = toastHTML;
+        const toast = new bootstrap.Toast(toastEl.firstElementChild, { delay: 3000 });
+
+        container.appendChild(toastEl);
+        toast.show();
+
+        toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
+    }
+</script>
+
+{% endblock %}

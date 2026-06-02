@@ -1,0 +1,336 @@
+
+
+  .report {
+    margin-left: 250px; /* leaves room for sidebar */
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+  .page {
+    margin-top: 0 !important;
+    margin-bottom: 20px;
+}
+  
+
+  .sh .report {
+    margin-left: 0 !important;
+    background-color: none;
+    min-height: 100vh;
+    width: 100%;
+    }
+
+
+  .card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    background-color: #ffffff;
+  }
+ 
+  .card .form-label {
+    color: #1a3766;
+    font-weight: 600;
+  }
+ 
+  .form-select, .form-control {
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    box-shadow: none;
+    transition: all 0.2s ease-in-out;
+  }
+ 
+  .form-select:focus, .form-control:focus {
+    border-color: #1a3766;
+    box-shadow: 0 0 0 3px rgba(26, 55, 102, 0.15);
+  }
+ 
+  /* ====== BUTTONS ====== */
+  .btn-primary {
+    background-color: #1a3766;
+    border: none;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 10px 20px;
+    transition: all 0.2s ease-in-out;
+  }
+  .btn-secondary {
+    background-color: #58595e;
+    border: none;
+    font-weight: 500;
+    border-radius: 8px;
+    padding: 10px 20px;
+    transition: all 0.2s ease-in-out;
+  }
+    
+  .btn-primary:hover {
+    background-color: #a1a8b3;
+    color:#1a3766;
+    transform: translateY(-1px);
+  }
+  .btn-secondary:hover {
+    background-color: #afc3e6;
+    color: black;
+    transform: translateY(-1px);
+  }
+ 
+  .btn i {
+    margin-right: 6px;
+  }
+ 
+  /* ====== TABLES ====== */
+  .table-responsive {
+    border-radius: 12px;
+    overflow: hidden;
+  }
+ 
+  table.table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+ 
+  .table thead th {
+    background-color: #1a3766;
+    color: #fff;
+    text-transform: uppercase;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    padding: 12px;
+    vertical-align: middle;
+  }
+ 
+  .table tbody td {
+    background-color: #fff;
+    padding: 10px;
+    font-size: 14px;
+    vertical-align: middle;
+    border-color: #e0e0e0;
+  }
+ 
+  .table-striped tbody tr:nth-child(odd) {
+    background-color: #fafafa;
+  }
+ 
+  .table-bordered th, .table-bordered td {
+    border: 1px solid #ddd;
+  }
+ 
+  .table tbody tr:hover {
+    background-color: #f3f6ff;
+    transition: 0.2s ease-in-out;
+  }
+ 
+  /* ====== PAYSLIP / ATTENDANCE SECTIONS ====== */
+  #attendanceContent, #payslipContent {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+  }
+ 
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+ 
+  /* ====== NO RECORD MESSAGE ====== */
+  .text-muted {
+    color: #777 !important;
+    font-style: italic;
+  }
+ 
+
+  @media (max-width: 992px) {
+    .report {
+      margin-left: 0;
+      padding: 20px;
+    }
+    .container {
+      padding: 10px;
+    }
+    .page-title {
+      font-size: 1.5rem;
+    }
+  }
+ 
+  @media (max-width: 768px) {
+    .row.g-4 > [class*='col-'] {
+      margin-bottom: 20px;
+    }
+    .btn-primary, .btn-secondary {
+      width: 80%;
+      margin-bottom: 10px;
+    }
+  }
+
+
+  /* ====== ATTENDANCE STATUS COLORS ====== */
+.status {
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  display: inline-block;
+  min-width: 40px;
+  text-align: center;
+}
+
+/* Present */
+.status-P {
+  color: #1e7f4f;
+  font-weight: bold;
+}
+
+/* Absent */
+.status-A {
+  color: #a20505;
+  font-weight: bold;
+}
+
+/* Week Off */
+.status-WO {
+  color: #5f637a;
+  font-weight: bold;
+}
+
+
+
+/* ================= DARK MODE ================= */
+
+
+@media (prefers-color-scheme: dark){
+
+    body{
+        background:#121212;
+        color:#fff;
+    }
+
+    .content-wrapper,
+    .page-content,
+    .container,
+    .card,
+    .modal-content,
+    .dropdown-menu{
+        background:#1e1e1e !important;
+        color:#fff !important;
+    }
+
+    input,
+    select,
+    textarea{
+        background:#dbd6d6 !important;
+        color:#090909 !important;
+        border:1px solid #444 !important;
+    }
+
+    .navbar{
+        background:#ffffff !important;
+    }
+
+    .table,
+    td,
+    th{
+        color:#fff !important;
+        border-color:#333 !important;
+    }
+
+  .page,
+  h4 {
+    color: #ffffff !important;
+  }
+
+  .card {
+    background-color: #1e1e1e !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 20px rgba(255,255,255,0.04);
+  }
+
+  .card .form-label {
+    color: #d0d8ff !important;
+  }
+
+  .form-select,
+  .form-control {
+    background-color: #2a2a2a !important;
+    color: #ffffff !important;
+    border: 1px solid #444 !important;
+  }
+
+  .form-select:focus,
+  .form-control:focus {
+    border-color: #6f8cff !important;
+    box-shadow: 0 0 0 3px rgba(111,140,255,0.15) !important;
+    background-color: #2a2a2a !important;
+    color: #fff !important;
+  }
+
+  .form-select option {
+    background: #2a2a2a;
+    color: #fff;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    background-color: #2f4f9e !important;
+    color: white !important;
+  }
+
+  .btn-secondary {
+    background-color: #444 !important;
+    color: white !important;
+  }
+
+  .btn-primary:hover {
+    background-color: #94a3ce !important;
+    color: #323232 !important;
+  }
+
+  .btn-secondary:hover {
+    background-color: #666 !important;
+    color: #fff !important;
+  }
+
+  /* Table */
+  .table thead th {
+    background-color: #2f4f9e !important;
+    color: #fff !important;
+  }
+
+  .table tbody td {
+    background-color: #1e1e1e !important;
+    color: #ffffff !important;
+    border-color: #333 !important;
+  }
+
+  .table-striped tbody tr:nth-child(odd) {
+    background-color: #252525 !important;
+  }
+
+  .table tbody tr:hover {
+    background-color: #2d2d2d !important;
+  }
+
+  .table-bordered th,
+  .table-bordered td {
+    border-color: #333 !important;
+  }
+
+  .text-muted {
+    color: #b0b0b0 !important;
+  }
+
+  /* Status colors */
+  .status-P {
+    color: #4ade80 !important;
+  }
+
+  .status-A {
+    color: #f87171 !important;
+  }
+
+  .status-WO {
+    color: #c4b5fd !important;
+  }
+
+  /* Payslip container */
+  #payslipContainer {
+    background: #1e1e1e;
+    color: #fff;
+  }
+  
+}

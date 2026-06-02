@@ -1,0 +1,67 @@
+{% extends "sidebar.html" %}
+{% block title %}Manual Payslip{% endblock %}
+{% block content %}
+ 
+<div class="container mt-4">
+  <div class="card shadow p-4">
+    <h4 class="text-center mb-3">Manual Payslip Generator</h4>
+ 
+    <form method="post" action="{% url 'manual_payslip_pdf' %}">
+      {% csrf_token %}
+ 
+      <div class="row g-3">
+        <div class="col-md-3">
+          <input class="form-control" name="employee_code" placeholder="Employee ID" required>
+        </div>
+        <div class="col-md-5">
+          <input class="form-control" name="employee_name" placeholder="Employee Name" required>
+        </div>
+        <div class="col-md-4">
+          <input type="month" class="form-control" name="month" required>
+        </div>
+ 
+        <div class="col-md-4">
+          <input class="form-control" name="department" placeholder="Department">
+        </div>
+        <div class="col-md-4">
+          <input class="form-control" name="designation" placeholder="Designation">
+        </div>
+        <div class="col-md-4">
+          <input class="form-control" name="bank" placeholder="Bank Name">
+        </div>
+ 
+        <div class="col-md-4">
+          <input class="form-control" name="account" placeholder="Account Number">
+        </div>
+        <div class="col-md-4">
+          <input class="form-control" name="ifsc" placeholder="IFSC Code">
+        </div>
+        <div class="col-md-4">
+          <input type="date" class="form-control" name="doj">
+        </div>
+ 
+        <hr>
+ 
+        <div class="col-md-3"><input class="form-control" name="basic" placeholder="Basic"></div>
+        <div class="col-md-3"><input class="form-control" name="hra" placeholder="HRA"></div>
+        <div class="col-md-3"><input class="form-control" name="conveyance" placeholder="Conveyance"></div>
+        <div class="col-md-3"><input class="form-control" name="medical" placeholder="Medical"></div>
+ 
+        <div class="col-md-3"><input class="form-control" name="other_allowance" placeholder="Other Allowance"></div>
+        <div class="col-md-3"><input class="form-control" name="pf" placeholder="PF"></div>
+        <div class="col-md-3"><input class="form-control" name="esi" placeholder="ESI"></div>
+        <div class="col-md-3"><input class="form-control" name="pt" placeholder="PT"></div>
+ 
+        <div class="col-md-3"><input class="form-control" name="it" placeholder="Income Tax"></div>
+        <div class="col-md-3"><input class="form-control" name="other_deductions" placeholder="Other Deduction"></div>
+ 
+      </div>
+ 
+      <div class="text-center mt-4">
+        <button class="btn btn-primary px-5">Download Payslip PDF</button>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+{% endblock %}

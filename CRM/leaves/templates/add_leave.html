@@ -1,0 +1,326 @@
+{% extends 'sidebar.html' %}
+{% block title %} Add Leave Request | NSS CRM {% endblock %}
+{% block extra_head %}
+<meta name="description" content="Apply for leave through the NSS CRM portal. Track your leave balance and submit requests easily.">
+{% endblock %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/add_leave.css' %}?v=4">
+
+{% if messages %}
+<div class="mt-2">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="add">
+    <div class="form-container">
+        <h2 class="mb-1 text-uppercase tracking-tight">Leave Application</h2>
+        <p class="text-center text-muted small mb-4">Request time off from your department</p>
+        <hr>
+
+        <div class="alert alert-info">
+            <div class="d-flex align-items-center mb-2">
+                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                <strong class="mb-0">Paid Leave Summary ({% now "F Y" %})</strong>
+            </div>
+            <div class="row g-3">
+                <div class="col-6 col-md-4">
+                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 10px;">Taken this month</div>
+                    <div class="fs-5 fw-bold text-dark">{{ leave_summary.current_month_leaves }} day(s)</div>
+                </div>
+                <div class="col-6 col-md-4">
+                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 10px;">Carry Forward</div>
+                    <div class="fs-5 fw-bold text-dark">{{ leave_summary.carry_forward_in }} day(s)</div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="small text-muted text-uppercase fw-bold" style="font-size: 10px;">Remaining Balance</div>
+                    <div class="fs-5 fw-bold text-primary">{{ leave_summary.remaining_after }} day(s)</div>
+                </div>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" action="{% url 'apply_leave' %}" id="leaveApplicationForm">
+            {% csrf_token %}
+           
+            <!-- Employee Info (Read-only) -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="employee_id"><i class="bi bi-person-badge me-1"></i> Employee Code</label>
+                    <input type="text" id="employee_id" name="employee_id" value="{{ user.employee_code }}" readonly required>
+                </div>
+                <div class="form-group">
+                    <label for="employee_name"><i class="bi bi-person me-1"></i> Employee Name</label>
+                    <input type="text" id="employee_name" name="employee_name" value="{{ user.first_name }} {{ user.last_name }}" readonly required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="department"><i class="bi bi-building me-1"></i> Department</label>
+                    <input type="text" id="department" name="department" value="{{ user.department }}" readonly required>
+                </div>
+                <div class="form-group">
+                    <label for="designation"><i class="bi bi-briefcase me-1"></i> Designation</label>
+                    <input type="text" id="designation" name="designation" value="{{ user.designation_name }}" readonly required>
+                </div>
+            </div>
+
+            <!-- Leave Type Selection -->
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label><i class="bi bi-list-check me-1"></i> Leave Type</label>
+                    <div class="radio-options">
+                        <div class="radio-item"><input type="radio" id="annual" name="leave_type" value="Annual" required><label for="annual">Annual</label></div>
+                        <div class="radio-item"><input type="radio" id="sick" name="leave_type" value="Sick"><label for="sick">Sick</label></div>
+                        <div class="radio-item"><input type="radio" id="casual" name="leave_type" value="Casual"><label for="casual">Casual</label></div>
+                        <div class="radio-item"><input type="radio" id="maternity" name="leave_type" value="Maternity"><label for="maternity">Maternity</label></div>
+                        <div class="radio-item"><input type="radio" id="paternity" name="leave_type" value="Paternity"><label for="paternity">Paternity</label></div>
+                        <div class="radio-item"><input type="radio" id="unpaid" name="leave_type" value="Unpaid"><label for="unpaid">Unpaid</label></div>
+                        <div class="radio-item"><input type="radio" id="other" name="leave_type" value="Other"><label for="other">Other</label></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leave Duration Selection -->
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label><i class="bi bi-clock me-1"></i> Leave Duration</label>
+                    <div class="radio-options">
+                        <div class="radio-item">
+                            <input type="radio" id="mode_full" name="leave_mode" value="full" checked>
+                            <label for="mode_full">Full Day</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="mode_half" name="leave_mode" value="half">
+                            <label for="mode_half">Half Day</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Half Day Options (Hidden by default) -->
+            <div class="form-row" id="halfDayOptions" style="display:none;">
+                <div class="form-group full-width">
+                    <label><i class="bi bi-clock-history me-1"></i> Half Day Type</label>
+                    <div class="radio-options">
+                        <div class="radio-item">
+                            <input type="radio" id="first_half" name="half_day_type" value="first_half">
+                            <label for="first_half">First Half</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" id="second_half" name="half_day_type" value="second_half">
+                            <label for="second_half">Second Half</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date Selection -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start_date"><i class="bi bi-calendar-event me-1"></i> Start Date</label>
+                    <input type="date" id="start_date" name="start_date" required onchange="handleDateChange()">
+                </div>
+
+                <div class="form-group">
+                    <label for="end_date"><i class="bi bi-calendar-check me-1"></i> End Date</label>
+                    <input type="date" id="end_date" name="end_date" required onchange="calculateTotalDays()">
+                </div>
+
+                <div class="form-group">
+                    <label for="total_days"><i class="bi bi-calculator me-1"></i> Total Days (Approx)</label>
+                    <input type="text" id="total_days" name="total_days" readonly placeholder="Calculated automatically">
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i> Week-offs and holidays are excluded.
+                    </small>
+                </div>
+            </div>
+
+            <!-- Reason -->
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="reason"><i class="bi bi-chat-dots me-1"></i> Reason for Leave</label>
+                    <textarea id="reason" name="reason" placeholder="Please provide a detailed reason..." required></textarea>
+                </div>
+            </div>
+
+            <!-- Supporting Document -->
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="upload_document"><i class="bi bi-cloud-arrow-up me-1"></i> Supporting Document</label>
+                    <input type="file" id="upload_document" name="upload_document" class="form-control">
+                    <small class="text-muted">Required for Medical/Sick leave. Max size: 5MB.</small>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="leaveSubmitBtn">
+                <span class="submit-spinner spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                <span class="submit-text">Submit Leave Application</span>
+                <i class="bi bi-send-fill ms-2"></i>
+            </button>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+// --- Date Validation Logic ---
+function handleDateChange() {
+    const startInput = document.getElementById("start_date");
+    const endInput = document.getElementById("end_date");
+    const today = new Date().toISOString().split("T")[0];
+
+    if (startInput.value < today) {
+        Swal.fire({
+            icon: "warning",
+            title: "Invalid Date",
+            text: "You cannot select a past start date.",
+            timer: 2500,
+            showConfirmButton: false,
+            toast: true,
+            position: "top-end"
+        });
+
+        startInput.value = today;
+        return;
+    }
+
+    endInput.min = startInput.value;
+    calculateTotalDays();
+}
+
+// --- Initialize Form Defaults ---
+document.addEventListener("DOMContentLoaded", function () {
+    const startInput = document.getElementById("start_date");
+    const endInput = document.getElementById("end_date");
+    const today = new Date().toISOString().split("T")[0];
+
+    if (startInput && !startInput.value) {
+        startInput.value = today;
+    }
+    if (startInput) startInput.min = today;
+    if (endInput) endInput.min = today;
+});
+
+// --- SweetAlert for Django Messages ---
+document.addEventListener("DOMContentLoaded", function() {
+    {% if messages %}
+        {% for message in messages %}
+            Swal.fire({
+                icon: '{% if message.tags == "error" %}error{% else %}success{% endif %}',
+                title: '{% if message.tags == "error" %}Error{% else %}Success{% endif %}',
+                text: '{{ message }}',
+                showConfirmButton: false,
+                timer: 3000,
+                toast: true,
+                position: 'top-end'
+            });
+        {% endfor %}
+    {% endif %}
+});
+
+// --- Auto-calculate Total Days ---
+function calculateTotalDays() {
+    const startDateInput = document.getElementById("start_date");
+    const endDateInput = document.getElementById("end_date");
+    const totalDaysInput = document.getElementById("total_days");
+
+    if (!startDateInput.value || !endDateInput.value) {
+        totalDaysInput.value = "";
+        return;
+    }
+
+    const startDate = new Date(startDateInput.value);
+    const endDate = new Date(endDateInput.value);
+
+    if (endDate < startDate) {
+        Swal.fire({
+            icon: "warning",
+            title: "Invalid Range",
+            text: "End date cannot be earlier than start date.",
+            timer: 2500,
+            showConfirmButton: false,
+            toast: true,
+            position: "top-end"
+        });
+
+        endDateInput.value = "";
+        totalDaysInput.value = "";
+        return;
+    }
+
+    const diffTime = endDate.getTime() - startDate.getTime();
+    const totalDays = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+    totalDaysInput.value = totalDays;
+}
+
+// --- Conditional Document Requirement ---
+document.addEventListener("DOMContentLoaded", function () {
+    const uploadInput = document.getElementById("upload_document");
+    const leaveRadios = document.querySelectorAll('input[name="leave_type"]');
+
+    leaveRadios.forEach(radio => {
+        radio.addEventListener("change", function () {
+            if (uploadInput) {
+                uploadInput.required = (this.value === "Sick");
+            }
+        });
+    });
+});
+
+// --- Half Day Toggle Logic ---
+document.querySelectorAll('input[name="leave_mode"]').forEach(radio => {
+    radio.addEventListener("change", function () {
+        const halfBox = document.getElementById("halfDayOptions");
+        const startDate = document.getElementById("start_date");
+        const endDate = document.getElementById("end_date");
+
+        if (this.value === "half") {
+            halfBox.style.display = "block";
+            if (startDate) {
+                endDate.value = startDate.value;
+                endDate.readOnly = true;
+            }
+        } else {
+            halfBox.style.display = "none";
+            if (endDate) endDate.readOnly = false;
+        }
+
+        calculateTotalDays();
+    });
+});
+
+// --- Form Submission State ---
+document.addEventListener("DOMContentLoaded", function () {
+    const leaveForm = document.getElementById("leaveApplicationForm");
+    const submitBtn = document.getElementById("leaveSubmitBtn");
+
+    if (!leaveForm || !submitBtn) return;
+
+    leaveForm.addEventListener("submit", function (event) {
+        if (submitBtn.disabled) {
+            event.preventDefault();
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.classList.add("is-loading");
+
+        const spinner = submitBtn.querySelector(".submit-spinner");
+        const text = submitBtn.querySelector(".submit-text");
+
+        if (spinner) spinner.classList.remove("d-none");
+        if (text) text.textContent = "Processing...";
+    });
+});
+</script>
+
+{% endblock %}

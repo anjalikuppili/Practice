@@ -1,0 +1,86 @@
+{% extends 'base_guest.html' %}
+{% load static %}
+
+{% block title %}Admin | Customers{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/admin_content.css' %}">
+
+<section class="admin-wrapper">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+        <div>
+            <h1>Customer Management</h1>
+            <p>Monitor, verify and manage registered customers</p>
+        </div>
+
+        <div class="header-actions">
+            <input type="text" placeholder="Search customer...">
+            <button class="btn-primary">Export</button>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>124</h3>
+            <span>Total Customers</span>
+        </div>
+        <div class="stat-card">
+            <h3>98</h3>
+            <span>Active Plans</span>
+        </div>
+        <div class="stat-card">
+            <h3>26</h3>
+            <span>Pending Review</span>
+        </div>
+        <div class="stat-card highlight">
+            <h3>₹1.8L</h3>
+            <span>Revenue</span>
+        </div>
+    </div>
+
+    <!-- CUSTOMER LIST -->
+    <div class="customer-list">
+
+        <div class="customer-card">
+            <div class="customer-main">
+                <div class="avatar">AC</div>
+
+                <div class="info">
+                    <h4>ABC Technologies</h4>
+                    <p>Admin: Ramesh Kumar</p>
+                    <p>Email: admin@abc.com | Phone: 9876543210</p>
+                </div>
+            </div>
+
+            <div class="customer-meta">
+                <span class="plan">Premium</span>
+                <span class="status active">Active</span>
+                <button class="btn-outline">View Full Form</button>
+            </div>
+        </div>
+
+        <div class="customer-card">
+            <div class="customer-main">
+                <div class="avatar">NX</div>
+
+                <div class="info">
+                    <h4>Nexus Solutions</h4>
+                    <p>Admin: Suresh</p>
+                    <p>Email: contact@nexus.com | Phone: 9123456789</p>
+                </div>
+            </div>
+
+            <div class="customer-meta">
+                <span class="plan">Standard</span>
+                <span class="status pending">Pending</span>
+                <button class="btn-outline">Review</button>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

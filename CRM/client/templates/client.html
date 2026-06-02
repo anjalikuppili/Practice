@@ -1,0 +1,674 @@
+{% extends 'sidebar.html' %}
+{% block title %}Client Projects{% endblock %}
+{% load static %}
+
+{% block content %}
+
+<style>
+
+
+    .modal-header-custom {
+        background-color: #292C47;
+        color: white;
+        padding: 15px 20px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 6px;
+        padding: 8px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 15px;
+        color: #292C47;
+    }
+
+    textarea {
+        resize: none;
+        height: 120px !important;
+    }
+
+    .box-container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+    }
+    .client-filter-btn {
+    background: #37474f;
+    color: #e0e0e0;
+    border-radius: 20px;
+    padding: 6px 16px;
+    border: 1px solid #455a64;
+    font-size: 13px;
+    transition: all 0.2s ease-in-out;
+}
+
+.client-filter-btn:hover {
+    background: #455a64;
+}
+
+.client-filter-btn.active {
+    background: linear-gradient(135deg, #00e676, #00c853);
+    color: #000;
+    border: none;
+}
+.card:hover {
+    transform: translateY(-3px);
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+}
+
+.project-card-ui {
+    background: #263238;
+    color: #eaeaea;
+    border-radius: 16px;
+    transition: all 0.2s ease-in-out;
+}
+
+.project-card-ui hr {
+    border-color: rgba(255,255,255,0.08);
+}
+
+.project-card-ui:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.45);
+}
+
+.client-filter-btn span {
+    background: rgba(255,255,255,0.18);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.client-filter-btn.active span {
+    background: rgba(0,0,0,0.15);
+}
+</style>
+
+<div class="container mt-4">
+
+    <!-- FIRST ROW -->
+    <div class="d-flex justify-content-between align-items-start flex-wrap mb-4">
+
+        <div>
+            <h4 class="fw-bold mb-1" style="color:#1f2937;">CLIENT PROJECTS</h4>
+            <p class="text-muted mb-0">
+                Manage and track all your client projects in one place.
+            </p>
+        </div>
+
+        <button class="btn px-4 py-2"
+                style="background:#292C47; color:white; border-radius:10px;"
+                data-bs-toggle="modal"
+                data-bs-target="#projectModal">
+            <i class="fas fa-plus me-2"></i>Add Client Project
+        </button>
+
+    </div>
+
+    <!-- SECOND ROW -->
+    <div class="d-flex gap-3 flex-wrap mb-4">
+
+    <button type="button"
+            class="btn client-filter-btn {% if filter_type == 'all' %}active{% endif %}"
+            data-type="all">
+        All <span class="ms-1">{{ all_count }}</span>
+    </button>
+
+    <button type="button"
+            class="btn client-filter-btn {% if filter_type == 'new' %}active{% endif %}"
+            data-type="new">
+        New Clients <span class="ms-1">{{ new_count }}</span>
+    </button>
+
+    <button type="button"
+            class="btn client-filter-btn {% if filter_type == 'experience' %}active{% endif %}"
+            data-type="experience">
+        Experienced Clients <span class="ms-1">{{ experience_count }}</span>
+    </button>
+
+</div>
+
+</div>
+{% if messages %}
+  <div class="container mt-3">
+    {% for message in messages %}
+      <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+
+<div class="container mt-5">
+
+   <div class="row g-3">
+
+    {% for c in clients %}
+
+        {% if c.client_type == 'new' %}
+            {% with p=c.newclientproject_set.first %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100"
+                     style="background:#263238;color:#eaeaea;border-radius:14px;">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-success">New Client</span>
+                        </div>
+
+                        <h6 class="fw-bold mb-2">
+                            {{ p.project_name|default:"-" }}
+                        </h6>
+
+                        <p class="mb-1">
+                            <strong>Estimated Duration:</strong><br>
+                            {{ p.duration|default:"-" }}
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Expected Duration:</strong><br>
+                            {{ p.expected_time|default:"-" }}
+                        </p>
+
+                        {% if filter_type == 'new' %}
+                        <div class="text-end">
+                            <button class="btn btn-sm btn-outline-light"
+                                    onclick="openNewClientViewPopup('{{ c.id }}')">
+                                <i class="fas fa-eye me-1"></i> View
+                            </button>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+
+            {% endwith %}
+
+        {% else %}
+            {% with p=c.experienceproject_set.first %}
+
+            <div class="col-md-4">
+                <div class="card shadow-sm border-0 h-100"
+                     style="background:#263238;color:#eaeaea;border-radius:14px;">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-warning text-dark">Experienced</span>
+                            <small class="text-muted">#{{ forloop.counter }}</small>
+                        </div>
+
+                        <h6 class="fw-bold mb-2">
+                            {{ p.project_name|default:"-" }}
+                        </h6>
+
+                        <p class="mb-1">
+                            <strong>Estimated Duration:</strong><br>
+                            {{ p.duration|default:"-" }}
+                        </p>
+
+                        <p class="mb-2">
+                            <strong>Expected Duration:</strong><br>
+                            {{ p.expected_time|default:"-" }}
+                        </p>
+
+                        {% if filter_type == 'experience' %}
+                        <div class="text-end">
+                            <button class="btn btn-sm btn-outline-light"
+                                    onclick="openExperienceViewPopup('{{ c.id }}')">
+                                <i class="fas fa-eye me-1"></i> View
+                            </button>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+
+            {% endwith %}
+        {% endif %}
+
+    {% empty %}
+        <div class="col-12">
+            <p class="text-muted text-center">No Clients Found.</p>
+        </div>
+    {% endfor %}
+
+</div>
+
+</div>
+<!-- ========================= PROJECT MODAL ========================== -->
+<div class="modal fade" id="projectModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <h5 class="m-0">Client Project Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form id="clientForm" method="POST" action="{% url 'client' %}">
+                {% csrf_token %}
+
+                <div class="modal-body box-container">
+
+                    <!-- ================== INVOICE AUTO-FILL ================== -->
+                    <h5 class="section-title">Invoice Details</h5>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Select Approved Invoice</label>
+                            <select class="form-select" id="invoice_select" name="invoice_id"
+                                onchange="fillInvoiceData()" required>
+                                <option value="">-- Select Invoice --</option>
+
+                                {% for inv in invoices %}
+                                <option value="{{ inv.id }}" data-name="{{ inv.client_name }}"
+                                    data-email="{{ inv.client_email }}" data-phone="{{ inv.client_phone }}">
+                                    {{ inv.invoice_number }} - {{ inv.client_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label">Client Name</label>
+                            <input type="text" class="form-control" id="client_name" placeholder="Enter Name" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Client Email</label>
+                            <input type="text" class="form-control" id="client_email" placeholder="Enter Email"
+                                readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Client Phone</label>
+                            <input type="text" class="form-control" id="client_phone" placeholder="Enter Phone"
+                                readonly>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- ================= ORIGINAL FORM ================= -->
+                    <div class="row g-4 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Client Type</label>
+                            <select class="form-select" id="client_type" name="client_type" required>
+                                <option value="">-- Select Client Type --</option>
+                                <option value="new">New Client</option>
+                                <option value="experience">Client with Prior Experience</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- =============== NEW CLIENT ================= -->
+                    <div id="new_client_section" style="display:none;">
+                        <h5 class="section-title text-center">NEW CLIENT PROJECT DETAILS</h5>
+                        <hr>
+
+                        <div class="row g-3">
+                            <div class="col-md-4"><label class="form-label">Project Name</label>
+                                <input type="text" class="form-control" name="project_name"
+                                    placeholder="Enter Project Name">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Total Project Budget</label>
+                                <input type="text" class="form-control" name="total_budget" placeholder="Enter Budget ">
+                            </div>
+
+
+                            <div class="col-md-4"><label class="form-label">Client Expected Duration</label>
+                                <input type="text" class="form-control" name="expected_time"
+                                    placeholder="Enter Duration">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Estimated Project Duration</label>
+                                <input type="text" class="form-control" name="duration" placeholder="Enter Duration">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Man Power Required</label>
+                                <input type="text" class="form-control" name="manpower"
+                                    placeholder="Enter Required Manpower">
+                            </div>
+
+                            <div class="col-12"><label class="form-label">Project Description</label>
+                                <textarea class="form-control" name="description"
+                                    placeholder="Add Some Text Here"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- =============== EXPERIENCE CLIENT ================= -->
+                    <div id="experience_client_section" style="display:none;">
+                        <h5 class="section-title text-center">Client with Prior Experience Project Details</h5>
+                        <hr>
+
+                        <div class="row g-3 mt-1">
+                            <div class="col-md-4"><label class="form-label">Project Name</label>
+                                <input type="text" class="form-control" name="exp_project_name"
+                                    placeholder="Enter Project Name">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Total Project Budget</label>
+                                <input type="text" class="form-control" name="exp_total_budget"
+                                    placeholder="Enter Budget">
+                            </div>
+
+
+                            <div class="col-md-4"><label class="form-label">Client Expected Time</label>
+                                <input type="text" class="form-control" name="exp_expected_time"
+                                    placeholder="Enter Duration">
+                            </div>
+
+
+                            <div class="col-md-4"><label class="form-label">Estimated Project Duration</label>
+                                <input type="text" class="form-control" name="exp_duration"
+                                    placeholder="Enter Duration">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Man Power Required</label>
+                                <input type="text" class="form-control" name="exp_manpower"
+                                    placeholder="Enter Required Manpower">
+                            </div>
+
+                            <div class="col-12"><label class="form-label">Project Description</label>
+                                <textarea class="form-control" name="exp_description"
+                                    placeholder="Add Some Text Here"></textarea>
+                            </div>
+                        </div>
+
+                        <h5 class="section-title mt-4">Previous Project Details</h5>
+
+                        <div class="row g-3">
+                            <div class="col-md-4"><label class="form-label">Project Name</label>
+                                <input type="text" class="form-control" name="prev_project_name[]"
+                                    placeholder="Enter Name">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Company Name</label>
+                                <input type="text" class="form-control" name="prev_company_name[]"
+                                    placeholder="Enter Company">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Total Project Budget</label>
+                                <input type="text" class="form-control" name="prev_total_budget[]"
+                                    placeholder="Enter Budget">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Estimated Project Duration</label>
+                                <input type="text" class="form-control" name="prev_duration[]"
+                                    placeholder="Enter Duration">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Man Power</label>
+                                <input type="text" class="form-control" name="prev_manpower[]"
+                                    placeholder="Enter Required Manpower">
+                            </div>
+
+                            <div class="col-md-4"><label class="form-label">Client Expected Time</label>
+                                <input type="text" class="form-control" name="prev_expected[]"
+                                    placeholder="Enter Duration">
+                            </div>
+
+
+                            <div class="col-12"><label class="form-label">Project Description</label>
+                                <textarea class="form-control" name="prev_description[]"
+                                    placeholder="Add Some Text Here"></textarea>
+                            </div>
+                        </div>
+
+                    </div><!-- END EXPERIENCE SECTION -->
+
+                </div>
+
+                <div class="modal-footer">
+                    <button id="saveBtn"
+                            class="btn btn"
+                            style="background-color:#292C47; color:white; width:20%;"
+                            type="submit">
+                        Save
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ============== VIEW EXPERIENCE CLIENT POPUP =============== -->
+<div class="modal fade" id="experienceViewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <h5 class="m-0">Experienced Client – Project Overview</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body box-container">
+
+                <h5 class="section-title" style="color: rgb(3, 49, 70);">Main Project</h5>
+                <div id="exp_main_project" class="row g-3"></div>
+
+                <h5 class="section-title mt-4">Previous Projects</h5>
+                <div id="exp_prev_projects"></div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- =============== VIEW NEW CLIENT POPUP ================= -->
+<div class="modal fade" id="newClientViewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header-custom d-flex justify-content-between align-items-center">
+                <h5 class="m-0">New Client – Project Overview</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body box-container">
+
+                <h5 class="section-title" style="color: rgb(3, 49, 70);">Project Details</h5>
+                <div id="new_main_project" class="row g-3"></div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- ===================== JS SECTION ======================= -->
+
+<script>
+    // Toggle sections
+    document.getElementById("client_type").addEventListener("change", function () {
+        let type = this.value;
+
+        document.getElementById("new_client_section").style.display =
+            (type === "new") ? "block" : "none";
+
+        document.getElementById("experience_client_section").style.display =
+            (type === "experience") ? "block" : "none";
+    });
+</script>
+
+
+<!-- Fill Invoice Data -->
+<script>
+    function fillInvoiceData() {
+        let sel = document.getElementById("invoice_select");
+        let opt = sel.options[sel.selectedIndex];
+
+        if (!opt || opt.value === "") return;
+
+        document.getElementById("client_name").value = opt.dataset.name || "";
+        document.getElementById("client_email").value = opt.dataset.email || "";
+        document.getElementById("client_phone").value = opt.dataset.phone || "";
+    }
+</script>
+
+
+<!-- Experience Client Popup -->
+<script>
+    function openExperienceViewPopup(clientId) {
+        fetch(`/get_experience_client/${clientId}/`)
+            .then(res => res.json())
+            .then(data => {
+
+                if (!data.main) {
+                    document.getElementById("exp_main_project").innerHTML =
+                        "<p class='text-danger'>Main project data missing</p>";
+                    return;
+                }
+
+                // INVOICE DETAILS SECTION
+                let invoiceHTML = `
+                <h6 class="mb-3">Invoice Details</h6>
+                <div class="col-md-4"><strong>Client Name</strong><br>${data.client_name}</div>
+                <div class="col-md-4"><strong>Client Email</strong><br>${data.client_email}</div>
+                <div class="col-md-4"><strong>Client Phone</strong><br>${data.client_phone}</div>
+                <hr>
+            `;
+
+                // MAIN PROJECT SECTION
+                let mainHTML = `
+                <h6 class="mt-3 mb-3">Main Project</h6>
+                <div class="col-md-4"><strong>Project Name</strong><br>${data.main.project_name}</div>
+                <div class="col-md-4"><strong>Total Budget</strong><br>${data.main.total_budget}</div>
+                <div class="col-md-4"><strong>Estimated Duration</strong><br>${data.main.duration}</div>
+                <div class="col-md-4"><strong>Manpower</strong><br>${data.main.manpower}</div>
+                <div class="col-md-4"><strong>Client Expected Time</strong><br>${data.main.expected_time}</div>
+                <div class="col-12"><strong>Description</strong><br>${data.main.description}</div>
+            `;
+
+                document.getElementById("exp_main_project").innerHTML = invoiceHTML + mainHTML;
+
+                // PREVIOUS PROJECT SECTION
+                let p = data.previous.length ? data.previous[0] : null;
+
+                if (p) {
+                    document.getElementById("exp_prev_projects").innerHTML = `
+                    <div class="border rounded p-3 mb-3">
+                        <h6>Previous Project</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4"><strong>Project Name</strong><br>${p.project_name}</div>
+                            <div class="col-md-4"><strong>Company</strong><br>${p.company_name}</div>
+                            <div class="col-md-4"><strong>Budget</strong><br>${p.total_budget}</div>
+                            <div class="col-md-4"><strong>Duration</strong><br>${p.duration}</div>
+                            <div class="col-md-4"><strong>Manpower</strong><br>${p.manpower}</div>
+                            <div class="col-md-4"><strong>Expected</strong><br>${p.expected_time}</div>
+                            <div class="col-md-4"><strong>Finished</strong><br>${p.finished_time}</div>
+                            <div class="col-12"><strong>Description</strong><br>${p.description}</div>
+                        </div>
+                    </div>
+                `;
+                } else {
+                    document.getElementById("exp_prev_projects").innerHTML =
+                        "<p class='text-muted'>No previous project found</p>";
+                }
+
+                new bootstrap.Modal(document.getElementById("experienceViewModal")).show();
+            })
+            .catch(err => console.error("Error loading experience popup:", err));
+    }
+</script>
+
+
+<!-- New Client Popup -->
+<script>
+    function openNewClientViewPopup(clientId) {
+        fetch(`/get_new_client/${clientId}/`)
+            .then(res => res.json())
+            .then(data => {
+
+                // ==========================
+                // INVOICE DETAILS SECTION
+                // ==========================
+                let invoiceHTML = `
+                <h6 class="mb-3">Invoice Details</h6>
+                <div class="col-md-4"><strong>Client Name</strong><br>${data.client_name}</div>
+                <div class="col-md-4"><strong>Client Email</strong><br>${data.client_email}</div>
+                <div class="col-md-4"><strong>Client Phone</strong><br>${data.client_phone}</div>
+                <hr>
+            `;
+
+                // ==========================
+                // NEW CLIENT PROJECT SECTION
+                // ==========================
+                let projectHTML = `
+                <h6 class="mt-3 mb-3">Project Details</h6>
+                <div class="col-md-4"><strong>Project Name</strong><br>${data.project_name}</div>
+                <div class="col-md-4"><strong>Total Budget</strong><br>${data.total_budget}</div>
+                <div class="col-md-4"><strong>Estimated Duration</strong><br>${data.duration}</div>
+                <div class="col-md-4"><strong>Manpower</strong><br>${data.manpower}</div>
+                <div class="col-md-4"><strong>Client Expected Time</strong><br>${data.expected_time}</div>
+                <div class="col-12"><strong>Description</strong><br>${data.description}</div>
+            `;
+
+                document.getElementById("new_main_project").innerHTML =
+                    invoiceHTML + projectHTML;
+
+                new bootstrap.Modal(document.getElementById("newClientViewModal")).show();
+            })
+            .catch(err => console.error("Error loading new client popup:", err));
+    }
+</script>
+
+<script>
+document.querySelectorAll(".client-filter-btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+
+        const type = this.dataset.type;
+
+        // Build new URL with ?type=
+        const url = new URL(window.location.href);
+        url.searchParams.set("type", type);
+
+        // Reload page with filter
+        window.location.href = url.toString();
+    });
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("clientForm");
+    const btn = document.getElementById("saveBtn");
+
+    if (!form || !btn) return;
+
+    form.addEventListener("submit", function () {
+
+        // prevent double click
+        if (btn.disabled) return;
+
+        btn.disabled = true;
+        btn.innerText = "Saving...";
+    });
+
+});
+</script>
+
+{% endblock %}

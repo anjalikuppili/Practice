@@ -1,0 +1,622 @@
+{% extends 'sidebar.html' %} 
+{% block title %}Task Report{% endblock %}
+{% block content %} 
+{% load static %} 
+
+<link rel="stylesheet" href="{% static 'css/taskreport.css' %}?v=9">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+
+
+
+<div class="custom-container-fluid py-2 px-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="com" style="color: #292C47; margin-top: 0 !important; padding-top: 0 !important;">
+      <strong>WORK TASK REPORT</strong>
+    </h4>
+  </div>
+  <!----  <div class="ms-auto">
+      <form method="get">
+        <select name="employee" class="form-select form-select-sm"
+                onchange="this.form.submit()">
+          <option value="all">All Employees</option>
+          {% for emp in employees %}
+            <option value="{{ emp.id }}"
+              {% if selected_employee == emp.id|stringformat:'s' %}selected{% endif %}>
+              {{ emp.get_full_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>-->
+  
+  <div class="excel-tabs mb-3">
+    <div class="tab active-tab" data-tab="cardsTab">Projects</div>
+    <div class="tab" data-tab="tableTab">Table</div>
+    <div class="tab" data-tab="workloadTab">Workload</div>
+  </div>
+
+  
+  <!-- Project Cards -->
+  <div id="cardsTab" class="tab-content">
+
+    <div class="dashboard-flex">
+
+      <!-- LEFT SIDE -->
+      <div class="left-panel">
+        <div class="project-list">
+          {% for card in project_cards %}
+          <div class="project-row">
+            <div class="project-left">
+              <div class="project-index">{{ forloop.counter }}</div>
+              <div>
+                <div class="project-title">{{ card.name }}</div>
+                <div class="project-sub">
+                  {{ card.completed }} completed out of {{ card.total }}
+                </div>
+              </div>
+            </div>
+
+            <div class="project-right">
+              {{ card.completed }} / {{ card.total }} tasks | {{ card.percent }}%
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE -->
+      <div class="right-panel">
+
+        <!-- Chart 1 -->
+        <div class="chart-card">
+          <h6>Overall Progress</h6>
+          <canvas id="overallChart"></canvas>
+        </div>
+
+        <!-- Chart 2 -->
+        <div class="chart-card">
+          <h6>Project Distribution</h6>
+          <canvas id="projectChart"></canvas>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Project Filter Buttons 
+    <div class="mb-3 d-flex gap-2 flex-wrap">
+      <button class="btn btn-sm btn-dark filter-btn" data-project="all">
+        ALL
+      </button>
+
+      {% for project in projects %}
+        <button class="btn btn-sm btn-outline-primary project-filter-btn filter-btn"
+                data-project="{{ project.project_name }}">
+          {{ project.project_name }}
+        </button>
+      {% endfor %}
+    </div>-->
+
+
+    <!-- Project Progress Graph 
+    <div class="report-layout">
+
+      <Progress Graph 
+      <div id="projectProgress" class="progress-box mb-4 d-none">
+        <div class="card p-3 shadow-sm" style="border-radius:16px;">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong>Overall Progress</strong>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <div class="donut" id="donut">
+              <span id="donutPercent">0</span>
+            </div>
+
+            <div class="small">
+              <div>
+                <span class="dot completed"></span>
+                Completed: <strong id="completedCount">0</strong>
+              </div>
+              <div>
+                <span class="dot progress"></span>
+                In Progress: <strong id="progressCount">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>-->
+
+
+      <!-- Planner -->
+      <div class="planner-area">
+        <div id="plannerView" class="planner-wrapper d-none">
+
+          <div class="planner-column">
+            <h6 class="planner-title">Completed Tasks</h6>
+            <hr>
+            <div class="planner-list" data-group="completed"></div>
+          </div>
+
+          <div class="planner-column">
+            <h6 class="planner-title">Today</h6>
+            <hr>
+            <div class="planner-list" data-group="today"></div>
+          </div>
+
+          <div class="planner-column">
+            <h6 class="planner-title">Tomorrow</h6>
+            <hr>
+            <div class="planner-list" data-group="tomorrow"></div>
+          </div>
+
+          <div class="planner-column">
+            <h6 class="planner-title">This Week</h6>
+            <hr>
+            <div class="planner-list" data-group="thisweek"></div>
+          </div>
+
+          <div class="planner-column">
+            <h6 class="planner-title">Future</h6>
+            <hr>
+            <div class="planner-list" data-group="future"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+    <div id="tableTab" class="tab-content d-none">
+      <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+          <thead class="table-header">
+            <tr>
+              <th style="width:80px;">START</th>
+              <th>TASK TITLE</th>
+              <th>PROJECT</th>
+              <th>ASSIGNED EMPLOYEE</th>
+              <th>CLOSING DATE</th>
+              <th>PRIORITY</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for task in tasks %}
+            <tr
+              data-project="{{ task.project.project_name }}"
+              data-date="{{ task.due_date|date:'Y-m-d' }}"
+              data-status="{{ task.employee_review }}"
+              data-employee="{{ task.employee.get_full_name }}" 
+            >
+              <td class="text-center">
+                <span class="date-flag 
+                  {% if task.employee_review == 'Completed' %}green{% else %}red{% endif %}">
+                  {{ task.start_date|date:"M d" }}
+                </span>
+              </td>
+              <td>{{ task.task_title }}</td>
+              <td>
+                <div class="project-badge">
+                  <div class="project-icon"
+                      data-project="{{ task.project.project_name }}">
+                    {{ task.project.project_name|slice:":2" }}
+                  </div>
+                  <span class="project-name">{{ task.project.project_name }}</span>
+                </div>
+              </td>
+
+              <td style="color: rgb(5, 48, 104); font-weight: bold;">{{ task.employee.get_full_name }}</td>
+              <td>{{ task.due_date|date:'d-m-Y'}}</td>
+              
+              <td>
+                {% if task.priority == "High" %}
+                  <span style="color:#ff4a4a; font-weight: bold;">
+                    High
+                  </span>
+
+                {% elif task.priority == "Medium" %}
+                  <span style="color:#b77e4ce6; font-weight: bold;">
+                    Medium
+                  </span>
+
+                {% elif task.priority == "Low" %}
+                  <span style="color:#626964; font-weight: bold;">
+                    Low
+                  </span>
+                {% endif %}
+              </td>
+              <td>
+                {% if task.employee_review == "Not Started" %}
+                  <span style="color:#b60413; font-weight: bold;">
+                    Not Started
+                  </span>
+
+                {% elif task.employee_review == "Inprogress" %}
+                  <span style="color:#9f6c3f; font-weight: bold;">
+                    In-Progress
+                  </span>
+
+                {% elif task.employee_review == "Completed" %}
+                  <span style="color:#0b6625; font-weight: bold;">
+                    Completed
+                  </span>
+                {% endif %}
+              </td> 
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="7" style="text-align: center;">No tasks found</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!---Workload indicator-->
+    <div id="workloadTab" class="tab-content d-none">
+
+      <div class="workload-grid">
+
+        {% for emp in employee_workload %}
+        <div class="work-card">
+
+          <div class="work-header">
+            <div class="avatar">
+              {{ emp.name|slice:":1" }}
+            </div>
+
+            <div>
+              <div class="emp-name">{{ emp.name }}</div>
+            </div>
+          </div>
+
+          <!-- DOT INDICATOR -->
+          <div class="dot-bar">
+            {% for i in "1234567890" %}
+              
+              {% if forloop.counter <= emp.assigned_dots %}
+                <span class="dot filled"></span>
+
+              {% else %}
+                <span class="dot empty"></span>
+
+              {% endif %}
+
+            {% endfor %}
+          </div>
+
+            <div class="work-footer">
+              / {{ emp.total }} tasks
+            </div>
+
+
+        </div>
+        {% endfor %}
+
+      </div>
+
+    </div>
+
+<script>
+  
+const buttons = document.querySelectorAll(".filter-btn");
+const rows = document.querySelectorAll("tbody tr");
+const plannerView = document.getElementById("plannerView");
+const tableView = document.querySelector(".table-responsive");
+const progressBox = document.getElementById("projectProgress");
+
+buttons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    const project = btn.dataset.project;
+
+    // Active button UI
+    buttons.forEach(b => {
+      b.classList.remove("active-project-btn");
+      b.style.background = "";
+      b.style.color = "";
+    });
+
+    if (btn.dataset.project !== "all") {
+      const color = projectColorMap[btn.dataset.project];
+      btn.style.background = color;
+      btn.style.color = "#fff";
+    }
+
+    btn.classList.add("active-project-btn");
+
+
+    if (project === "all") {
+      plannerView.classList.add("d-none");
+      tableView.classList.remove("d-none");
+      progressBox.classList.add("d-none");
+      return;
+    }
+
+    updateProgressGraph(project);
+    buildPlanner(project);
+  });
+});
+</script>
+
+<script>
+const gradientColors = [
+  
+  "linear-gradient(135deg,#667eea,#764ba2)",
+  "linear-gradient(135deg,#e394a1,#576082)",
+  "linear-gradient(135deg,#43cea2,#185a9d)",
+  "linear-gradient(135deg,#f6cb97,#6b8f96)",
+  "linear-gradient(135deg,#11998e,#38ef7d)",
+  "linear-gradient(135deg,#fc466b,#3f5efb)",
+  "linear-gradient(135deg,#c471f5,#fa71cd)",
+  "linear-gradient(135deg,#00c6ff,#0072ff)",
+  "linear-gradient(135deg,#b97e73,#c55c8b)",
+  "linear-gradient(135deg,#1d976c,#93f9b9)"
+];
+
+document.querySelectorAll(".project-card").forEach((card, index) => {
+  card.style.background =
+    gradientColors[index % gradientColors.length];
+});
+</script>
+<script>
+  const colors = [
+    "#4e7176",
+    "#0d6efd", // blue
+    "#6f42c1", // purple
+    "#fd7e14", // orange
+    "#dc3545",  // red
+    "#360101",
+    "#684d4d",
+    "#4b5387",
+    "#9e8469",
+    "#9bc6a3",
+    "#74706d",
+
+  ];
+
+  const projectColorMap = {};
+
+  document.querySelectorAll(".project-icon").forEach(icon => {
+    const project = icon.dataset.project;
+
+    if (!projectColorMap[project]) {
+      const index = Object.keys(projectColorMap).length % colors.length;
+      projectColorMap[project] = colors[index];
+    }
+
+    icon.style.backgroundColor = projectColorMap[project];
+  });
+</script>
+
+<script>
+document.querySelectorAll(".project-filter-btn").forEach(btn => {
+  const project = btn.dataset.project;
+
+  if (!projectColorMap[project]) {
+    const index = Object.keys(projectColorMap).length % colors.length;
+    projectColorMap[project] = colors[index];
+  }
+
+  const color = projectColorMap[project];
+
+  btn.style.borderColor = color;
+  btn.style.color = color;
+});
+</script>
+
+<script>
+function getGroup(row) {
+
+  const status = row.dataset.status;
+
+  // completed tasks — go to first column
+  if (status === "Completed") return "completed";
+
+  // otherwise work by date logic
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  const taskDate = new Date(row.dataset.date);
+  taskDate.setHours(0,0,0,0);
+
+  const diffDays = Math.floor((taskDate - today) / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) return "today";
+  if (diffDays === 1) return "tomorrow";
+  if (diffDays <= 7) return "thisweek";
+  return "future";
+}
+</script>
+
+<script>
+function buildPlanner(project) {
+  document.querySelectorAll(".planner-list").forEach(l => l.innerHTML = "");
+
+  rows.forEach(row => {
+    if (row.dataset.project !== project) return;
+
+    const group = getGroup(row);
+
+    const card = document.createElement("div");
+    card.className = "task-card";
+    card.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px;">
+        
+        <!-- Bubble -->
+        <div style="
+          width:32px;
+          height:32px;
+          border-radius:50%;
+          background:#6f42c1;
+          color:#fff;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          font-weight:600;
+        ">
+          ${row.dataset.employee.charAt(0).toUpperCase()}
+        </div>
+
+        <div>
+          <strong style="${row.dataset.status === 'Completed' ? 'text-decoration:line-through;' : ''}">
+            ${row.children[0].innerText}
+          </strong>
+          <br>
+          ${row.dataset.status === "Completed"
+            ? `<span style="font-size:12px;color:#6b7280;">
+                Completed by ${row.dataset.employee}
+              </span>`
+            : `<span style="font-size:12px;color:#6b7280;">
+                ${row.children[2].innerText}
+              </span>`
+          }
+        </div>
+
+      </div>
+    `;
+
+
+    const target = document.querySelector(`[data-group="${group}"]`);
+    if (target) target.appendChild(card);
+  });
+
+  plannerView.classList.remove("d-none");
+  tableView.classList.add("d-none");
+}
+</script>
+
+<script>
+function updateProgressGraph(project) {
+  let completed = 0;
+  let inprogress = 0;
+
+  rows.forEach(row => {
+    if (row.dataset.project !== project) return;
+
+    if (row.dataset.status === "Completed") completed++;
+    if (row.dataset.status === "Inprogress") inprogress++;
+  });
+
+  const total = completed + inprogress;
+  const percent = total ? Math.round((completed / total) * 100) : 0;
+
+  document.getElementById("completedCount").innerText = completed;
+  document.getElementById("progressCount").innerText = inprogress;
+  document.getElementById("donutPercent").innerText = percent + "%";
+
+  const donut = document.getElementById("donut");
+  donut.style.background =
+    `conic-gradient(#6f42c1 ${percent * 3.6}deg, #e5e7eb 0deg)`;
+
+  document.getElementById("projectProgress").classList.remove("d-none");
+}
+</script>
+<script>
+const tabs = document.querySelectorAll(".tab");
+const contents = document.querySelectorAll(".tab-content");
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+
+    // remove active
+    tabs.forEach(t => t.classList.remove("active-tab"));
+    contents.forEach(c => c.classList.add("d-none"));
+
+    // activate clicked
+    tab.classList.add("active-tab");
+    document.getElementById(tab.dataset.tab).classList.remove("d-none");
+  });
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  // ✅ Django data
+  const projectNamesRaw = {{ project_names|safe }};
+  const projectPercents = {{ project_percents|safe }};
+  const completed = {{ overall_completed }};
+  const total = {{ overall_total }};
+  const remaining = total - completed;
+
+  // ✅ Trim long names (important for UI)
+  const projectNames = projectNamesRaw.map(name =>
+    name.length > 12 ? name.substring(0, 12) + '...' : name
+  );
+
+  // 🔵 OVERALL CHART (Doughnut)
+  new Chart(document.getElementById("overallChart"), {
+    type: 'pie',
+    data: {
+      labels: ['Completed', 'Remaining'],
+      datasets: [{
+        data: [completed, remaining],
+        backgroundColor: ['#28a745', '#e9ecef'],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '65%',   // 🔥 nice donut look
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 12,
+            padding: 10
+          }
+        }
+      }
+    }
+  });
+
+  // 🟣 PROJECT CHART (Improved)
+  new Chart(document.getElementById("projectChart"), {
+    type: 'pie',   // 🔥 better than pie
+    data: {
+      labels: projectNames,
+      datasets: [{
+        data: projectPercents,
+        backgroundColor: [
+          '#6f42c1','#0d6efd','#20c997','#fd7e14','#dc3545',
+          '#6610f2','#198754','#ffc107','#0dcaf0','#adb5bd'
+        ],
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '55%',
+      layout: {
+        padding: 10
+      },
+      plugins: {
+        legend: {
+          position: 'right',   // 🔥 FIXED (no more bottom overflow)
+          maxHeight: 300,
+          labels: {
+            boxWidth: 12,
+            padding: 10,
+            font: {
+              size: 11   // 🔥 smaller font = cleaner
+            }
+          }
+        }
+      }
+    }
+  });
+
+});
+</script>
+{% endblock %}

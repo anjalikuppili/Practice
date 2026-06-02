@@ -1,0 +1,292 @@
+{% extends 'sidebar.html' %}
+{% block title %}Create Ticket{% endblock %}
+{% block content %}
+{% load static %}
+
+<style>
+  body{
+    background-color: #fceaea;
+  }
+
+  button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+  /* ---------------- AUTO DARK MODE ---------------- */
+@media (prefers-color-scheme: dark) {
+
+  body {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+  }
+
+  /* Main card */
+  .card {
+    background: #111827 !important;
+    color: #f8fafc !important;
+    border: 1px solid #334155 !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35) !important;
+  }
+
+  /* Heading */
+  h3 {
+    color: #60a5fa !important;
+  }
+
+  /* Labels */
+  .form-label,
+  .fw-semibold,
+  h6 {
+    color: #e2e8f0 !important;
+  }
+
+  /* Inputs + Select + Textarea */
+  .form-control,
+  .form-select,
+  textarea {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: #f8fafc !important;
+  }
+
+  .form-control::placeholder,
+  textarea::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  textarea:focus {
+    background: #1e293b !important;
+    color: #fff !important;
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 0.2rem rgba(59,130,246,0.25) !important;
+  }
+
+  /* Readonly department field */
+  #department {
+    background: #0f172a !important;
+    color: #cbd5e1 !important;
+  }
+
+  /* Reporter info box */
+  .border.bg-light {
+    background: #1e293b !important;
+    border: 1px solid #334155 !important;
+    color: #e2e8f0 !important;
+  }
+
+  .text-secondary,
+  .text-muted,
+  small {
+    color: #94a3b8 !important;
+  }
+
+  /* Buttons */
+  .btn-secondary {
+    background: #334155 !important;
+    border-color: #334155 !important;
+    color: #fff !important;
+  }
+
+  .btn-secondary:hover {
+    background: #475569 !important;
+  }
+
+  #submitBtn {
+    background: #2563eb !important;
+    color: #fff !important;
+  }
+
+  #submitBtn:hover {
+    background: #1d4ed8 !important;
+  }
+
+  /* Dropdown options */
+  option {
+    background: #1e293b;
+    color: #fff;
+  }
+
+  /* File input */
+  input[type="file"] {
+    background: #1e293b !important;
+    color: #fff !important;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    .card {
+      padding: 20px !important;
+      border-radius: 16px !important;
+    }
+
+    h3 {
+      font-size: 1.35rem;
+    }
+  }
+}
+</style>
+
+<div class="container">
+  <div class="card shadow-lg border-0 rounded-4 p-4 mx-auto" style="max-width: 950px;">
+    <h3 class="fw-bold mb-4 text-center" style="color: #292C47;"> Create New Support Ticket</h3>
+
+    <form id="createTicketForm" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="submission_token" value="{{ submission_token }}">
+      <div class="row g-4">
+
+        <!-- LEFT COLUMN -->
+        <div class="col-md-6">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Ticket Subject</label>
+            <input type="text" id="subject" name="subject" class="form-control rounded-3" placeholder="Enter subject (auto-filled if empty)">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Category</label>
+            <select name="category" class="form-select rounded-3" required>
+              <option value="">-- Select Category --</option>
+              <option value="graphic_designing">Graphic Designing</option>
+              <option value="customer_support">Customer Support</option>
+              <option value="web_design_issues">Web Design Issues</option>
+              <option value="php_issues">PHP Issues</option>
+              <option value="mobile_app_issues">Mobile App Issues</option>
+              <option value="digital_marketing">Digital Marketing</option>
+              <option value="testing">Testing</option>
+              <option value="game_development">Game Development</option>
+              <option value="video_editing">Video Editing</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Priority</label>
+            <select name="priority" class="form-select rounded-3" required>
+              <option value="">-- Select Priority --</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="emergency">Emergency</option>
+            </select>
+          </div>
+
+          <!-- ASSIGNED TO -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Assigned To (Team/Member)</label>
+            <select id="assigned_to" name="assigned_to" class="form-select rounded-3" required>
+              <option value="">Select Employee</option>
+              {% for emp in employees %}
+                <option value="{{ emp.id }}"
+                        data-department="{{ emp.department|default:'' }}">
+                  {{ emp.first_name }} {{ emp.last_name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- DEPARTMENT -->
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Department</label>
+            <input type="text" id="department" name="department" class="form-control rounded-3 bg-light" placeholder="Auto-filled from employee" readonly>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-md-6">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Details</label>
+            <textarea name="details" class="form-control rounded-3" rows="5" placeholder="Describe the issue in detail..." required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Upload Documents (optional)</label>
+            <input type="file" name="documents" class="form-control rounded-3">
+            <small class="text-muted">Images or PDF only.</small>
+          </div>
+
+          <!-- Reporter Info -->
+          <div class="border p-3 rounded-3 bg-light">
+            <h6 class="text-secondary mb-3 fw-semibold">Reporter Information</h6>
+            <div class="row mb-2">
+              <div class="col-5 fw-semibold">User Name:</div>
+              <div class="col">{{ request.user.get_full_name|default:request.user.username }}</div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-5 fw-semibold">Email:</div>
+              <div class="col">{{ request.user.email }}</div>
+            </div>
+            <div class="row mb-2">
+              <div class="col-5 fw-semibold">Location:</div>
+              <div class="col">
+                <input name="location" class="form-control form-control-sm" placeholder="Office / City">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="d-flex flex-column flex-md-row justify-content-center align-items-center gap-3 mt-4">
+
+        <a href="{% url 'ticket_list' %}" class="btn btn-secondary rounded-pill px-5 fw-semibold">
+          Cancel
+        </a>
+
+        <button id="submitBtn" type="submit"
+            class="btn rounded-pill px-5 fw-semibold d-flex align-items-center justify-content-center"
+            style="background-color: #292C47; color: white; min-width: 160px;">
+            <span id="btnText">Create Ticket</span>
+            <span id="btnSpinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+        </button>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  window.onload = function() {
+    const input = document.getElementById('subject');
+    if (!input.value.trim()) {
+      const randomNum = Math.floor(Math.random() * 90000) + 10000;
+      input.value = 'TKT-' + randomNum;
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('createTicketForm');
+    const assignedToSelect = document.getElementById('assigned_to');
+    const deptInput = document.getElementById('department');
+    const btn = document.getElementById('submitBtn');
+    const text = document.getElementById('btnText');
+    const spinner = document.getElementById('btnSpinner');
+    let isSubmitting = false;
+
+    assignedToSelect.addEventListener('change', function() {
+      const selectedOption = assignedToSelect.options[assignedToSelect.selectedIndex];
+      const dept = selectedOption.getAttribute('data-department') || '';
+      deptInput.value = dept;
+    });
+
+    form.addEventListener('submit', function(e) {
+      if (isSubmitting || btn.disabled) {
+        e.preventDefault();
+        return;
+      }
+
+      if (form.checkValidity()) {
+        isSubmitting = true;
+        btn.disabled = true;
+        spinner.classList.remove('d-none');
+        text.textContent = 'Creating...';
+      }
+    });
+  });
+</script>
+
+{% endblock %}

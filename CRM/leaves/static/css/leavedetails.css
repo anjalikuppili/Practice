@@ -1,0 +1,272 @@
+:root {
+    --primary: #1d1867;
+    --primary-light: #4f46e5;
+    --bg-main: #f8fafc;
+    --card-bg: #ffffff;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    
+    /* Status Colors */
+    --status-approved-bg: #ecfdf5;
+    --status-approved-text: #059669;
+    --status-rejected-bg: #fef2f2;
+    --status-rejected-text: #dc2626;
+    --status-pending-bg: #f1f5f9;
+    --status-pending-text: #475569;
+    --status-half-bg: #eff6ff;
+    --status-half-text: #2563eb;
+    
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Base Styles */
+body {
+    background-color: var(--bg-main) !important;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+    color: var(--text-main);
+}
+
+.page-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1.5rem;
+}
+
+/* Typography */
+h2 {
+    font-weight: 800 !important;
+    letter-spacing: -0.025em;
+    color: var(--primary);
+    text-transform: uppercase;
+}
+
+/* Tabs Modernization */
+.nav-tabs {
+    border-bottom: 2px solid var(--border-color);
+    gap: 0.5rem;
+}
+
+.nav-tabs .nav-link {
+    border: none !important;
+    color: var(--text-muted) !important;
+    font-weight: 600 !important;
+    padding: 0.75rem 1.25rem !important;
+    border-radius: 8px 8px 0 0 !important;
+    transition: var(--transition);
+    position: relative;
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--primary-light) !important;
+    background-color: var(--bg-main) !important;
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary) !important;
+    background-color: transparent !important;
+}
+
+.nav-tabs .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background-color: var(--primary);
+}
+
+.nav-tabs .badge {
+    padding: 0.35em 0.65em !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+}
+
+/* Modern Data Grid (Table) */
+.table-container-modern {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    margin-top: 1rem;
+}
+
+.table {
+    margin-bottom: 0 !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+.table thead th {
+    background-color: #f8fafc !important;
+    color: var(--text-muted) !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    font-size: 0.75rem !important;
+    letter-spacing: 0.05em !important;
+    padding: 1rem !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    border-top: none !important;
+}
+
+.table tbody td {
+    padding: 1rem !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    font-size: 0.9rem !important;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background-color: #f1f5f9 !important;
+}
+
+/* Status Badges */
+.badge-soft {
+    padding: 0.5rem 0.75rem !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    font-size: 0.75rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.35rem !important;
+    text-transform: capitalize !important;
+}
+
+.badge-soft-success {
+    background-color: var(--status-approved-bg) !important;
+    color: var(--status-approved-text) !important;
+}
+
+.badge-soft-danger {
+    background-color: var(--status-rejected-bg) !important;
+    color: var(--status-rejected-text) !important;
+}
+
+.badge-soft-warning {
+    background-color: var(--status-pending-bg) !important;
+    color: var(--status-pending-text) !important;
+}
+
+.badge-soft-info {
+    background-color: var(--status-half-bg) !important;
+    color: var(--status-half-text) !important;
+}
+
+/* Action Buttons */
+.btn-action {
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px !important;
+    transition: var(--transition) !important;
+}
+
+.btn-action-view {
+    color: var(--primary-light);
+    border: 1px solid var(--border-color) !important;
+    background: transparent;
+}
+
+.btn-action-view:hover {
+    background-color: var(--primary-light) !important;
+    color: white !important;
+    border-color: var(--primary-light) !important;
+}
+
+/* Pagination Modernization */
+.leave-pagination .page-item .page-link {
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    margin: 0 2px;
+    border-radius: 8px !important;
+    font-weight: 500;
+}
+
+.leave-pagination .page-item.active .page-link {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: white !important;
+}
+
+/* Modal Polish */
+.modal-content {
+    border: none !important;
+    border-radius: 16px !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-color) !important;
+    padding: 1.25rem 1.5rem !important;
+}
+
+.modal-body {
+    padding: 1.5rem !important;
+}
+
+.modal-body p {
+    margin-bottom: 0.75rem !important;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 0.5rem;
+}
+
+.modal-body p strong {
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.modal-body p span {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+/* Skeleton Loader */
+#leaveSkeleton {
+    padding: 1rem;
+}
+
+.skeleton-row {
+    height: 50px;
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s infinite;
+    margin-bottom: 1rem;
+    border-radius: 8px;
+}
+
+@keyframes skeleton-loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Responsive Fixes */
+@media (max-width: 768px) {
+    .leave-search-form {
+        max-width: 100% !important;
+    }
+    
+    .nav-tabs {
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        padding-bottom: 5px;
+    }
+}

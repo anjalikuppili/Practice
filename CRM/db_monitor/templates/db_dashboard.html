@@ -1,0 +1,518 @@
+{% extends "sidebar.html" %}
+{% load static %}
+
+{% block title %}DB Monitor | CRM{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/db_monitor.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="dbm-wrapper">
+    <div class="dbm-header">
+        <div>
+            <h4 class="dbm-title">
+                <i class="bi bi-database-fill-gear"></i>
+                Database Monitor
+            </h4>
+            <p class="dbm-subtitle">Real-time MySQL health &amp; connection tracker</p>
+        </div>
+
+        <div class="dbm-status-pill" id="dbmStatusPill">
+            <span class="dbm-dot" id="dbmDot"></span>
+            <span id="dbmStatusText">Connecting...</span>
+        </div>
+    </div>
+
+    <div class="dbm-alerts-section" id="dbmAlertsSection" style="display:none;">
+        <div class="dbm-alerts-heading">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            Active Alerts
+        </div>
+        <div id="dbmAlertsList"></div>
+    </div>
+
+    <div class="dbm-metrics-grid">
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-blue">
+                <i class="bi bi-diagram-3-fill"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value" id="metricConnections">—</div>
+                <div class="dbm-metric-label">Connections</div>
+            </div>
+        </div>
+
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-cyan">
+                <i class="bi bi-lightning-charge-fill"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value" id="metricRunning">—</div>
+                <div class="dbm-metric-label">Active Queries</div>
+            </div>
+        </div>
+
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-yellow">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value" id="metricSlowQueries">—</div>
+                <div class="dbm-metric-label">Slow Queries</div>
+            </div>
+        </div>
+
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-green">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value dbm-uptime" id="metricUptime">—</div>
+                <div class="dbm-metric-label">DB Uptime</div>
+            </div>
+        </div>
+
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-red">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value" id="metricConnUsage">—</div>
+                <div class="dbm-metric-label">Conn Usage %</div>
+            </div>
+        </div>
+
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-green">
+                <i class="bi bi-cpu-fill"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value" id="metricCPU">—</div>
+                <div class="dbm-metric-label">CPU %</div>
+            </div>
+        </div>
+
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-yellow">
+                <i class="bi bi-memory"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value" id="metricMemory">—</div>
+                <div class="dbm-metric-label">Memory %</div>
+            </div>
+        </div>
+
+        <div class="dbm-card dbm-metric-card">
+            <div class="dbm-card-icon dbm-icon-blue">
+                <i class="bi bi-speedometer"></i>
+            </div>
+            <div class="dbm-card-body">
+                <div class="dbm-metric-value" id="metricRequestCount">—</div>
+                <div class="dbm-metric-label">Requests (10s)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dbm-card dbm-chart-card">
+        <div class="dbm-card-header">
+            <i class="bi bi-graph-up-arrow"></i>
+            Connections Over Time
+            <span class="dbm-header-badge" id="dbmLastUpdated"></span>
+        </div>
+        <div class="dbm-chart-body">
+            <canvas id="connectionsChart"></canvas>
+        </div>
+    </div>
+
+    <div class="dbm-card dbm-table-card">
+        <div class="dbm-card-header">
+            <i class="bi bi-list-task"></i>
+            Live Process List
+            <span class="dbm-header-sub">Top 10 active queries (excluding Sleep)</span>
+        </div>
+        <div class="dbm-table-wrapper">
+            <table class="dbm-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Host</th>
+                        <th>Database</th>
+                        <th>Command</th>
+                        <th>Time (s)</th>
+                        <th>State</th>
+                        <th>Query</th>
+                    </tr>
+                </thead>
+                <tbody id="dbmProcessList">
+                    <tr>
+                        <td colspan="8" class="dbm-empty">
+                            <i class="bi bi-hourglass me-2"></i>Waiting for data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dbm-card dbm-table-card">
+        <div class="dbm-card-header">
+            <i class="bi bi-activity"></i>
+            Latest Requests
+            <span class="dbm-header-sub">Last 15 requests captured from Django</span>
+        </div>
+        <div class="dbm-table-wrapper">
+            <table class="dbm-table">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Time (s)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="dbmRecentRequests">
+                    <tr>
+                        <td colspan="4" class="dbm-empty">No recent requests yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+(function () {
+    'use strict';
+
+    const dot = document.getElementById('dbmDot');
+    const statusText = document.getElementById('dbmStatusText');
+    const alertSec = document.getElementById('dbmAlertsSection');
+    const alertList = document.getElementById('dbmAlertsList');
+    const processListBody = document.getElementById('dbmProcessList');
+    const lastUpdated = document.getElementById('dbmLastUpdated');
+    const recentRequestsBody = document.getElementById('dbmRecentRequests');
+
+    const ctx = document.getElementById('connectionsChart').getContext('2d');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Connections',
+                data: [],
+                borderColor: '#3ecfff',
+                backgroundColor: 'rgba(62,207,255,0.08)',
+                borderWidth: 2.5,
+                tension: 0.45,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    const UPDATE_INTERVAL = 2000;
+    let lastRenderAt = 0;
+    let pendingPayload = null;
+    let renderTimer = null;
+    let lastRecentRequestsSignature = '';
+    let lastChartPointKey = '';
+
+    const safe = (value, fallback = '—') => (
+        value !== null && value !== undefined ? value : fallback
+    );
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element && element.textContent !== value) {
+            element.textContent = value;
+        }
+    }
+
+    function formatTimestamp(ts) {
+        return ts ? new Date(ts * 1000).toLocaleTimeString('en-IN') : '—';
+    }
+
+    function formatUptime(seconds) {
+        if (!seconds) return '0m';
+        const days = Math.floor(seconds / 86400);
+        const hours = Math.floor((seconds % 86400) / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        return `${days}d ${hours}h ${minutes}m`;
+    }
+
+    function formatRequestTime(value) {
+        const numericValue = Number(value);
+        return Number.isFinite(numericValue) ? numericValue.toFixed(3) : '0.000';
+    }
+
+    function addChartPoint(label, value) {
+        chart.data.labels.push(label);
+        chart.data.datasets[0].data.push(value || 0);
+
+        if (chart.data.labels.length > 50) {
+            chart.data.labels.shift();
+            chart.data.datasets[0].data.shift();
+        }
+    }
+
+    function setConnStatus(connected) {
+        if (connected) {
+            dot.className = 'dbm-dot dbm-dot-live';
+            statusText.textContent = 'Live';
+        } else {
+            dot.className = 'dbm-dot dbm-dot-offline';
+            statusText.textContent = 'Reconnecting...';
+        }
+    }
+
+    function updateSystem(system) {
+        setText(
+            'metricCPU',
+            system?.cpu_percent !== undefined ? `${system.cpu_percent}%` : '0%'
+        );
+        setText(
+            'metricMemory',
+            system?.memory_percent !== undefined ? `${system.memory_percent}%` : '0%'
+        );
+    }
+
+    function updateRequestCount(requestCount) {
+        const normalizedCount = Number.isFinite(Number(requestCount))
+            ? String(Number(requestCount))
+            : '0';
+        setText('metricRequestCount', normalizedCount);
+    }
+
+    function updateRecentRequests(requests) {
+        if (!recentRequestsBody) return;
+
+        const rows = Array.isArray(requests) ? requests : [];
+        const signature = JSON.stringify(
+            rows.map((item) => [
+                item?.method ?? '',
+                item?.path ?? '',
+                formatRequestTime(item?.time),
+                item?.status ?? 0,
+            ])
+        );
+
+        if (signature === lastRecentRequestsSignature) {
+            return;
+        }
+
+        lastRecentRequestsSignature = signature;
+
+        if (rows.length === 0) {
+            recentRequestsBody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="dbm-empty">No recent requests yet</td>
+                </tr>
+            `;
+            return;
+        }
+
+        const newHTML = rows.map((item) => `
+            <tr>
+                <td><span class="dbm-cmd-badge">${escapeHtml(item.method || '—')}</span></td>
+                <td>${escapeHtml(item.path || '—')}</td>
+                <td>${formatRequestTime(item.time)}</td>
+                <td>${escapeHtml(item.status ?? '—')}</td>
+            </tr>
+        `).join('');
+
+        if (recentRequestsBody.innerHTML !== newHTML) {
+            recentRequestsBody.innerHTML = newHTML;
+        }
+    }
+
+    function updateMetrics(metrics) {
+        if (!metrics) return;
+
+        setText('metricConnections', String(safe(metrics.threads_connected, 0)));
+        setText('metricRunning', String(safe(metrics.threads_running, 0)));
+        setText('metricSlowQueries', String(safe(metrics.slow_queries, 0)));
+        setText('metricUptime', formatUptime(metrics.uptime));
+        setText(
+            'metricConnUsage',
+            metrics.connection_usage_percent !== undefined
+                ? `${metrics.connection_usage_percent.toFixed(1)}%`
+                : '0%'
+        );
+
+        if (metrics.timestamp) {
+            const label = `Last update: ${formatTimestamp(metrics.timestamp)}`;
+            if (lastUpdated.textContent !== label) {
+                lastUpdated.textContent = label;
+            }
+        }
+    }
+
+    function updateAlerts(alerts) {
+        const items = Array.isArray(alerts) ? alerts : [];
+
+        if (items.length === 0) {
+            if (alertSec.style.display !== 'none') {
+                alertSec.style.display = 'none';
+            }
+            if (alertList.innerHTML !== '') {
+                alertList.innerHTML = '';
+            }
+            return;
+        }
+
+        if (alertSec.style.display !== 'block') {
+            alertSec.style.display = 'block';
+        }
+
+        const newHTML = items.map((alert) => (
+            `<div class="dbm-alert-item">${escapeHtml(alert)}</div>`
+        )).join('');
+
+        if (alertList.innerHTML !== newHTML) {
+            alertList.innerHTML = newHTML;
+        }
+    }
+
+    function updateProcessList(processes) {
+        const rows = Array.isArray(processes) ? processes : [];
+        let newHTML;
+
+        if (rows.length === 0) {
+            newHTML = `
+                <tr>
+                    <td colspan="8" class="dbm-empty">
+                        <i class="bi bi-hourglass me-2"></i>No active queries
+                    </td>
+                </tr>
+            `;
+        } else {
+            newHTML = rows.map((process) => `
+                <tr>
+                    <td>${escapeHtml(safe(process.ID, '—'))}</td>
+                    <td>${escapeHtml(safe(process.USER, '—'))}</td>
+                    <td>${escapeHtml(safe((process.HOST || '').split(':')[0], '—'))}</td>
+                    <td>${escapeHtml(safe(process.DB, '—'))}</td>
+                    <td><span class="dbm-cmd-badge">${escapeHtml(safe(process.COMMAND, '—'))}</span></td>
+                    <td>${escapeHtml(safe(process.TIME, 0))}</td>
+                    <td>${escapeHtml(safe(process.STATE, '—'))}</td>
+                    <td class="dbm-query-cell">${escapeHtml(safe(process.INFO, '—'))}</td>
+                </tr>
+            `).join('');
+        }
+
+        if (processListBody.innerHTML !== newHTML) {
+            processListBody.innerHTML = newHTML;
+        }
+    }
+
+    function updateConnectionsChart(metrics) {
+        if (!metrics || !metrics.timestamp) return;
+
+        const pointKey = `${metrics.timestamp}:${metrics.threads_connected ?? 0}`;
+        if (pointKey === lastChartPointKey) {
+            return;
+        }
+
+        lastChartPointKey = pointKey;
+        addChartPoint(formatTimestamp(metrics.timestamp), metrics.threads_connected);
+        chart.update('none');
+    }
+
+    function applyDashboardData(data) {
+        if (!data) return;
+
+        updateMetrics(data.metrics);
+        updateAlerts(data.alerts);
+        updateSystem(data.system);
+        updateRequestCount(data.request_count);
+
+        if (Object.prototype.hasOwnProperty.call(data, 'processlist')) {
+            updateProcessList(data.processlist);
+        }
+
+        if (Object.prototype.hasOwnProperty.call(data, 'recent_requests')) {
+            updateRecentRequests(data.recent_requests);
+        }
+
+        updateConnectionsChart(data.metrics);
+    }
+
+    function flushPendingUpdate() {
+        renderTimer = null;
+
+        if (!pendingPayload) {
+            return;
+        }
+
+        const payload = pendingPayload;
+        pendingPayload = null;
+        lastRenderAt = Date.now();
+        applyDashboardData(payload);
+    }
+
+    function queueDashboardUpdate(data) {
+        pendingPayload = data;
+
+        const now = Date.now();
+        const remaining = Math.max(UPDATE_INTERVAL - (now - lastRenderAt), 0);
+
+        if (remaining === 0 && !renderTimer) {
+            flushPendingUpdate();
+            return;
+        }
+
+        if (!renderTimer) {
+            renderTimer = setTimeout(flushPendingUpdate, remaining);
+        }
+    }
+
+    function loadInitialData() {
+        return fetch('/db-monitor/api/')
+            .then((response) => response.json())
+            .then((data) => {
+                applyDashboardData(data);
+                lastRenderAt = Date.now();
+            });
+    }
+
+    const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProto}//${location.host}/ws/db-monitor/`;
+
+    function connect() {
+        const ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => setConnStatus(true);
+
+        ws.onclose = () => {
+            setConnStatus(false);
+            setTimeout(connect, 5000);
+        };
+
+        ws.onmessage = (event) => {
+            queueDashboardUpdate(JSON.parse(event.data));
+        };
+    }
+
+    loadInitialData()
+        .catch(() => null)
+        .finally(connect);
+})();
+</script>
+{% endblock %}

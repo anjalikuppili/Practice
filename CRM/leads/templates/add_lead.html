@@ -1,0 +1,739 @@
+<!-- ADD LEAD MODAL -->
+<div class="modal fade" id="leadModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+ 
+      <div class="modal-header" style="background-color: #292C47; color: white;">
+        <h5 class="modal-title">Add New Lead</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+ 
+      <form id="addLeadForm" action="/leads/add/" method="POST">
+        {% csrf_token %}
+ 
+        <!-- LEAD TYPE -->
+        <div class="modal-body row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-bold">Lead Type</label> 
+            <select name="lead_type" id="leadType" class="form-select" required>
+              <textarea id="main_description" name="description" class="d-none"></textarea>
+ 
+              <option value="">-- Select Lead Type --</option>
+              <option value="client">Client</option>
+              <option value="student">Student</option>
+              <option value="graduate">Graduate</option>
+            </select>
+            
+          </div>
+        </div>
+ 
+   
+        <!-- CLIENT SECTION -->
+        <div id="clientSection" class="lead-section" style="display:none;">
+          <div class="modal-body row g-3">
+ 
+            <div class="col-md-6">
+                <label class="form-label">Call Type</label>
+                <select name="client_call_type" class="form-select" data-req required>
+                    <option value="">-- Select Call Type --</option>
+                    <option value="Inbound">Inbound</option>
+                    <option value="Outbound">Outbound</option>
+                </select>
+            </div>
+
+ 
+            <div class="col-md-6">
+              <label class="form-label">Client Name</label>
+              <input type="text" name="client_name" class="form-control" placeholder="Enter Name" data-req required>
+            </div>
+ 
+            <div class="col-md-6">
+              <label class="form-label">Client Email</label>
+              <input type="email" name="client_mail" class="form-control" placeholder="Enter Email"data-req required>
+            </div>
+ 
+            <div class="col-md-6">
+              <label class="form-label">Client Number</label>
+              <input type="text" class="form-control" 
+                    id="contact_no" 
+                    name="client_number" 
+                    maxlength="10" 
+                    minlength="10" 
+                    pattern="[0-9]{10}"
+                    oninvalid="this.setCustomValidity('Please enter exactly 10 digits')"
+                    oninput="this.setCustomValidity('')" 
+                    onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                    title="Contact number must be exactly 10 digits" 
+                    placeholder="Enter Number" style="width: 100%;"
+                    required>
+            </div>
+
+ 
+            <div class="col-md-6">
+              <label class="form-label">Source Enquiry</label>
+              <select name="client_source" id="client_source" class="form-select" data-req required>
+                <option value="">-- Select Source --</option>
+                {% for key,val in Lead.SOURCE_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+              
+            </div>
+          
+            <div class="col-md-6">
+              <label class="form-label">Client Interest</label>
+              <select name="client_interest" id="client_interest" class="form-select" data-req required>
+                  <option value="">-- Select Interest --</option>
+                  {% for key,val in Lead.SERVICE_CHOICES %}
+                  <option value="{{ key }}">{{ val }}</option>
+                  {% endfor %}
+                  <option value="Others">Others</option>
+              </select>
+            </div>
+            <div class="col-md-6 d-none" id="client_interest_other_box">
+                <label class="form-label">Enter Interest</label>
+                <input type="text" name="client_interest_other" id="client_interest_other" class="form-control">
+            </div>
+ 
+            <!-- STATE -->
+            <div class="col-md-6">
+              <label class="form-label">State</label>
+              <select name="client_state" id="client_state" class="form-select" data-req required>
+                <option value="">-- Select State --</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Others">Others</option>
+              </select>
+              
+            </div>
+            <div class="col-md-6 d-none" id="client_state_other_box">
+                  <label class="form-label">Enter State</label>
+                  <input type="text" name="client_state_other"  id="client_state_other" class="form-control">
+            </div>
+ 
+            <!-- CITY -->
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              <select name="client_city" id="client_city" class="form-select" data-req required>
+                <option value="">-- Select City --</option>
+                <option value="Others">Others</option>
+              </select>
+              
+            </div>
+
+            <div class="col-md-6 d-none" id="client_city_other_box">
+                  <label class="form-label">Enter City</label>
+                  <input type="text" name="client_city_other" id="client_city_other" class="form-control">
+            </div>
+ 
+            <!-- PRIORITY -->
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              <select name="client_priority" class="form-select" data-req required>
+                <option value="">-- Select Priority --</option>
+
+                {% for key,val in LEAD_PRIORITY_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div>
+ 
+            <!-- STATUS -->
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="client_status" class="form-select" data-req required>
+                <option value="">-- Select Status --</option>
+                {% for key,val in LEAD_STATUS_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div> 
+ 
+            
+ 
+            <!-- PROJECT -->
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Select Project</label>
+              <select name="project" class="form-select" data-req required>
+                <option value="">-- Select Project --</option>
+                {% for project in global_projects %}
+                <option value="{{ project.id }}">{{ project.project_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+ 
+            
+            
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea class="form-control description-field" rows="2" placeholder="Add Description Here..."></textarea>
+            </div>
+          </div>
+        </div>
+ 
+ 
+        <!-- ========================================================= -->
+        <!-- STUDENT SECTION -->
+        <!-- ========================================================= -->
+        <div id="studentSection" class="lead-section" style="display:none;">
+          <div class="modal-body row g-3">
+ 
+            <div class="col-md-6">
+              <label class="form-label">Call Type</label>
+              <select name="student_call_type" class="form-select" data-req required>
+                <option value="">-- Select Call Type --</option>
+                <option>Inbound</option>
+                <option>Outbound</option>
+              </select>
+            </div>
+ 
+            <div class="col-md-6">
+              <label class="form-label">Student Name</label>
+              <input type="text" name="student_name" class="form-control" placeholder="Enter Name" data-req required>
+            </div>
+ 
+            <div class="col-md-6">
+              <label class="form-label">Student Email</label>
+              <input type="email" name="student_email" class="form-control" placeholder="Enter Email" data-req required>
+            </div>
+ 
+              
+            <div class="col-md-6">
+              <label class="form-label">Student Mobile Number</label>
+              <input type="text" class="form-control" 
+                    id="contact_no" 
+                    name="student_number" 
+                    maxlength="10" 
+                    minlength="10" 
+                    pattern="[0-9]{10}"
+                    oninvalid="this.setCustomValidity('Please enter exactly 10 digits')"
+                    oninput="this.setCustomValidity('')" 
+                    onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                    title="Contact number must be exactly 10 digits" 
+                    placeholder="Enter Number" style="width: 100%;"
+                    required>
+            </div>
+ 
+            <div class="col-md-6">
+              <label class="form-label">Student Education Qualification</label>
+              <select name="student_educational_details" class="form-select" data-req required>
+                <option value="">-- Select Education --</option>
+                <option>B.TECH</option>
+                <option>M.TECH</option>
+                <option>Degree</option>
+                <option>Diploma</option>
+                <option> MCA</option>
+                <option>MSC</option>
+                <option>BBA</option>
+
+
+
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Passed Out Year</label>
+              <select name="student_passedout_year" class="form-select" data-req required>
+                <option value="">-- Select Year --</option>
+                {% for key,val in Lead.YEAR_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            
+
+            <div class="col-md-6">
+              <label class="form-label">Source Enquiry</label>
+              <select name="student_source" id="student_source" class="form-select" data-req required>
+                <option value="">-- Select Source --</option>
+                {% for key,val in Lead.SOURCE_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+             
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Interested Course</label>
+              <select id="student_interest" name="client_course_interested" class="form-select" data-req required>
+                  <option value="">-- Select Course Type --</option>
+                  <option>Python</option>
+                  <option>Java</option>
+                  <option>PHP</option>
+                  <option>ReactJS</option>
+                  <option>JavaScript</option>
+                  <option>Testing</option>
+                  <option>UI/UX Designing</option>
+                  <option>Graphic Designing</option>
+                  <option>Android Development</option>
+
+                  
+                  <option>Others</option>  
+              </select>
+
+            </div>
+            <div class="col-md-6 d-none" id="student_interest_other_box">
+                <label class="form-label">Enter Course</label>
+                <input type="text" name="student_interest_other" id="student_interest_other" class="form-control">
+            </div>
+
+ 
+            
+ 
+            <!-- STATE -->
+            <div class="col-md-6">
+              <label class="form-label">State</label>
+              <select name="student_state" id="student_state" class="form-select" data-req required>
+                <option value="">-- Select State --</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Others">Others</option>
+              </select>
+              
+            </div>
+            <div class="col-md-6 d-none" id="student_state_other_box">
+                  <label class="form-label">Enter State</label>
+                  <input type="text" name="student_state_other" id="student_state_other" class="form-control">
+            </div>
+ 
+            <!-- CITY -->
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              <select name="student_city" id="student_city" class="form-select" data-req required>
+                <option value="">-- Select City --</option>
+                <option value="Others">Others</option>
+              </select>
+              
+
+              
+            </div>
+            <div class="col-md-6 d-none" id="student_city_other_box">
+                  <label class="form-label">Enter City</label>
+                  <input type="text" name="student_city_other" id="student_city_other" class="form-control">
+            </div>
+ 
+            <!-- PRIORITY -->
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              <select name="student_priority" class="form-select" data-req required>
+                <option value="">-- Select Priority --</option>
+                {% for key,val in LEAD_PRIORITY_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="student_status" class="form-select" data-req required>
+                <option value="">-- Select Status --</option>
+                {% for key,val in LEAD_STATUS_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea class="form-control description-field" rows="2" placeholder="Add Description Here..."></textarea>
+            </div>
+
+          </div>
+        </div>
+ 
+ 
+        <!-- ========================================================= -->
+        <!-- GRADUATE SECTION -->
+        <!-- ========================================================= -->
+        <div id="graduateSection" class="lead-section" style="display:none;">
+          <div class="modal-body row g-3">
+ 
+            <div class="col-md-6">
+              <label class="form-label">Call Type</label>
+              <select name="grad_call_type" class="form-select" data-req required>
+                <option value="">-- Select Call Type --</option>
+                <option>Inbound</option>
+                <option>Outbound</option>
+                
+              </select>
+            </div>
+ 
+            <div class="col-md-6">
+              <label class="form-label">Graduate Name</label>
+              <input type="text" name="grad_name" class="form-control" placeholder="Enter Name" data-req required>
+            </div>
+ 
+            <div class="col-md-6">
+              <label class="form-label">Graduate Email</label>
+              <input type="email" name="grad_email" class="form-control" placeholder="Enter Email"  data-req required>
+            </div>
+ 
+            
+            <div class="col-md-6">
+              <label class="form-label">Mobile Number</label>
+              <input type="text" class="form-control" 
+                    id="contact_no" 
+                    name="grad_number" 
+                    maxlength="10" 
+                    minlength="10" 
+                    pattern="[0-9]{10}"
+                    oninvalid="this.setCustomValidity('Please enter exactly 10 digits')"
+                    oninput="this.setCustomValidity('')" 
+                    onkeypress="return event.charCode >= 48 && event.charCode <= 57"
+                    title="Contact number must be exactly 10 digits" 
+                    placeholder="Enter Number" style="width: 100%;"
+                    required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label"> Education Qualification</label>
+              <select name="grad_educational_details" class="form-select" data-req required>
+                <option value="">-- Select Education --</option>
+                <option>B.TECH</option>
+                <option>M.TECH</option>
+                <option>Degree</option>
+                <option>Diploma</option>
+                <option> MCA</option>
+                <option>BBA</option>
+
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Passed Out Year</label>
+              <select name="graduate_passedout_year" class="form-select" data-req required>
+                <option value="">-- Select Year --</option>
+                {% for key,val in Lead.YEAR_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Source Enquiry</label>
+              <select name="grad_source" id="grad_source" class="form-select" data-req required>
+                <option value="">-- Select Source --</option>
+                {% for key,val in Lead.SOURCE_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+              
+
+            </div>
+ 
+            <div class="col-md-6">
+                <label class="form-label">Interested Course</label>
+                <select id="grad_interest" name="grad_course_interested" class="form-select" data-req required>
+                    <option value="">-- Select Course Type --</option>
+                    
+                    <option>Python</option>
+                    <option>Java</option>
+                    <option>PHP</option>
+                    <option>ReactJS</option>
+                    <option>JavaScript</option>
+                    <option>Testing</option>
+                    <option>UI/UX Designing</option>
+                    <option>Graphic Designing</option>
+                    <option>Android Development</option>
+                    <option value="Others">Others</option>
+                </select>
+            
+            </div>
+            <div class="col-md-6 d-none" id="grad_interest_other_box">
+                <label class="form-label">Enter Course</label>
+                <input type="text" name="grad_interest_other" id="grad_interest_other" class="form-control">
+            </div>
+
+            <!-- STATE -->
+            <div class="col-md-6">
+              <label class="form-label">State</label>
+              <select name="grad_state" id="grad_state" class="form-select" data-req required>
+                <option value="">-- Select State --</option>
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Others">Others</option>
+              </select>
+              
+            </div>
+            <div class="col-md-6 d-none" id="grad_state_other_box">
+                  <label class="form-label">Enter State</label>
+                  <input type="text" name="grad_state_other" id="grad_state_other" class="form-control">
+            </div>
+ 
+            <!-- CITY -->
+            <div class="col-md-6">
+              <label class="form-label">City</label>
+              <select name="grad_city" id="grad_city" class="form-select" data-req required>
+                <option value="">-- Select City --</option>
+                <option value="Others">Others</option>
+              </select>
+              
+            </div>
+            <div class="col-md-6 d-none" id="grad_city_other_box">
+                  <label class="form-label">Enter City</label>
+                  <input type="text" name="grad_city_other" id="grad_city_other" class="form-control">
+            </div>
+ 
+            <!-- PRIORITY -->
+            <div class="col-md-6">
+              <label class="form-label">Priority</label>
+              
+              <select name="grad_priority" class="form-select" data-req required>
+                <option value="">-- Select Priority --</option>
+                {% for key,val in LEAD_PRIORITY_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="grad_status" class="form-select" data-req required>
+                <option value="">-- Select Status --</option>
+                {% for key,val in LEAD_STATUS_CHOICES %}
+                <option value="{{ key }}">{{ val }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea class="form-control description-field" rows="2" placeholder="Add Description Here..."></textarea>
+            </div>
+ 
+ 
+          </div>
+        </div>
+        <!-- FOOTER -->
+        <div class="modal-footer">
+          <button type="submit" class="btn" style="background-color: #292C47; color: white;">Add Lead</button>
+        </div>
+ 
+      </form>
+ 
+    </div>
+  </div>
+</div>
+ 
+<script>
+(function () {
+    "use strict";
+
+    const cities = {
+        "Andhra Pradesh": ["Vijayawada", "Visakhapatnam", "Guntur", "Tirupati", "Nellore"],
+        "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar"],
+        "Karnataka": ["Bengaluru", "Mysuru", "Mangalore", "Hubli", "Belgaum"],
+        "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli"],
+        "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode"]
+    };
+
+    function onReady(callback) {
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", callback, { once: true });
+            return;
+        }
+
+        callback();
+    }
+
+    function bindIfExists(element, eventName, handler, options) {
+        if (!element) return;
+        element.addEventListener(eventName, handler, options);
+    }
+
+    function loadCities(stateId, cityId) {
+        const stateEl = document.getElementById(stateId);
+        const cityDropdown = document.getElementById(cityId);
+        if (!stateEl || !cityDropdown) return;
+
+        const cityOptions = (cities[stateEl.value] || [])
+            .map((city) => `<option value="${city}">${city}</option>`)
+            .join("");
+
+        cityDropdown.innerHTML = `
+            <option value="">-- Select City --</option>
+            ${cityOptions}
+            <option value="Others">Others</option>
+        `;
+    }
+
+    function updateRequired(sectionId) {
+        document.querySelectorAll(".lead-section input, .lead-section select").forEach((element) => {
+            element.removeAttribute("required");
+        });
+
+        const section = document.getElementById(sectionId);
+        if (!section) return;
+
+        section.querySelectorAll("input, select").forEach((element) => {
+            if (element.hasAttribute("data-req")) {
+                element.setAttribute("required", "true");
+            }
+        });
+    }
+
+    function toggleLeadSections(type) {
+        document.querySelectorAll(".lead-section").forEach((section) => {
+            section.style.display = "none";
+        });
+
+        const sectionId =
+            type === "client"
+                ? "clientSection"
+                : type === "student"
+                    ? "studentSection"
+                    : type === "graduate"
+                        ? "graduateSection"
+                        : null;
+
+        if (!sectionId) return;
+
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.style.display = "block";
+        }
+        updateRequired(sectionId);
+    }
+
+    function toggleOtherInput(selectId, inputId) {
+        const select = document.getElementById(selectId);
+        const input = document.getElementById(inputId);
+        if (!select || !input) return;
+
+        bindIfExists(select, "change", function () {
+            const isOther = this.value === "Others";
+            input.style.display = isOther ? "block" : "none";
+            if (isOther) {
+                input.setAttribute("required", "true");
+                return;
+            }
+
+            input.removeAttribute("required");
+            input.value = "";
+        });
+    }
+
+    function toggleOtherBox(selectId, boxId, inputId) {
+        const select = document.getElementById(selectId);
+        const box = document.getElementById(boxId);
+        const input = document.getElementById(inputId);
+        if (!select || !box) return;
+
+        bindIfExists(select, "change", function () {
+            const isOther = this.value === "Others";
+            box.classList.toggle("d-none", !isOther);
+            if (!isOther && input) {
+                input.value = "";
+            }
+        });
+    }
+
+    onReady(function () {
+        const mainDescription = document.getElementById("main_description");
+        const leadType = document.getElementById("leadType");
+
+        document.querySelectorAll(".description-field").forEach((field) => {
+            bindIfExists(field, "input", function () {
+                const section = this.closest(".lead-section");
+                if (section && section.style.display !== "none" && mainDescription) {
+                    mainDescription.value = this.value;
+                }
+            });
+        });
+
+        bindIfExists(leadType, "change", function () {
+            const descriptionValue = mainDescription ? mainDescription.value : "";
+
+            toggleLeadSections(this.value);
+            document.querySelectorAll(".description-field").forEach((field) => {
+                field.value = "";
+            });
+
+            window.setTimeout(() => {
+                const activeField = document.querySelector(
+                    ".lead-section:not([style*='display: none']) .description-field"
+                );
+                if (activeField) {
+                    activeField.value = descriptionValue;
+                }
+            }, 100);
+        });
+
+        [
+            ["client_state", "client_city"],
+            ["student_state", "student_city"],
+            ["grad_state", "grad_city"]
+        ].forEach(([stateId, cityId]) => {
+            const stateEl = document.getElementById(stateId);
+            bindIfExists(stateEl, "change", function () {
+                loadCities(stateId, cityId);
+            });
+        });
+
+        const clientEmployee = document.getElementById("client_employee");
+        const clientEmpCode = document.getElementById("client_emp_code");
+        bindIfExists(clientEmployee, "change", function () {
+            const selectedOption = this.selectedOptions && this.selectedOptions[0];
+            if (clientEmpCode) {
+                clientEmpCode.value = selectedOption
+                    ? selectedOption.getAttribute("data-empcode") || ""
+                    : "";
+            }
+        });
+
+        document.querySelectorAll("input[type='email']").forEach((emailInput) => {
+            bindIfExists(emailInput, "input", function () {
+                let errorBox = this.nextElementSibling;
+                if (!errorBox || !errorBox.classList.contains("email-error")) {
+                    errorBox = document.createElement("div");
+                    errorBox.className = "email-error text-danger small mt-1";
+                    this.after(errorBox);
+                }
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                errorBox.textContent =
+                    this.value && !emailRegex.test(this.value)
+                        ? "Please enter a valid email address."
+                        : "";
+            });
+        });
+
+        [
+            ["client_source", "client_source_other"],
+            ["student_source", "student_source_other"],
+            ["grad_source", "grad_source_other"]
+        ].forEach(([selectId, inputId]) => {
+            toggleOtherInput(selectId, inputId);
+        });
+
+        [
+            ["client_state", "client_state_other_box", "client_state_other"],
+            ["student_state", "student_state_other_box", "student_state_other"],
+            ["grad_state", "grad_state_other_box", "grad_state_other"],
+            ["client_city", "client_city_other_box", "client_city_other"],
+            ["student_city", "student_city_other_box", "student_city_other"],
+            ["grad_city", "grad_city_other_box", "grad_city_other"],
+            ["client_interest", "client_interest_other_box", "client_interest_other"],
+            ["student_interest", "student_interest_other_box", "student_interest_other"],
+            ["grad_interest", "grad_interest_other_box", "grad_interest_other"]
+        ].forEach(([selectId, boxId, inputId]) => {
+            toggleOtherBox(selectId, boxId, inputId);
+        });
+
+        const editPhone = document.getElementById("editPhone");
+        bindIfExists(editPhone, "input", function () {
+            this.value = this.value.replace(/[^0-9]/g, "").slice(0, 10);
+        });
+
+        if (leadType && leadType.value) {
+            leadType.dispatchEvent(new Event("change"));
+        }
+    });
+})();
+</script>

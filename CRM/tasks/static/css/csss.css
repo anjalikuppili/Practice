@@ -1,0 +1,429 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8e8e8;
+    padding: 20px;
+}
+.header-controls {
+    display: flex;
+    align-items: center;   /* keeps everything vertically centered */
+    gap: 15px;             /* spacing between items */
+    margin-bottom: 15px;   /* space above table */
+    flex-wrap: wrap;       /* allow wrapping on smaller screens */
+}
+
+/* Make all controls the same height */
+.search-container input,
+.search-container button,
+.drop,
+.add-btn,
+.calendar-icon {
+    height: 40px;  
+}
+
+/* Search bar fix */
+.search-container {
+    flex: 1;
+    max-width: 600px;
+    display: flex;
+    align-items: center;
+    margin-right: 20px;
+}
+
+.search-container input[type="text"] {
+    flex: 1;
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-right: none;
+    border-radius: 25px 0 0 25px;
+    outline: none;
+}
+
+.search-container button {
+    background: #292C47;
+    color: white;
+    border: 1px solid #ccc;
+    border-left: none;
+    border-radius: 0 25px 25px 0;
+    padding: 8px 15px;
+    cursor: pointer;
+}
+
+
+/* Dropdown */
+.drop {
+    padding: 5px 10px;
+    border-radius: 20px;
+    min-width: 180px;
+    margin-right: 100px;
+    
+}
+
+/* Add Task Button */
+.add-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background-color: #292C47;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;  /* keep text on one line */
+}
+
+/* Calendar */
+#calendarinput {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+
+
+
+.container {
+    width: 95%;
+    margin: auto;
+    background: none;             
+    padding: 10px 0;              
+    border-radius: 0;             
+    box-shadow: none;             
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+table th, table td {    
+    padding: 10px;
+    text-align: center;          
+    border-bottom: 1px solid #ddd;
+}
+table th {
+    background-color: #292C47;
+    color: white;
+}
+.table-header th {
+    background-color: #1a2244;
+    color: white;
+    padding: 12px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #dee2e6; 
+}
+/* Table base */
+.remark-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Header styling */
+.remark-table thead th {
+    background-color: #1f2a44;
+    color: #fff;
+    padding: 10px;
+    font-weight: bold;
+    border: 1px solid #1f2a44;
+    text-align: center;
+}
+
+/* Row styling */
+.remark-table tbody td {
+    background-color: #e6e6e6;
+    border: 1px solid #c2c2c2;
+    padding: 6px;
+    text-align: center;
+}
+
+/* Make inputs/selects look flat */
+.remark-table input,
+.remark-table select {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    outline: none;
+    font-size: 14px;
+    padding: 6px;
+}
+
+/* Add a light underline on focus */
+.remark-table input:focus,
+.remark-table select:focus {
+    border-bottom: 1px solid #555;
+    background: #fff;
+}
+
+
+thead.header {
+    border-radius: 5px 5px 0 0;
+}
+.actions a {
+    margin-right: 10px;
+    color: black;
+    text-decoration: none;
+}
+.pagination {
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+}
+.pagination a {
+    padding: 8px;
+    text-decoration: none;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+.pagination .active {
+    background-color: #292C47;
+    color: white;
+}
+.drop{
+    background-color: #292C47;
+    color: white;
+    border-radius: 20px;
+    height:35px;
+    padding:5px;
+    margin-left:30%;
+    border-radius: 25px 25px 25px 25px;
+
+}
+
+/* Style only the dropdown options */
+.drop option {
+    background-color: white;    
+    color: black;              
+}
+
+/* task view */
+.modal {
+  z-index: 1055 !important;  
+}
+
+.modal-backdrop {
+  z-index: 1050 !important;  
+  background-color: rgba(0, 0, 0, 0.5) !important; 
+}
+
+.modal-content {
+  background: #fff;
+  margin: auto;
+  padding: 20px;
+  width: 120%;
+  border-radius: 10px;
+  z-index: 1060;
+}
+.view-icon {
+    color: #292C47;  
+}
+
+.edit-icon {
+    color: #007bff; 
+}
+
+.delete-icon {
+    color: red;
+}
+/* Style the selected option text */
+.status-select option:checked {
+    font-weight: bold;
+}
+/* Collapsed box styling (selected value only) */
+.status-select:has(option[value="Not Started"]:checked) {
+    background-color: white !important;
+    color: #721c24 !important;
+}
+
+.status-select:has(option[value="Inprogress"]:checked) {
+    background-color: white !important;
+    color: #856404 !important;
+}
+
+.status-select:has(option[value="Pending"]:checked) {
+    background-color: white !important;
+    color: #0c5460 !important;
+}
+
+.status-select:has(option[value="Completed"]:checked) {
+    background-color: white !important;
+    color: #155724 !important;
+}
+
+.status-select:has(option[value="Started"]:checked) {
+    background-color: white !important;
+    color: #004085 !important;
+}
+
+/* Dropdown list background always white */
+.status-select option {
+    background-color: #fff; 
+}
+
+/* Each option styled individually */
+.status-select option[value="Not Started"] {
+    color: #721c24;
+    background-color: white;
+}
+.status-select option[value="Inprogress"] {
+    color: #856404;
+    background-color: white;
+}
+.status-select option[value="Pending"] {
+    color: #0c5460;
+    background-color: white;
+}
+.status-select option[value="Completed"] {
+    color: #155724;
+    background-color: white;
+}
+.status-select option[value="Started"] {
+    color: #004085;
+    background-color: white;
+}
+.save {
+    background-color:  #1a2244;
+    color: white;
+    border-radius: 8px;   
+    padding: 6px 16px;    
+    border: none;         
+    cursor: pointer;      
+}
+
+h1 {
+    font-size: 20px;  
+    color: #09254C;
+    opacity: 1;
+    font-weight: bold;
+
+    top: 175px;
+    left: 420px;
+}
+/* Manager review text styling */
+.manager-review {
+    font-weight: bold;
+    background-color: white; /* same as select collapsed box */
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+/* Match the same colors you used in .status-select */
+.manager-review,
+.employee-review {
+    font-weight: bold;
+    background-color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.manager-review.not-started,
+.employee-review.not-started {
+    color: #721c24 !important;
+}
+
+.manager-review.inprogress,
+.employee-review.inprogress {
+    color: #856404 !important;
+}
+
+.manager-review.pending,
+.employee-review.pending {
+    color: #0c5460 !important;
+}
+
+.manager-review.completed,
+.employee-review.completed {
+    color: #155724 !important;
+}
+
+.manager-review.started,
+.employee-review.started {
+    color: #004085 !important;
+}
+
+
+
+.container-fluid {
+  color: #2d2d2d;
+}
+
+.card {
+  border-radius: 10px;
+  background-color: #fff;
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.btn-primary {
+  background-color: #3b5bdb;
+  border: none;
+  border-radius: 6px;
+}
+
+.btn-primary:hover {
+  background-color: #324fcf;
+}
+
+.border {
+  background: #fff;
+}
+
+h5.fw-bold {
+  color: #1a237e;
+}
+
+
+
+
+
+        .custom-pagination .page-item {
+        margin: 0 4px;
+        }
+
+        .custom-pagination .page-link {
+        border: 2px solid #292c47;        /* border color */
+        color: #292c47;                   /* text color */
+        border-radius: 8px;
+        font-weight: 600;
+        padding: 6px 12px;
+        background-color: transparent;
+        transition: all 0.2s ease-in-out;
+        }
+
+        .custom-pagination .page-link:hover {
+        background-color: #292c47;        /* hover background */
+        color: #ffffff;                   /* hover text */
+        }
+
+        .custom-pagination .page-item.active .page-link {
+        background-color: #292c47;        /* active circle */
+        color: #ffffff;
+        border-radius: 50%;
+        border: none;
+        width: 38px;
+        height: 38px;
+        line-height: 25px;
+        text-align: center;
+        }
+
+        .custom-pagination .page-item.disabled .page-link {
+        color: #bbb;
+        border-color: #bbb;
+        cursor: not-allowed;
+        }

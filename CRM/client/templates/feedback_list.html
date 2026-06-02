@@ -1,0 +1,242 @@
+{% extends 'sidebar.html' %}
+{% block title %}Feedbacks{% endblock %}
+{% block content %}
+<div class="feedback-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h2>Feedback Management</h2>
+        <p class="subtitle">View and manage employee feedback</p>
+    </div>
+
+    {% if feedbacks %}
+    <div class="table-wrapper">
+        <table class="feedback-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Type</th>
+                    <th>Message</th>
+                    <th>Rating</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for fb in feedbacks %}
+                <tr>
+
+                    <!-- USER -->
+                    <td class="user-cell">
+                        <div class="user-info">
+                
+
+                            <span>
+                                {% if fb.is_anonymous %}
+                                    Anonymous
+                                {% else %}
+                                    {{ fb.employee }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </td>
+
+                    <!-- TYPE -->
+                    <td>
+                        <span class="type-badge {{ fb.feedback_type }}">
+                            {{ fb.feedback_type }}
+                        </span>
+                    </td>
+
+                    <!-- MESSAGE -->
+                    <td class="message-cell">
+                        {{ fb.message }}
+                    </td>
+
+                    <!-- RATING -->
+                    <td class="rating-cell">
+                        {% for i in "12345"|make_list %}
+                            {% if i|add:"0" <= fb.rating|add:"0" %}
+                                <span class="star active">★</span>
+                            {% else %}
+                                <span class="star">★</span>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+    <div class="no-feedback">
+        <p>No feedback available at the moment.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+/* ================= CONTAINER ================= */
+.feedback-container {
+    padding: 20px;
+    max-width: 1300px;
+    margin: auto;
+}
+
+/* ================= HEADER ================= */
+.page-header {
+    margin-bottom: 25px;
+}
+
+.page-header h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.subtitle {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* ================= TABLE ================= */
+.table-wrapper {
+    border-radius: 16px;
+    padding: 10px;
+    background: linear-gradient(135deg, rgb(226, 232, 239), rgba(255, 255, 255, 0.911)) !important;
+    backdrop-filter: blur(8px);
+}
+
+/* Glow effect */
+.table-wrapper:hover {
+    box-shadow: 0 0 25px rgba(99, 102, 241, 0.15);
+}
+
+/* TABLE */
+.feedback-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+/* HEADER */
+.feedback-table thead th {
+    text-align: left;
+    padding: 14px 10px;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+/* ROW */
+.feedback-table tbody tr {
+    transition: all 0.2s ease;
+    border-radius: 10px;
+}
+
+.feedback-table tbody tr:hover {
+    background: rgba(99, 102, 241, 0.05);
+    transform: scale(1.01);
+}
+
+/* CELL */
+.feedback-table td {
+    padding: 14px 10px;
+    vertical-align: middle;
+}
+
+/* ================= USER ================= */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+
+/* ================= TYPE ================= */
+/* BASE BADGE */
+.type-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: capitalize;
+    display: inline-block;
+}
+
+/* GENERAL */
+.type-badge.general {
+    background: rgba(59, 130, 246, 0.15);
+    color: #2563eb;
+}
+
+/* SUGGESTION */
+.type-badge.suggestion {
+    background: rgba(34, 197, 94, 0.15);
+    color: #16a34a;
+}
+
+/* COMPLAINT */
+.type-badge.complaint {
+    background: rgba(239, 68, 68, 0.15);
+    color: #dc2626;
+}
+
+/* APPRECIATION */
+.type-badge.appreciation {
+    background: rgba(168, 85, 247, 0.15);
+    color: #7c3aed;
+}
+/* ================= MESSAGE ================= */
+.message-cell {
+    max-width: 400px;
+    color: #374151;
+    line-height: 1.5;
+}
+
+/* ================= RATING ================= */
+.star {
+    color: #d1d5db;
+    font-size: 16px;
+}
+
+.star.active {
+    color: #fbbf24;
+    text-shadow: 0 0 6px rgba(251,191,36,0.6);
+}
+
+/* ================= EMPTY ================= */
+.no-feedback {
+    text-align: center;
+    padding: 60px;
+    color: #6b7280;
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 768px) {
+
+    .feedback-table thead {
+        display: none;
+    }
+
+    .feedback-table tr {
+        display: block;
+        margin-bottom: 15px;
+        padding: 12px;
+        background: rgba(99,102,241,0.05);
+        border-radius: 12px;
+    }
+
+    .feedback-table td {
+        display: block;
+        padding: 6px 0;
+    }
+
+    .message-cell {
+        max-width: 100%;
+    }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "sidebar.html" %}
+{% load tz %}
+{% block title %}Year-End Leave Carry Forward{% endblock %}
+ 
+{% block content %}
+{% now "m" as current_month %}
+ 
+<div class="container mt-4">
+ 
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">
+            Year-End Leave Carry-Forward
+        </h3>
+        <span class="badge bg-dark fs-6 px-3 py-2">
+            {{ previous_year }} → {{ current_year }}
+        </span>
+    </div>
+ 
+    <!-- Policy Overview -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white fw-semibold">
+            Leave Policy Overview
+        </div>
+        <div class="card-body">
+            <ul class="mb-0">
+                <li>Yearly paid leave quota: <b>12 days</b></li>
+                <li>Leave accrual: <b>1 day per month</b></li>
+                <li>Maximum carry-forward: <b>5 days</b></li>
+                <li>Carry-forward reset window: <b>January only</b></li>
+                <li>Unused leaves beyond limit will <b>lapse automatically</b></li>
+            </ul>
+        </div>
+    </div>
+ 
+    <!-- Warning Box -->
+    <div class="alert alert-warning border-start border-4 border-warning shadow-sm mb-4">
+        <strong>Important Notice</strong><br>
+        <small>
+            • Run this process only after December payroll is finalized<br>
+            • This action should be performed <b>once per year</b><br>
+            • Reverting will remove all carry-forward entries for <b>{{ current_year }}</b>
+        </small>
+    </div>
+ 
+    <!-- Action Buttons -->
+   <form method="POST" class="mb-4">
+    {% csrf_token %}
+ 
+    {% if not already_applied %}
+        <button
+            type="submit"
+            name="action"
+            value="apply"
+            class="btn btn-danger px-4 me-2"
+            {% if current_month != "01" %}disabled{% endif %}
+            onclick="return confirm(
+                'Are you sure you want to APPLY year-end carry-forward?\n\nThis action can be done only once per year.'
+            )">
+            Apply Carry-Forward
+        </button>
+    {% else %}
+        <span class="badge bg-success px-3 py-2 me-3">
+            ✔ Carry-Forward Applied
+        </span>
+    {% endif %}
+ 
+    <button
+        type="submit"
+        name="action"
+        value="revert"
+        class="btn btn-outline-secondary px-4"
+        onclick="return confirm(
+            'Are you sure you want to REVERT carry-forward?\n\nThis will remove all carry-forward balances for {{ current_year }}.'
+        )">
+        Revert Carry-Forward
+    </button>
+ 
+    {% if not already_applied and current_month != "01" %}
+        <div class="mt-2">
+            <small class="text-muted">
+                Carry-forward can only be applied during January.
+            </small>
+        </div>
+    {% endif %}
+</form>
+ 
+ 
+    <!-- Results Table -->
+    {% if results %}
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-success text-white fw-semibold">
+            Carry-Forward Execution Summary
+        </div>
+ 
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Used Leaves</th>
+                        <th>Unused Leaves</th>
+                        <th>Carried Forward</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in results %}
+                    <tr>
+                        <td class="fw-semibold">{{ r.employee }}</td>
+                        <td>
+                            <span class="badge bg-info">
+                                {{ r.used }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ r.unused }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success fs-6">
+                                {{ r.carried_forward }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+ 
+</div>
+{% endblock %}
+ 
+ 

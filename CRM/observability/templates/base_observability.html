@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Observability Platform | CRM{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ─── Design Tokens ─────────────────────────────────────────────────── */
+        :root {
+            /* Surfaces: more natural grays, less harsh black */
+            --bg-root: #0f0f0f;
+            --bg-card: #12121a;
+            --bg-card-hover: #16161f;
+            --bg-strip: #0f0f0f;
+            --bg-row-hover: rgba(255, 255, 255, 0.04);
+            --bg-th: rgba(255, 255, 255, 0.03);
+            --bg-empty: rgba(255, 255, 255, 0.02);
+
+            /* Borders: softer, more natural */
+            --border: rgba(255, 255, 255, 0.08);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --border-subtle: rgba(255, 255, 255, 0.05);
+
+            /* Text: natural hierarchy */
+            --text-primary: #f0f0f0;
+            --text-secondary: #a8a8b3;
+            --text-tertiary: #717179;
+
+            /* Status colors: muted, realistic */
+            --green: #4ade80;
+            --amber: #fbbf24;
+            --red: #f87171;
+            --gray: #6b7280;
+            --blue: #60a5fa;
+            --orange: #fb923c;
+            --emerald: #34d399;
+            --cyan: #22d3ee;
+            --violet: #a78bfa;
+
+            --strip-h: 38px;
+            --nav-h: 30px;
+            --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+            --radius-card: 4px;
+            --radius-badge: 3px;
+
+            /* Shadows: subtle, natural */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ─── Reset & Base ──────────────────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-ui);
+            background: var(--bg-root);
+            color: var(--text-primary);
+            line-height: 1.3;
+            letter-spacing: 0;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        /* ─── Sticky Health Strip ────────────────────────────────────────────── */
+        .health-strip {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            height: var(--strip-h);
+            background: var(--bg-strip);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .health-strip__inner {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .strip-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            padding-right: 1.25rem;
+            border-right: 1px solid var(--border-subtle);
+            white-space: nowrap;
+        }
+
+        .strip-logo svg {
+            opacity: 0.9;
+            flex-shrink: 0;
+            color: var(--text-primary);
+        }
+
+        .strip-logo span {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .strip-metrics {
+            display: flex;
+            align-items: center;
+            flex: 1;
+            gap: 1.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .strip-metrics::-webkit-scrollbar {
+            display: none;
+        }
+
+        .strip-metric {
+            display: flex;
+            align-items: baseline;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+
+        .strip-metric__label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .strip-metric__val {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .strip-metric__val.normal {
+            color: var(--green);
+        }
+
+        .strip-metric__val.warning {
+            color: var(--amber);
+        }
+
+        .strip-metric__val.danger {
+            color: var(--red);
+        }
+
+        .strip-metric__val.none {
+            color: var(--text-tertiary);
+        }
+
+        .strip-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .strip-timestamp {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            font-family: var(--font-mono);
+            white-space: nowrap;
+        }
+
+        /* ─── Telemetry freshness indicator ─────────────────────────────────── */
+        .freshness-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .freshness-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .freshness-dot.fresh {
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+
+        .freshness-dot.delayed {
+            background: var(--amber);
+        }
+
+        .freshness-dot.stale {
+            background: var(--red);
+        }
+
+        .freshness-label {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+        }
+
+        .freshness-label.fresh {
+            color: var(--text-tertiary);
+        }
+
+        .freshness-label.delayed {
+            color: var(--amber);
+        }
+
+        .freshness-label.stale {
+            color: var(--red);
+        }
+
+        /* ─── Platform Navigation ────────────────────────────────────────────── */
+        .platform-nav {
+            position: sticky;
+            top: var(--strip-h);
+            z-index: 190;
+            height: var(--nav-h);
+            background: rgba(15, 15, 15, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+        }
+
+        .platform-nav__inner {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .platform-nav__inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-item {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            height: var(--nav-h);
+            position: relative;
+            transition: color 0.15s ease;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            color: var(--text-primary);
+        }
+
+        .nav-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--text-primary);
+        }
+
+        /* ─── Page Layout ────────────────────────────────────────────────────── */
+        .page-wrap {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0.75rem 1rem 2rem;
+        }
+
+        /* ─── Shared Components ──────────────────────────────────────────────── */
+        .dash-section {
+            margin-bottom: 1.35rem;
+        }
+
+        .section-head {
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.65rem;
+        }
+
+        .section-head__title {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+            letter-spacing: 0;
+            line-height: 1.25;
+            text-transform: uppercase;
+        }
+
+        .section-head__desc {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        .section-head__accent {
+            width: 2px;
+            height: 10px;
+            border-radius: 1px;
+            flex-shrink: 0;
+            align-self: center;
+        }
+
+        /* ─── High Density Grids ────────────────────────────────────────────── */
+        .dense-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.05rem;
+        }
+
+        .telemetry-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.05rem;
+        }
+
+        /* Legacy fallback for metric-row */
+        .metric-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.05rem;
+        }
+
+        .mcard {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 0.58rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.18rem;
+            transition: all 0.15s ease;
+            box-shadow: var(--shadow-sm);
+            min-height: 76px;
+            justify-content: center;
+        }
+
+        .mcard:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+        }
+
+        .mcard__label {
+            font-size: 10px;
+            font-weight: 650;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            line-height: 1.25;
+        }
+
+        .mcard__value {
+            font-family: var(--font-mono);
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.12;
+            color: var(--text-primary);
+        }
+
+        .mcard__desc {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            line-height: 1.35;
+            margin-top: 1px;
+        }
+
+        .ops-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .ops-summary-grid--tight {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .ops-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 0.62rem 0.72rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 0.16rem;
+            min-height: 80px;
+            box-shadow: var(--shadow-sm);
+            transition: background 0.15s ease, border-color 0.15s ease;
+            overflow: hidden;
+        }
+
+        .ops-card:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+        }
+
+        .ops-card.sev-normal,
+        .ops-card.sev-none {
+            border-top: 1px solid var(--border);
+        }
+
+        .ops-card.sev-warning {
+            border-top: 2px solid var(--amber);
+        }
+
+        .ops-card.sev-danger {
+            border-top: 2px solid var(--red);
+        }
+
+        .ops-card__label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ops-card__value {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.18;
+            color: var(--text-primary);
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ops-card__value.normal {
+            color: var(--green);
+        }
+
+        .ops-card__value.warning {
+            color: var(--amber);
+        }
+
+        .ops-card__value.danger {
+            color: var(--red);
+        }
+
+        .ops-card__value.none {
+            color: var(--text-tertiary);
+        }
+
+        .ops-card__sub {
+            font-size: 9px;
+            color: var(--text-tertiary);
+            line-height: 1.35;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ops-content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.35rem;
+        }
+
+        .page-wrap .ops-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.6rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .page-wrap .ops-summary-grid--tight {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .page-wrap .ops-card {
+            min-height: 80px;
+            height: auto;
+            padding: 0.62rem 0.72rem;
+            justify-content: center;
+            gap: 0.16rem;
+        }
+
+        .page-wrap .ops-card__value {
+            font-size: 15px;
+            line-height: 1.18;
+        }
+
+        .page-wrap .ops-card__sub {
+            font-size: 9px;
+            line-height: 1.35;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .table-wrap {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            background: var(--bg-card);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .data-table th {
+            padding: 0.58rem 0.8rem;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-th);
+        }
+
+        .data-table td {
+            padding: 0.44rem 0.75rem;
+            font-size: 11px;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-subtle);
+            vertical-align: middle;
+            line-height: 1.3;
+        }
+
+        .data-table tr:hover td {
+            background: var(--bg-row-hover);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* ─── Page Header ────────────────────────────────────────────────────── */
+        .page-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            margin-bottom: 1.05rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .page-header__title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0 0 0.2rem 0;
+            letter-spacing: 0;
+            line-height: 1.2;
+        }
+
+        .page-header__sub {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin: 0;
+            line-height: 1.35;
+        }
+
+        /* ─── Metric Card Severity Borders ───────────────────────────────────── */
+        .mcard small {
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--text-tertiary);
+            margin-left: 1px;
+        }
+
+        .mcard.normal {
+            border-left: 2px solid var(--green);
+            padding-left: calc(0.9rem - 2px);
+        }
+
+        .mcard.warning {
+            border-left: 2px solid var(--amber);
+            padding-left: calc(0.9rem - 2px);
+        }
+
+        .mcard.danger {
+            border-left: 2px solid var(--red);
+            padding-left: calc(0.9rem - 2px);
+        }
+
+        .mcard.none {
+            border-left: 2px solid transparent;
+        }
+
+        /* ─── Two-Column Layout ──────────────────────────────────────────────── */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+            margin-bottom: 1.35rem;
+        }
+
+        /* ─── Instrumentation Notice ─────────────────────────────────────────── */
+        .instrumentation-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 0.7rem 0.85rem;
+        }
+
+        .instrumentation-notice__icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1px;
+        }
+
+        .instrumentation-notice__icon svg {
+            opacity: 0.5;
+            width: 12px;
+            height: 12px;
+        }
+
+        .instrumentation-notice__body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .instrumentation-notice__title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 0 0 0.2rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .instrumentation-notice__desc {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .instrumentation-notice__tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 1px 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-tertiary);
+            border: 1px solid var(--border-subtle);
+            margin-top: 0.5rem;
+        }
+
+        .perf-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            padding: 0.7rem 0.85rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .perf-notice__icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-tertiary);
+        }
+
+        .perf-notice__body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .perf-notice__title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 0 0 0.25rem 0;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .perf-notice__desc {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .perf-notice__tag {
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 1px 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-tertiary);
+            border: 1px solid var(--border-subtle);
+            margin-top: 0.5rem;
+        }
+
+        /* ─── Mono Utility ───────────────────────────────────────────────────── */
+        .mono {
+            font-family: var(--font-mono);
+            font-size: 10px;
+        }
+
+        /* ─── Empty State ────────────────────────────────────────────────────── */
+        .empty-state {
+            padding: 1.1rem 0.9rem;
+            text-align: center;
+            font-size: 10px;
+            line-height: 1.4;
+            color: var(--text-tertiary);
+        }
+
+        /* ─── Responsive ─────────────────────────────────────────────────────── */
+        @media (max-width: 1200px) {
+            .dense-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+
+            .telemetry-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+
+            .ops-content-grid {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-wrap {
+                padding: 0.9rem 0.8rem 2.4rem;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.45rem;
+                margin-bottom: 1.05rem;
+                padding-bottom: 0.65rem;
+            }
+
+            .dash-section {
+                margin-bottom: 1.2rem;
+            }
+
+            .two-col {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+                margin-bottom: 1.2rem;
+            }
+
+            .health-strip {
+                height: auto;
+                padding: 0.5rem 0;
+            }
+
+            .health-strip__inner {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+
+            .strip-logo {
+                padding-right: 0.75rem;
+            }
+
+            .strip-metrics {
+                order: 3;
+                width: 100%;
+                gap: 1rem;
+                padding-top: 0.75rem;
+                border-top: 1px solid var(--border-subtle);
+            }
+
+            .strip-right {
+                order: 2;
+                margin-left: auto;
+            }
+
+            .platform-nav__inner {
+                padding: 0 0.75rem;
+                gap: 1.25rem;
+            }
+
+            .dense-grid,
+            .telemetry-grid,
+            .metric-row,
+            .ops-summary-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                gap: 0.6rem;
+            }
+
+            .ops-content-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+                margin-bottom: 1.2rem;
+            }
+
+            .section-head {
+                flex-wrap: wrap;
+                gap: 0.28rem;
+                margin-bottom: 0.55rem;
+            }
+
+            .section-head__title {
+                width: 100%;
+            }
+
+            .section-head__desc {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .health-strip__inner {
+                gap: 0.75rem;
+                padding: 0 0.75rem;
+            }
+
+            .strip-metrics {
+                gap: 1rem;
+                padding-top: 0.75rem;
+            }
+
+            .page-wrap {
+                padding: 0.85rem 0.7rem 2.35rem;
+            }
+
+            .mcard {
+                min-height: 78px;
+                padding: 0.62rem 0.65rem;
+                gap: 0.16rem;
+            }
+
+            .page-wrap .ops-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.58rem;
+                margin-bottom: 1.05rem;
+            }
+
+            .page-wrap .ops-card {
+                min-height: 76px;
+                padding: 0.56rem 0.58rem;
+                gap: 0.14rem;
+            }
+
+            .page-wrap .ops-card__label {
+                font-size: 9px;
+                line-height: 1.25;
+            }
+
+            .page-wrap .ops-card__value {
+                font-size: 14px;
+                line-height: 1.18;
+            }
+
+            .page-wrap .ops-card__sub {
+                font-size: 9px;
+                line-height: 1.3;
+            }
+
+            .mcard__label {
+                font-size: 10px;
+            }
+
+            .mcard__value {
+                font-size: 15px;
+            }
+
+            .mcard__desc {
+                font-size: 10px;
+                line-height: 1.35;
+            }
+
+            .section-head__title {
+                font-size: 13px;
+            }
+
+            .section-head__desc {
+                font-size: 10px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 0.5rem 0.55rem;
+                font-size: 10px;
+            }
+
+            .method-row,
+            .traffic-row,
+            .stat-row,
+            .queue-row,
+            .incident-row,
+            .pattern-row {
+                gap: 0.55rem;
+                padding-left: 0.65rem;
+                padding-right: 0.65rem;
+            }
+
+            .timeline-entry {
+                gap: 0.55rem;
+                padding: 0.5rem 0.65rem;
+            }
+
+            .timeline-entry__ts {
+                min-width: 48px;
+                font-size: 9px;
+            }
+
+            .corr-row {
+                gap: 0.55rem;
+                padding: 0.34rem 0;
+            }
+
+            .perf-notice,
+            .instrumentation-notice,
+            .exporter-notice {
+                gap: 0.6rem;
+                padding: 0.65rem 0.7rem;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .page-wrap .ops-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Health Strip -->
+    <header class="health-strip">
+        <div class="health-strip__inner">
+            <a href="{% url 'system_status' %}" class="strip-logo">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+                <span>Ops</span>
+            </a>
+
+            <div class="strip-metrics">
+                <div class="strip-metric">
+                    <span class="strip-metric__label">CPU</span>
+                    <span class="strip-metric__val {{ severity.cpu }}">
+                        {% if cpu_usage is not none %}{{ cpu_usage|floatformat:1 }}%{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="strip-metric">
+                    <span class="strip-metric__label">MEM</span>
+                    <span class="strip-metric__val {{ severity.memory }}">
+                        {% if memory_usage is not none %}{{ memory_usage|floatformat:1 }}%{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="strip-metric">
+                    <span class="strip-metric__label">LAT</span>
+                    <span class="strip-metric__val {{ severity.latency }}">
+                        {% if avg_response_time is not none %}{{ avg_response_time }}ms{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="strip-metric">
+                    <span class="strip-metric__label">HIT</span>
+                    <span class="strip-metric__val {{ severity.hit_rate }}">
+                        {% if redis_hit_rate is not none %}{{ redis_hit_rate|floatformat:1 }}%{% else %}--{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="strip-right">
+                <a href="{% url 'admin_dashboard' %}" style="
+                                display:inline-flex;
+                                align-items:center;
+                                gap:6px;
+                                padding:6px 12px;
+                                background:#111827;
+                                color:#fff;
+                                text-decoration:none;
+                                border-radius:8px;
+                                font-size:10px;
+                                font-weight:600;
+                                transition:all .2s ease;
+                        " onmouseover="this.style.background='#1f2937'" onmouseout="this.style.background='#111827'">
+
+                    ← Back to Dashboard
+                </a>
+                <div class="freshness-indicator" title="Telemetry fetch: {{ telemetry_fetch_ms }}ms">
+                    <span class="freshness-dot {{ telemetry_freshness|default:'fresh' }}"></span>
+                    <span class="freshness-label {{ telemetry_freshness|default:'fresh' }}">
+                        {% if telemetry_freshness == "stale" %}stale
+                        {% elif telemetry_freshness == "delayed" %}delayed
+                        {% else %}{{ last_updated }}{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Platform Navigation -->
+    <nav class="platform-nav">
+        <div class="platform-nav__inner">
+            <a href="{% url 'system_status' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'system_status' %}active{% endif %}">Overview</a>
+            <a href="{% url 'performance_dashboard' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'performance_dashboard' %}active{% endif %}">Performance</a>
+            <a href="{% url 'redis_dashboard' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'redis_dashboard' %}active{% endif %}">Redis</a>
+            <a href="{% url 'celery_dashboard' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'celery_dashboard' %}active{% endif %}">Celery</a>
+            <a href="{% url 'errors_dashboard' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'errors_dashboard' %}active{% endif %}">Errors</a>
+            <a href="{% url 'database_dashboard' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'database_dashboard' %}active{% endif %}">Database</a>
+            <a href="{% url 'ops_timeline_dashboard' %}"
+                class="nav-item {% if request.resolver_match.url_name == 'ops_timeline_dashboard' %}active{% endif %}">Timeline</a>
+        </div>
+    </nav>
+
+    <main class="page-wrap">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        // Refresh interval: 15s
+        // Prometheus scrape interval is 5s. A 15s UI refresh avoids the 5s
+        // timing race while still keeping data operationally current.
+        setTimeout(() => {
+            window.location.reload();
+        }, 15000);
+        {% block extra_js %} {% endblock %}
+    </script>
+</body>
+
+</html>

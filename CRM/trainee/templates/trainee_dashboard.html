@@ -1,0 +1,208 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/traineedashboard.css' %}">
+
+<div class="dashboard-layout">
+
+  <!-- =======================
+       LEFT MAIN CONTENT
+  ======================== -->
+  <div class="dashboard-main">
+
+    <!-- TOP CARDS -->
+    <div class="top-row">
+      <div class="card attendance-card attendance-summary-card">
+        <div class="circle-wrap">
+          <div class="circle" data-percent="{{ attendance_percent }}">
+            <span class="circle-text">{{ attendance_percent }}%</span>
+          </div>
+        </div>
+
+        <div class="attendance-summary-content">
+          <div class="attendance-summary-header">
+            <div>
+              <h4>Total Attendance</h4>
+              <p class="attendance-trend">Steady trend this month</p>
+            </div>
+            <span class="attendance-total-days">Working Days: {{ attendance.total_working }}</span>
+          </div>
+
+          <div class="attendance-kpi-list">
+            <div class="attendance-kpi-item">
+              <span class="attendance-kpi-label present">Present</span>
+              <div class="attendance-kpi-value">
+                <h3 class="counter" data-value="{{ attendance.present_days }}">{{ attendance.present_days }}</h3>
+                <span class="sub">/ {{ attendance.total_working }}</span>
+              </div>
+            </div>
+
+            <div class="attendance-kpi-item">
+              <span class="attendance-kpi-label absent">Absent</span>
+              <div class="attendance-kpi-value">
+                <h3 class="counter" data-value="{{ attendance.leaves }}">{{ attendance.leaves }}</h3>
+                <span class="sub">/ {{ attendance.total_working }}</span>
+              </div>
+            </div>
+
+            <div class="attendance-kpi-item">
+              <span class="attendance-kpi-label half">Half Day</span>
+              <div class="attendance-kpi-value">
+                <h3 class="counter" data-value="{{ attendance.half_days }}">{{ attendance.half_days }}</h3>
+                <span class="sub">/ {{ attendance.total_working }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PERFORMANCE -doughnut -->
+    <div class="card combined-card">
+
+    <!-- HEADER -->
+    <div class="combined-header">
+      <h4>Performance</h4>
+    </div>
+
+    <!-- BODY GRID -->
+    <div class="combined-body">
+
+      <!-- LEFT: CHART -->
+      <div class="combined-chart">
+        <canvas id="taskDonutChart"></canvas>
+      </div>
+
+      <!-- RIGHT: TASK STATS -->
+      <div class="combined-stats">
+
+        <div class="perf-box not-started">
+          <h3 class="counter" data-value="{{ task_not_started }}">{{ task_not_started }}</h3>
+          <p>Not Started</p>
+        </div>
+
+        <div class="perf-box progress">
+          <h3 class="counter" data-value="{{ task_inprogress }}">{{ task_inprogress }}</h3>
+          <p>In Progress</p>
+        </div>
+
+        <div class="perf-box done">
+          <h3 class="counter" data-value="{{ task_completed }}">{{ task_completed }}</h3>
+          <p>Completed</p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  </div>
+
+  <!-- =======================
+     RIGHT PANEL
+======================== -->
+<div class="right-panel">
+
+  <!-- SMART PANEL: replaces the previous Work Status / Today / Tasks / Insight cards -->
+  <section
+    class="card smart-panel is-idle"
+    id="smartPanel"
+    data-shift-start="{% if shift %}{{ shift.in_time|time:'H:i' }}{% else %}--{% endif %}"
+    data-shift-end="{% if shift %}{{ shift.out_time|time:'H:i' }}{% else %}--{% endif %}"
+    data-has-checkin="{% if live_status.in_time %}true{% else %}false{% endif %}"
+    data-in-progress="{{ task_inprogress|default:0 }}"
+    data-completed="{{ task_completed|default:0 }}"
+    data-pending="{{ task_not_started|default:0 }}"
+  >
+    <div class="smart-panel__header">
+      <div>
+        <p class="smart-panel__eyebrow">Live Overview</p>
+        <h5>Work Status</h5>
+      </div>
+      <span class="smart-panel__status-pill" id="smartPanelStatusPill">Not Started</span>
+    </div>
+
+    <div class="smart-panel__meta">
+      <div class="smart-panel__field">
+        <span class="smart-panel__label">In Time</span>
+        <strong class="smart-panel__value">{{ live_status.in_time|default:"--" }}</strong>
+      </div>
+      <div class="smart-panel__field">
+        <span class="smart-panel__label">Shift Name</span>
+        <strong class="smart-panel__value">{% if shift %}{{ shift.name }}{% else %}Not assigned{% endif %}</strong>
+      </div>
+      <div class="smart-panel__field">
+        <span class="smart-panel__label">Shift Code</span>
+        <strong class="smart-panel__value">{% if shift and shift.code %}{{ shift.code }}{% else %}--{% endif %}</strong>
+      </div>
+      <div class="smart-panel__field">
+        <span class="smart-panel__label">Timing</span>
+        <strong class="smart-panel__value">
+          {% if shift %}
+            {{ shift.in_time|time:"H:i" }} - {{ shift.out_time|time:"H:i" }}
+          {% else %}
+            --
+          {% endif %}
+        </strong>
+      </div>
+    </div>
+
+    <div class="smart-panel__section">
+      <div class="smart-panel__section-head">
+        <div>
+          <span class="smart-panel__section-label">Shift Progress</span>
+          <strong class="smart-panel__section-value" id="shiftProgressPercent">0% completed</strong>
+        </div>
+        <span class="smart-panel__countdown" id="shiftCountdown">--</span>
+      </div>
+
+      <div class="smart-panel__progress-track" aria-hidden="true">
+        <div class="smart-panel__progress-fill" id="shiftProgressBar"></div>
+      </div>
+
+      <p class="smart-panel__progress-caption" id="shiftProgressText">Syncing shift timeline...</p>
+    </div>
+
+    <div class="smart-panel__summary">
+      <div class="smart-panel__summary-item">
+        <span class="smart-panel__label">Today</span>
+        <strong class="smart-panel__value" id="smartPanelTodayStatus">
+          {% if live_status.in_time %}
+            {% if live_status.late_in and live_status.late_in != "00:00" %}
+              Late
+            {% else %}
+              On time
+            {% endif %}
+          {% else %}
+            Awaiting check-in
+          {% endif %}
+        </strong>
+        <p class="smart-panel__summary-note">{{ live_status.status|default:"No live status yet" }}</p>
+      </div>
+
+      <div class="smart-panel__summary-item">
+        <span class="smart-panel__label">Tasks</span>
+        <strong class="smart-panel__value" id="smartPanelTaskSummary">{{ task_inprogress }} in progress</strong>
+        <p class="smart-panel__summary-note">{{ task_completed }} done / {{ task_not_started }} pending</p>
+      </div>
+    </div>
+
+    <div class="smart-panel__insight">
+      <span class="smart-panel__section-label">Insight</span>
+      <p id="smartInsight">Loading your shift insight...</p>
+    </div>
+  </section>
+
+</div>
+
+</div>
+
+<!-- Chart.js CDN (NEW) loaded before dashboard JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/traineedashboard.js' %}"></script>
+
+{% endblock %}

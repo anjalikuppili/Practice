@@ -1,0 +1,323 @@
+<!-- Add Invoice Modal -->
+<div class="modal fade glass-modal" id="addInvoiceModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4">
+      <div class="modal-header invoice-modal-header">
+        <h6 class="modal-title">NEW CLIENT INVOICE</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form id="addInvoiceForm" method="POST" action="{% url 'add_invoice' %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Invoice Number</label>
+              <input type="text" name="invoice_number" class="form-control" value="Auto-generated" readonly>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Reference Number</label>
+              <input type="text" name="reference_number" class="form-control" placeholder="Reference number">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Lead Name</label>
+              <!-- Searchable Lead Dropdown -->
+              <div class="dropdown w-100" id="clientLeadDropdownWrapper">
+                <button class="form-select text-start d-flex justify-content-between align-items-center" type="button" id="clientLeadDropdownBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="height: 40px; font-size: 14px;">
+                  <span id="selectedClientLeadText" class="text-truncate" style="max-width: 95%;">-- Choose Lead --</span>
+                </button>
+                
+                <div class="dropdown-menu p-2 shadow-lg border-0 rounded-3 lead-selection-panel" aria-labelledby="clientLeadDropdownBtn" style="width: 100%; min-width: 280px; z-index: 3050;">
+                  <!-- Internal Search -->
+                  <div class="position-relative mb-2">
+                    <i class="bi bi-search position-absolute text-muted" style="left: 10px; top: 8px; font-size: 12px;"></i>
+                    <input type="text" id="clientLeadDropdownSearch" class="form-control form-control-sm ps-4 rounded-2" placeholder="Search leads..." autocomplete="off">
+                  </div>
+
+                  <!-- Scrollable Lead List -->
+                  <div class="lead-options-container" id="clientLeadOptionsList" style="max-height: 200px; overflow-y: auto;">
+                    {% for lead in leads %}
+                    {% if lead.lead_type == "client" %}
+                    <div class="lead-option-item p-2 rounded-2 mb-1" 
+                         data-id="{{ lead.id }}" 
+                         data-search="{{ lead.client_name|lower }}"
+                         style="cursor: pointer; transition: all 0.15s ease;">
+                      <div class="fw-bold" style="font-size: 13px;">{{ lead.client_name }}</div>
+                      <div class="text-muted" style="font-size: 10px;">ID: #{{ lead.id }}</div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    <div id="noClientLeadsFound" class="text-center py-3 text-muted small d-none">
+                      No matching leads found.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hidden Native Select -->
+              <select name="lead" id="leadSelect" class="visually-hidden" required>
+                <option value="">-- Choose Lead --</option>
+                {% for lead in leads %}
+                {% if lead.lead_type == "client" %}
+                <option value="{{ lead.id }}">{{ lead.client_name }}</option>
+                {% endif %}
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Client Name
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="client_name" id="clientName" class="form-control" placeholder="Client">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Client Email
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="email" name="client_email" id="clientEmail" class="form-control" placeholder="Enter Email">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Client Phone
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="client_phone" id="clientPhone" class="form-control" placeholder="Enter Number">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                City
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="branch" id="clientCity" class="form-control" placeholder="Enter Location">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Creation Date</label>
+              <input type="datetime-local" name="created_at" class="form-control" value="{{ now|date:'Y-m-d\\TH:i' }}">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Invoice Type</label>
+              <select name="invoice_type" class="form-select" required>
+                <option value="">-- Choose Invoice --</option>
+                <option value="Project">Project</option>
+                <option value="Service">Service</option>
+                <option value="Product">Product</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Select Project</label>
+              <select name="project" class="form-select" required>
+                <option value="">-- Choose Project --</option>
+                {% for proj in projects %}
+                <option value="{{ proj.id }}">{{ proj.project_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Payment Method</label>
+              <select name="payment_mode" class="form-select" required>
+                <option value="">Select Payment Method</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="Net Banking">Net Banking</option>
+                <option value="Cheque">Cheque</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Payment Status </label>
+              <select class="form-select" disabled>
+                <option value="">-- Choose Status --</option>
+                <option value="Not Paid">Not Paid</option>
+                <option value="Partly Paid">Partly Paid</option>
+                <option value="Paid">Paid</option>
+              </select>
+              <p class="text-muted small mt-1">
+                Updated automatically based on initial payment.
+              </p>
+            </div>
+
+            <div class="col-md-6" id="totalAmountBox">
+              <label class="form-label fw-semibold">Total Amount</label>
+              <input type="number" name="total_amount" step="1" class="form-control">
+            </div>
+
+            <div class="col-md-6" id="paidAmountBox">
+              <label class="form-label fw-semibold">Paid Amount</label>
+              <input type="number" name="paid_amount" step="1" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Assign Employee</label>
+              <select name="employee" class="form-select" required>
+                <option value="">-- Choose Employee --</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}">{{ emp.first_name }} {{ emp.last_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn w-100 invoice-submit-btn" id="saveInvoiceBtn">
+            <span id="saveInvoiceBtnText">Save Invoice</span>
+            <span id="saveInvoiceBtnSpinner" class="spinner-border spinner-border-sm ms-2" role="status"
+              aria-hidden="true" style="display:none;"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById('addInvoiceForm');
+    var btn = document.getElementById('saveInvoiceBtn');
+    var btnText = document.getElementById('saveInvoiceBtnText');
+    var btnSpinner = document.getElementById('saveInvoiceBtnSpinner');
+
+    if (!form || !btn) return;
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // Lock button immediately
+      btn.disabled = true;
+      btnText.textContent = 'Creating...';
+      btnSpinner.style.display = 'inline-block';
+
+      var formData = new FormData(form);
+
+      fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        redirect: 'follow',
+      })
+        .then(function (response) {
+          // If server redirected (success), follow it
+          if (response.redirected) {
+            window.location.href = response.url;
+            return;
+          }
+          // Check content type — JSON means an error response
+          var ct = response.headers.get('content-type') || '';
+          if (ct.indexOf('application/json') !== -1) {
+            return response.json().then(function (data) {
+              alert(data.error || 'Submission failed. Please try again.');
+              // Re-enable button so user can correct and retry
+              btn.disabled = false;
+              btnText.textContent = 'Save Invoice';
+              btnSpinner.style.display = 'none';
+            });
+          }
+          // Plain HTML error response — still re-enable
+          btn.disabled = false;
+          btnText.textContent = 'Save Invoice';
+          btnSpinner.style.display = 'none';
+        })
+        .catch(function () {
+          btn.disabled = false;
+          btnText.textContent = 'Save Invoice';
+          btnSpinner.style.display = 'none';
+          alert('Network error. Please try again.');
+        });
+    });
+  })();
+
+  // II. Searchable Lead Dropdown Logic
+  (function() {
+    const initClientLeadDropdown = () => {
+      const wrapper = document.getElementById('clientLeadDropdownWrapper');
+      if (!wrapper || wrapper.dataset.initialized) return;
+      wrapper.dataset.initialized = 'true';
+
+      const btn = document.getElementById('clientLeadDropdownBtn');
+      const selectedText = document.getElementById('selectedClientLeadText');
+      const searchInput = document.getElementById('clientLeadDropdownSearch');
+      const optionsList = document.getElementById('clientLeadOptionsList');
+      const nativeSelect = document.getElementById('leadSelect');
+      const noLeadsFound = document.getElementById('noClientLeadsFound');
+      const optionItems = Array.from(optionsList.querySelectorAll('.lead-option-item'));
+
+      const filterLeads = () => {
+        const query = (searchInput.value || '').toLowerCase().trim();
+        let visibleCount = 0;
+
+        optionItems.forEach(item => {
+          const itemSearch = item.getAttribute('data-search') || '';
+          const searchMatch = !query || itemSearch.indexOf(query) !== -1;
+          
+          if (searchMatch) {
+            item.classList.remove('d-none');
+            visibleCount++;
+          } else {
+            item.classList.add('d-none');
+          }
+        });
+
+        if (noLeadsFound) noLeadsFound.classList.toggle('d-none', visibleCount > 0);
+      };
+
+      optionItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const id = this.getAttribute('data-id');
+          const name = this.querySelector('.fw-bold').textContent;
+
+          if (nativeSelect) {
+            nativeSelect.value = id;
+            nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+
+          if (selectedText) selectedText.textContent = name;
+          optionItems.forEach(i => i.classList.remove('selected'));
+          this.classList.add('selected');
+
+          if (window.bootstrap && window.bootstrap.Dropdown) {
+            const inst = bootstrap.Dropdown.getOrCreateInstance(btn);
+            if (inst) inst.hide();
+          }
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener('input', filterLeads);
+
+      const modal = document.getElementById('addInvoiceModal');
+      if (modal) {
+        modal.addEventListener('hidden.bs.modal', () => {
+          if (nativeSelect) {
+            nativeSelect.value = "";
+            nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          if (selectedText) selectedText.textContent = "-- Choose Lead --";
+          if (searchInput) searchInput.value = "";
+          optionItems.forEach(i => i.classList.remove('selected'));
+          filterLeads();
+        });
+      }
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initClientLeadDropdown);
+    } else {
+      initClientLeadDropdown();
+    }
+  })();
+</script>

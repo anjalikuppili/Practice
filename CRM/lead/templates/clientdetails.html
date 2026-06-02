@@ -1,0 +1,140 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+{% block content %}
+ 
+<style>
+  body{
+    background-color: #fceaea;
+  }
+  me-4 text-muted{
+    color: white;
+  }
+</style>
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary">Lead Details</h3>
+        <a href="{% url 'leads' %}" class="btn btn-secondary">Back to Leads</a>
+    </div>
+ 
+    <div class="d-flex justify-content-center" >
+        <div class="card shadow-sm border-0 p-4" style="width: 1000px; background-color: #263238; color: white; " >
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <div class="d-flex mb-2">
+                        <div class="me-4 text-white">Name</div>
+                        <div class="me-4">:</div>
+                        <div class="fw-semibold">{{ lead.client_name|default:"-" }}</div>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <div class="me-2 text-white">Mobile</div>
+                        <div class="me-2">:</div>
+                        <div class="fw-semibold">{{ lead.client_number|default:"-" }}</div>
+                    </div>
+                   
+ 
+                    <div class="d-flex mb-2">
+                        <div class="me-2 text-white">student educational details</div>
+                        <div class="me-2">:</div>
+                        <div class="fw-semibold">{{ lead.client_educational_details|default:"-" }}</div>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <div class="me-2 text-white">Student intersted Course</div>
+                        <div class="me-2">:</div>
+                        <div class="fw-semibold">{{ lead.client_course_interested|default:"-" }}</div>
+                    </div>
+                   
+                    <div class="d-flex mb-2">
+                        <div class="me-2 text-white">graduate intersted Course</div>
+                        <div class="me-2">:</div>
+                        <div class="fw-semibold">{{ lead.grad_course_interested|default:"-" }}</div>
+                    </div>
+                
+                    <div class="d-flex mb-2">
+                        <div class="me-2 text-white">Email</div>
+                        <div class="me-2">:</div>
+                        <div class="fw-semibold">{{ lead.client_mail|default:"-" }}</div>
+                    </div>
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Lead Type</h6>
+                        <div class="me-2">:</div>
+                        <span class="fw-semibold">{{ lead.lead_type|title }}</span>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Status</h6>
+                        <div class="me-2">:</div>
+                        <span class="fw-semibold">{{ lead.status }}</span>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Priority</h6>
+                        <div class="me-2">:</div>
+                        <span class="fw-semibold">{{ lead.priority }}</span>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Source</h6>
+                        <div class="me-2">:</div>
+                        <p class="fw-semibold">{{ lead.source|default:"-" }}</p>
+                    </div>
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Assigned Employee</h6>
+                        {% if lead.employee %}
+                            <p class="fw-semibold">{{ lead.employee.first_name }} {{ lead.employee.last_name }}</p>
+                        {% else %}
+                            <span class="text-muted">Not Assigned</span>
+                        {% endif %}
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Employee Code</h6>
+                        <div class="me-2">:</div>
+                        <p class="fw-semibold">{{ lead.employee_code|default:"-" }}</p>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Project</h6>
+                        {% if lead.project %}
+                            <p class="fw-semibold">{{ lead.project.project_name }}</p>
+                        {% else %}
+                            <span class="text-muted">No Project</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">State</h6>
+                        <div class="me-2">:</div>
+                        <p class="fw-semibold">{{ lead.branch|default:"-" }}</p>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">City</h6>
+                        <div class="me-2">:</div>
+                        <p class="fw-semibold">{{ lead.city|default:"-" }}</p>
+                    </div>
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Address</h6>
+                        <div class="me-2">:</div>
+                        <p class="fw-semibold">{{ lead.contact_details|default:"No address provided" }}</p>
+                    </div>
+ 
+ 
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Created At</h6>
+                        <div class="me-2">:</div>
+                        <p class="fw-semibold">{{ lead.created_at|date:"M d, Y H:i" }} ({{ lead.created_at|timesince }} ago)</p>
+                    </div>
+                    <div class="d-flex mb-2">
+                        <h6 class="me-2 text-white">Last Updated</h6>
+                        <div class="me-2">:</div>
+                        <p class="fw-semibold">{{ lead.updated_at|date:"M d, Y H:i" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+ 

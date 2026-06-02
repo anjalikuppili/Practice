@@ -1,0 +1,528 @@
+{% extends 'base_observability.html' %}
+
+{% block title %}Performance | Observability{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── Method tag ────────────────────────────────────────────────────── */
+    .method-tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 600;
+        padding: 1px 4px;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.06);
+        color: var(--text-tertiary);
+        margin-left: 0.4rem;
+        vertical-align: middle;
+    }
+
+    /* ─── Method Analytics ──────────────────────────────────────────────── */
+    .method-list {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .method-row {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.46rem 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .method-row:last-child { border-bottom: none; }
+    .method-row:hover { background: var(--bg-row-hover); }
+    
+    .method-tag-lg {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        width: 48px;
+        text-align: center;
+        padding: 2px 0;
+        border-radius: 3px;
+        flex-shrink: 0;
+    }
+    .method-tag-lg.GET    { background: rgba(96,165,250,0.1); color: var(--blue); }
+    .method-tag-lg.POST   { background: rgba(74,222,128,0.1); color: var(--green); }
+    .method-tag-lg.PUT    { background: rgba(251,191,36,0.1); color: var(--amber); }
+    .method-tag-lg.PATCH  { background: rgba(251,191,36,0.08); color: var(--amber); }
+    .method-tag-lg.DELETE { background: rgba(248,113,113,0.1); color: var(--red); }
+    .method-tag-lg.OTHER  { background: rgba(255,255,255,0.05); color: var(--text-tertiary); }
+
+    .method-bar-wrap {
+        flex: 1;
+        height: 4px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+    .method-bar { height: 100%; border-radius: 2px; transition: width 0.3s ease; }
+    .method-bar.GET    { background: var(--blue); }
+    .method-bar.POST   { background: var(--green); }
+    .method-bar.PUT    { background: var(--amber); }
+    .method-bar.DELETE { background: var(--red); }
+
+    .method-stats { display: flex; gap: 0.65rem; flex-shrink: 0; }
+    .method-stat { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+    .method-stat.pct { color: var(--text-tertiary); font-size: 10px; }
+
+    /* ─── Traffic Intelligence ──────────────────────────────────────────── */
+    .traffic-list {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .traffic-row {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.55rem 0.85rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .traffic-row:last-child { border-bottom: none; }
+    .traffic-row:hover { background: var(--bg-row-hover); }
+    
+    .traffic-rank { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); width: 20px; flex-shrink: 0; text-align: right; }
+    .traffic-view { flex: 1; font-size: 11px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .traffic-rps { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); flex-shrink: 0; }
+
+    .endpoint-cell {
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .metric-num {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+    .severity-pill,
+    .kind-pill {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 2px 5px;
+        border-radius: 3px;
+        border: 1px solid var(--border-subtle);
+        white-space: nowrap;
+    }
+    .severity-pill.normal { color: var(--green); background: rgba(74,222,128,0.08); }
+    .severity-pill.warning { color: var(--amber); background: rgba(251,191,36,0.08); }
+    .severity-pill.danger { color: var(--red); background: rgba(248,113,113,0.08); }
+    .kind-pill { color: var(--text-tertiary); background: rgba(255,255,255,0.04); }
+    .latency-mini-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0.75rem;
+    }
+    .route-list {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .route-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        gap: 0.55rem;
+        align-items: center;
+        padding: 0.48rem 0.7rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .route-row:last-child { border-bottom: none; }
+    .route-row:hover { background: var(--bg-row-hover); }
+    .route-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 11px;
+        color: var(--text-primary);
+    }
+    .route-meta {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-tertiary);
+        white-space: nowrap;
+    }
+    @media (max-width: 768px) {
+        .endpoint-table-wrap { overflow-x: auto; }
+        .endpoint-table-wrap .data-table { min-width: 760px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Application Performance</h1>
+        <p class="page-header__sub">Latency, throughput, and endpoint diagnostics — live from Prometheus</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PHASE 1 — DIAGNOSTICS SUMMARY GRID
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-summary-grid">
+
+    <div class="ops-card sev-{{ perf_severity.avg_latency }}">
+        <span class="ops-card__label">Avg Latency</span>
+        <span class="ops-card__value {{ perf_severity.avg_latency }}">
+            {% if avg_latency is not none %}{{ avg_latency }}ms{% else %}--{% endif %}
+        </span>
+        <span class="ops-card__sub">mean duration</span>
+    </div>
+
+    <div class="ops-card sev-{{ perf_severity.p95_latency }}">
+        <span class="ops-card__label">P95 Latency</span>
+        <span class="ops-card__value {{ perf_severity.p95_latency }}">
+            {% if p95_latency is not none %}{{ p95_latency }}ms{% else %}--{% endif %}
+        </span>
+        <span class="ops-card__sub">95th percentile</span>
+    </div>
+
+    <div class="ops-card sev-{{ perf_severity.p99_latency }}">
+        <span class="ops-card__label">P99 Latency</span>
+        <span class="ops-card__value {{ perf_severity.p99_latency }}">
+            {% if p99_latency is not none %}{{ p99_latency }}ms{% else %}--{% endif %}
+        </span>
+        <span class="ops-card__sub">99th percentile</span>
+    </div>
+
+    <div class="ops-card sev-{{ perf_severity.throughput }}">
+        <span class="ops-card__label">Throughput</span>
+        <span class="ops-card__value {{ perf_severity.throughput }}">
+            {% if throughput is not none %}{{ throughput }}<small>rps</small>{% else %}--{% endif %}
+        </span>
+        <span class="ops-card__sub">req volume</span>
+    </div>
+
+    <div class="ops-card sev-{{ perf_severity.error_pct }}">
+        <span class="ops-card__label">Error %</span>
+        <span class="ops-card__value {{ perf_severity.error_pct }}">
+            {% if error_pct is not none %}{{ error_pct }}%{% else %}--{% endif %}
+        </span>
+        <span class="ops-card__sub">failure ratio</span>
+    </div>
+
+    <div class="ops-card sev-{{ perf_severity.active_requests }}">
+        <span class="ops-card__label">In-Flight</span>
+        <span class="ops-card__value {{ perf_severity.active_requests }}">{{ active_requests }}</span>
+        <span class="ops-card__sub">concurrent req</span>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     ENDPOINT PERFORMANCE LEADERBOARD
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--violet);"></div>
+        <h2 class="section-head__title">Endpoint Performance Leaderboard</h2>
+        <span class="section-head__desc">Worst routes first from crm_request_latency_seconds and crm_requests_total</span>
+    </div>
+
+    <div class="table-wrap endpoint-table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Endpoint/View</th>
+                    <th>Method</th>
+                    <th>Avg Latency</th>
+                    <th>P95 Latency</th>
+                    <th>Request Rate</th>
+                    <th>Error %</th>
+                    <th>Severity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ep in endpoint_leaderboard %}
+                <tr>
+                    <td class="endpoint-cell" title="{{ ep.view }}">{{ ep.view }}</td>
+                    <td><span class="method-tag-lg {{ ep.method }}">{{ ep.method }}</span></td>
+                    <td><span class="metric-num">{{ ep.avg_latency_ms }}ms</span></td>
+                    <td><span class="metric-num">{{ ep.p95_latency_ms }}ms</span></td>
+                    <td><span class="metric-num">{{ ep.rps }} req/s</span></td>
+                    <td><span class="metric-num">{{ ep.error_pct }}%</span></td>
+                    <td><span class="severity-pill {{ ep.severity }}">{{ ep.severity }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="empty-state">No endpoint performance data available yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PHASE 3 + 4 — METHOD ANALYTICS & TRAFFIC INTELLIGENCE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-content-grid">
+
+    <!-- Request Method Analytics -->
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--blue);"></div>
+            <h2 class="section-head__title">Request Method Analytics</h2>
+            <span class="section-head__desc">Traffic composition by HTTP verb</span>
+        </div>
+        <div class="method-list">
+            {% for m in request_methods %}
+            <div class="method-row">
+                <span class="method-tag-lg {{ m.method }}">{{ m.method }}</span>
+                <div class="method-bar-wrap">
+                    <div class="method-bar {{ m.method }}" style="width: {{ m.pct }}%;"></div>
+                </div>
+                <div class="method-stats">
+                    <span class="method-stat">{{ m.rps }} req/s</span>
+                    <span class="method-stat pct">{{ m.pct }}%</span>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">No method data available</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Traffic Intelligence -->
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--cyan);"></div>
+            <h2 class="section-head__title">Traffic Intelligence</h2>
+            <span class="section-head__desc">Busiest endpoints by request volume</span>
+        </div>
+        <div class="traffic-list">
+            {% for ep in busiest_endpoints %}
+            <div class="traffic-row">
+                <span class="traffic-rank">#{{ ep.rank }}</span>
+                <span class="traffic-view" title="{{ ep.view }}">
+                    {{ ep.view }}
+                    <span class="method-tag">{{ ep.method }}</span>
+                </span>
+                <span class="traffic-rps">{{ ep.rps }} req/s</span>
+                <span class="traffic-rps">{{ ep.avg_latency_ms }}ms avg</span>
+                <span class="severity-pill {{ ep.severity }}">{{ ep.error_pct }}%</span>
+            </div>
+            {% empty %}
+            <div class="empty-state">No traffic data available</div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     LATENCY DIAGNOSTICS
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--amber);"></div>
+        <h2 class="section-head__title">Latency Diagnostics</h2>
+        <span class="section-head__desc">P95 route intelligence and degraded endpoint detection</span>
+    </div>
+
+    <div class="latency-mini-grid">
+        <div>
+            <div class="section-head">
+                <div class="section-head__accent" style="background: var(--red);"></div>
+                <h2 class="section-head__title">Slowest P95</h2>
+            </div>
+            <div class="route-list">
+                {% for ep in latency_diagnostics.slowest %}
+                <div class="route-row">
+                    <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                    <span class="route-meta">{{ ep.p95_latency_ms }}ms p95</span>
+                    <span class="severity-pill {{ ep.severity }}">{{ ep.severity }}</span>
+                </div>
+                {% empty %}
+                <div class="empty-state">No P95 route data available</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="section-head">
+                <div class="section-head__accent" style="background: var(--green);"></div>
+                <h2 class="section-head__title">Fastest Active</h2>
+            </div>
+            <div class="route-list">
+                {% for ep in latency_diagnostics.fastest %}
+                <div class="route-row">
+                    <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                    <span class="route-meta">{{ ep.avg_latency_ms }}ms avg</span>
+                    <span class="route-meta">{{ ep.rps }} rps</span>
+                </div>
+                {% empty %}
+                <div class="empty-state">No active route data available</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="section-head">
+                <div class="section-head__accent" style="background: var(--orange);"></div>
+                <h2 class="section-head__title">Degraded Routes</h2>
+            </div>
+            <div class="route-list">
+                {% for ep in latency_diagnostics.degraded %}
+                <div class="route-row">
+                    <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                    <span class="route-meta">{{ ep.p95_latency_ms }}ms / {{ ep.error_pct }}%</span>
+                    <span class="severity-pill {{ ep.severity }}">{{ ep.severity }}</span>
+                </div>
+                {% empty %}
+                <div class="empty-state">No degraded endpoints detected</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     AJAX / API INTELLIGENCE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--emerald);"></div>
+        <h2 class="section-head__title">AJAX / API Intelligence</h2>
+        <span class="section-head__desc">High-frequency, non-GET, API-like, and polling-style routes</span>
+    </div>
+
+    <div class="route-list">
+        {% for ep in ajax_endpoints %}
+        <div class="route-row">
+            <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+            <span class="route-meta">{{ ep.rps }} rps / {{ ep.avg_latency_ms }}ms</span>
+            <span class="kind-pill">{{ ep.kind }}</span>
+        </div>
+        {% empty %}
+        <div class="empty-state">No high-frequency AJAX/API routes detected</div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     DATABASE QUERY INTELLIGENCE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--blue);"></div>
+        <h2 class="section-head__title">Database Query Intelligence</h2>
+        <span class="section-head__desc">Request-scoped SQL count, DB time, and DB-bound route detection</span>
+    </div>
+
+    <div class="latency-mini-grid">
+        <div>
+            <div class="section-head">
+                <div class="section-head__accent" style="background: var(--amber);"></div>
+                <h2 class="section-head__title">DB-Bound Routes</h2>
+            </div>
+            <div class="route-list">
+                {% for ep in db_intelligence.db_bound_routes %}
+                <div class="route-row">
+                    <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                    <span class="route-meta">{{ ep.db_time_ms }}ms / {{ ep.db_ratio_pct }}%</span>
+                    <span class="severity-pill {{ ep.severity }}">{{ ep.severity }}</span>
+                </div>
+                {% empty %}
+                <div class="empty-state">No DB-bound routes detected</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="section-head">
+                <div class="section-head__accent" style="background: var(--cyan);"></div>
+                <h2 class="section-head__title">Highest Query Count</h2>
+            </div>
+            <div class="route-list">
+                {% for ep in db_intelligence.highest_query_endpoints %}
+                <div class="route-row">
+                    <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                    <span class="route-meta">{{ ep.query_count }} queries</span>
+                    <span class="route-meta">{{ ep.db_time_ms }}ms</span>
+                </div>
+                {% empty %}
+                <div class="empty-state">No query-count data available</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="section-head">
+                <div class="section-head__accent" style="background: var(--red);"></div>
+                <h2 class="section-head__title">Highest DB Time</h2>
+            </div>
+            <div class="route-list">
+                {% for ep in db_intelligence.highest_db_time_endpoints %}
+                <div class="route-row">
+                    <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                    <span class="route-meta">{{ ep.db_time_ms }}ms db</span>
+                    <span class="severity-pill {{ ep.severity }}">{{ ep.severity }}</span>
+                </div>
+                {% empty %}
+                <div class="empty-state">No DB-time data available</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     ORM SUSPICION SIGNALS
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-content-grid">
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--orange);"></div>
+            <h2 class="section-head__title">N+1 Suspicion</h2>
+            <span class="section-head__desc">High query volume with DB-dominant request time</span>
+        </div>
+        <div class="route-list">
+            {% for ep in db_intelligence.nplus1_suspicions %}
+            <div class="route-row">
+                <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                <span class="route-meta">{{ ep.query_count }} q / {{ ep.db_ratio_pct }}%</span>
+                <span class="severity-pill {{ ep.severity }}">{{ ep.severity }}</span>
+            </div>
+            {% empty %}
+            <div class="empty-state">No N+1 suspicion signals detected</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--violet);"></div>
+            <h2 class="section-head__title">Heavy ORM Endpoints</h2>
+            <span class="section-head__desc">Requests crossing DB-heavy warning or danger thresholds</span>
+        </div>
+        <div class="route-list">
+            {% for ep in db_intelligence.heavy_orm_endpoints %}
+            <div class="route-row">
+                <span class="route-name" title="{{ ep.view }}">{{ ep.view }} <span class="method-tag">{{ ep.method }}</span></span>
+                <span class="route-meta">{{ ep.heavy_rate }} req/s</span>
+                <span class="severity-pill {{ ep.severity }}">{{ ep.severity }}</span>
+            </div>
+            {% empty %}
+            <div class="empty-state">No heavy ORM endpoints detected</div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+{% endblock %}

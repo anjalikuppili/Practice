@@ -1,0 +1,408 @@
+{% extends 'sidebar.html' %}
+{% block title %}Employees List{% endblock %}
+{% block content %}
+{% load static %} 
+
+<link rel="stylesheet" href="{% static 'css/list.css' %}?v=3">
+
+   
+{% if show_details and employee %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const empId = "{{ employee.id|default:''|escapejs }}";
+        if (empId) viewEmployee(empId);
+    });
+</script>
+{% endif %} 
+
+<div class="sh">
+    <div class="container py-3">
+
+        <!-- SEARCH BAR -->
+        <div class="search-section position-relative">
+            <div class="text-center mb-3">
+                <h4 style="
+                    display: inline-block; 
+                    font-family: 'Poppins, UI', Roboto, Helvetica, Arial, sans-serif; 
+                    font-weight: 800; 
+                    text-transform: uppercase; 
+                    letter-spacing: 3px; 
+                    color: #34495e; 
+                    border-bottom: 3px solid #3b82f6; 
+                    padding-bottom: 8px;">
+                    Employees List
+                </h4>
+            </div>           
+
+            <form method="GET" action="{% url 'employee_overall_list' %}" class="d-flex">
+                <input type="text"
+                    id="employeeSearch"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search by name, ID, department..."
+                    value="{{ search_query }}"
+                    autocomplete="off">
+            </form>
+
+            <!-- 🔽 Suggestion dropdown -->
+            <div id="suggestionBox"
+                class="list-group position-absolute w-100"
+                style="z-index:1000;"></div>
+        </div>
+
+        <!-- TABLE -->
+        <div id="employeeTableContainer">
+            <div class="table-responsive-wrapper">
+                <div class="table-responsive">
+
+                    {% if employees %}
+                    <table class="table align-middle text-center">
+                        <thead>
+                            <tr>
+                                <th>Emp Code</th>
+                                <th>Name</th>  
+                                <th>Department</th>
+<th>Role</th>
+                                <th>Email</th>
+                                <th>Job Title</th>
+                                <th>Designation</th>
+                                {% if request.user.role == "admin" %}
+                                <th>Actions</th>
+                                {% endif %}
+                            </tr>
+                        </thead>
+
+                        <tbody id="employeeTableBody">
+                            {% for employee in employees %}
+                            <tr data-emp-id="{{ employee.id }}">
+                                <td data-label="Emp Code">{{ employee.employee_code }}</td>
+                                <td data-label="Name">{{ employee.first_name }} {{ employee.last_name }}</td>
+                                <td data-label="Department">{{ employee.department }}</td>
+                                <td data-label="Role" style="font-weight:700;color:#252867;">{{ employee.role }}</td>
+                                <td data-label="Email">{{ employee.email|default:"-" }}</td>
+                                <td data-label="Job Title">{{ employee.job_title|default:"-" }}</td>
+                                <td data-label="Designation">{{ employee.designation_name|default:"-" }}</td>
+
+                                {% if request.user.role == "admin" %}
+                                <td data-label="Actions">
+                                    <div class="action-buttons d-flex justify-content-center">
+                                        <span onclick="viewEmployee('{{ employee.id }}')" title="Edit/View">
+                                            <i class="fas fa-edit edit-icon"></i>
+                                        </span>
+                                        <span onclick="resetPassword('{{ employee.id }}')" title="Reset Password">
+                                            <i class="fas fa-key" style="color:#6f42c1;font-size:18px;margin-left:10px;cursor:pointer;"></i>
+                                        </span>
+                                        <span onclick="deleteEmployee('{{ employee.id }}')" title="Delete">
+                                            <i class="fas fa-trash-alt" style="color:#dc3545;font-size:18px;margin-left:10px;cursor:pointer;"></i>
+                                        </span>
+                                    </div>
+                                </td>
+                                {% endif %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-center text-muted">No employees found.</p>
+                    {% endif %}
+
+                    <!-- PAGINATION -->
+                    <nav aria-label="Employee pagination" class="d-flex justify-content-end mt-4">
+                        <ul class="pagination custom-pagination">
+                            {% if employees.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ employees.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">&#8592;</a></li>
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">&#8592;</span></li>
+                            {% endif %}
+
+                       {% for num in page_obj.paginator.page_range %}
+                            {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                                            {{ num }}
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+
+                            {% if employees.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ employees.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">&#8594;</a></li>
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">&#8594;</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% include 'emp_details.html' %}
+
+
+ 
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.querySelector(".search-section input[name='search']");
+    const tableBody = document.getElementById("employeeTableBody");
+ 
+    if (!tableBody || !searchInput) return;
+ 
+    const noDataRow = document.createElement("tr");
+    noDataRow.id = "noDataRow";
+noDataRow.innerHTML = `<td colspan="12" class="text-center text-muted py-3">No data found</td>`;
+    noDataRow.style.display = "none";
+    tableBody.appendChild(noDataRow);
+ 
+    
+});
+ 
+// CSRF cookie
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i=0;i<cookies.length;i++){
+            const cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+ 
+// Delete employee
+async function deleteEmployee(empId) {
+    if (!empId) return alert('No employee selected');
+ 
+    const confirmDelete = confirm(`Are you sure you want to delete employee?`);
+    if (!confirmDelete) return;
+ 
+    try {
+        const resp = await fetch(`/employee/${empId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Token {{ token }}`,
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        });
+ 
+        const data = await resp.json();
+ 
+        if (data.status === 'success') {
+            alert('Employee deleted successfully');
+
+            // Remove row from table immediately using data-emp-id
+            const row = document.querySelector(`tr[data-emp-id="${empId}"]`);
+            if (row) {
+                row.remove();
+            } else {
+                // fallback: try to find by matching empId in any cell
+                const tableBody = document.getElementById('employeeTableBody');
+                const rows = Array.from(tableBody.querySelectorAll('tr')).filter(r => r.id !== 'noDataRow');
+                for (const r of rows) {
+                    if (r.innerText.includes(empId)) {
+                        r.remove();
+                        break;
+                    }
+                }
+            }
+        } else {
+            alert(data.message || 'Delete failed');
+        }
+    } catch(err) {
+        console.error(err);
+        alert('Delete failed: ' + err.message);
+    }
+}
+// Prevent Enter key from submitting search form and reloading page
+const searchForm = document.querySelector(".search-section form");
+if (searchForm) {
+    searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+    });
+}
+ 
+</script>
+<script>
+function resetPassword(empId) {
+    if (!empId) return;
+    window.location.href = `/employee/${empId}/reset-password/`;
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const searchInput = document.querySelector(".search-section input[name='search']");
+    const STORAGE_KEY = "employee_search_text";
+
+    if (!searchInput) return;
+
+    // Restore search text
+    const savedSearch = localStorage.getItem(STORAGE_KEY);
+    if (savedSearch !== null) {
+        searchInput.value = savedSearch;
+
+        // ✅ IMPORTANT: trigger filter immediately
+        searchInput.dispatchEvent(new Event("keyup"));
+    }
+
+    // Save search text on typing
+    searchInput.addEventListener("input", function () {
+        if (this.value.trim() === "") {
+            localStorage.removeItem(STORAGE_KEY);
+        } else {
+            localStorage.setItem(STORAGE_KEY, this.value);
+        }
+    });
+
+    // Clear when user clears input (x button)
+    searchInput.addEventListener("search", function () {
+        if (!this.value) {
+            localStorage.removeItem(STORAGE_KEY);
+        }
+    });
+
+    // ESC to clear
+    searchInput.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            this.value = "";
+            localStorage.removeItem(STORAGE_KEY);
+            this.dispatchEvent(new Event("keyup"));
+        }
+    });
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("employeeSearch");
+    const searchForm = document.querySelector(".search-section form");
+    const endpoint = searchForm ? searchForm.getAttribute("action") : "/employees/";
+
+    if (!input) return;
+
+    let timer = null;
+    let activeController = null;
+
+    function replaceTableFrom(html) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, "text/html");
+        const container = document.getElementById("employeeTableContainer");
+        const newContent = doc.getElementById("employeeTableContainer");
+
+        if (container && newContent) {
+            container.innerHTML = newContent.innerHTML;
+        }
+    }
+
+    function loadEmployeeTable(url) {
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+
+        return fetch(url, { signal: activeController.signal })
+            .then(res => res.text())
+            .then(replaceTableFrom)
+            .catch(err => {
+                if (err.name === "AbortError") return;
+                console.error("Search error:", err);
+            });
+    }
+
+    input.addEventListener("input", function () {
+        const query = this.value.trim();
+
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const url = `${endpoint}?search=${encodeURIComponent(query)}`;
+            loadEmployeeTable(url);
+        }, 300);
+    });
+
+    document.addEventListener("click", function (e) {
+        const link = e.target.closest("#employeeTableContainer a.page-link");
+        if (!link) return;
+
+        e.preventDefault();
+        loadEmployeeTable(link.href);
+    });
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("employeeSearch");
+    const suggestionBox = document.getElementById("suggestionBox");
+
+    if (!input || !suggestionBox) return;
+
+    let debounceTimer = null;
+    let currentQuery = "";
+    let controller = null;
+    
+    input.addEventListener("input", function () {
+        const query = this.value.trim();
+        currentQuery = query;
+        clearTimeout(debounceTimer);
+
+        if (query.length < 3) {
+            suggestionBox.innerHTML = "";
+            return;
+        }
+
+        debounceTimer = setTimeout(() => {
+            if (controller) controller.abort();
+            controller = new AbortController();
+
+            fetch(`/employee/search-api/?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+                .then(res => res.json())
+                .then(data => {
+                    if (query !== currentQuery) return; // ignore outdated response
+                    
+                    suggestionBox.innerHTML = "";
+                    if (!data.results.length) {
+                        suggestionBox.innerHTML = `<div class="list-group-item">No results</div>`;
+                        return;
+                    }
+                    data.results.forEach(emp => {
+                        const item = document.createElement("a");
+                        item.className = "list-group-item list-group-item-action";
+                        item.innerHTML = `${emp.name} (${emp.code})`;
+                        item.onclick = () => {
+                            if ("{{ request.user.role }}" === "admin") {
+                                window.location.href = `?id=${emp.id}`;
+                            }
+                        };
+                        suggestionBox.appendChild(item);
+                    });
+                })
+                .catch(err => {
+                    if (err.name === "AbortError") return;
+                    console.error("Search fetch error:", err);
+                });
+        }, 300);
+    });
+
+    // Hide dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+        if (!input.contains(e.target)) {
+            suggestionBox.innerHTML = "";
+        }
+    });
+});
+</script>
+ 
+{% endblock %}
+ 
+ 

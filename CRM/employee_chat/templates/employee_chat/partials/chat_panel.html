@@ -1,0 +1,588 @@
+{% load static %}
+<style>
+ .chat-code-block {
+    position: relative;
+    background: #0d1117;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 5px;
+
+    overflow: hidden;        /* IMPORTANT */
+}
+
+.chat-code-block code {
+    display: block;
+    overflow-x: auto;        /* SCROLL HERE */
+    overflow-y: auto;
+    max-height: 400px;
+
+    padding-top: 28px;       /* space for button */
+}
+
+.copy-code-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 5;
+}
+</style>
+<div class="chat-panel {% if no_chat %}no-chat-mode{% endif %}">
+    {% if no_chat %}
+    <div class="empty-chat-ui">
+        <div class="empty-box">
+            <div class="empty-icon">&#128172;</div>
+            <h2>Welcome to CRM Chat</h2>
+            <p>Select a person or group from the left side to start chatting.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="chat-header">
+        <button class="icon-btn mobile-menu-btn" id="sidebarToggleBtn" title="Toggle sidebar" onclick="toggleSidebarMobile()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+        </button>
+        <div class="chat-header-info">
+            <div class="chat-header-avatar">
+                {% if chat_type == "private" and chat_user %}
+                <img src="{% if chat_user.profile_image %}{{ chat_user.profile_image.url }}{% elif chat_user.image %}{{ chat_user.image.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ room_name }}" onerror="this.onerror=null;this.src='{% static 'images/default.jpg' %}';">
+                {% if chat_user.id != request.user.id %}
+                <span class="online-indicator {% if chat_user_presence.status == 'online' %}active{% elif chat_user_presence.status == 'idle' %}idle{% else %}offline{% endif %}" data-presence-dot="{{ chat_user.id }}"></span>
+                {% endif %}
+                {% else %}
+                {% if active_group_icon_url %}
+                <img src="{{ active_group_icon_url }}" alt="{{ room_name }}" onerror="this.onerror=null;this.src='{% static 'images/default.jpg' %}';">
+                {% else %}
+                <div class="group-avatar-header">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                    </svg>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="chat-header-text">
+                <h3>{{ room_name }}</h3>
+                <p class="status-text" id="chatHeaderStatus" 
+                data-default-text="{% if chat_type == 'private' and chat_user %}{% if chat_user.id == request.user.id %}Saved messages{% elif chat_user_presence.status == 'online' %}Online{% elif chat_user_presence.status == 'idle' %}Away{% elif chat_user_presence.last_seen %}Last seen recently{% else %}Offline{% endif %}{% else %}Group Chat{% endif %}" 
+                data-chat-user-id="{% if chat_type == 'private' and chat_user %}{{ chat_user.id }}{% endif %}"
+                data-presence-status="{{ chat_user_presence.status|default:'offline' }}" 
+                data-last-seen="{{ chat_user_presence.last_seen|default:'' }}">
+            </div>
+        </div>
+        <!-- inline chat message search (hidden by default) -->
+        <div id="chatMessageSearchWrap" class="chat-message-search" style="display:none;">
+            <input id="chatMessageSearch" type="search" placeholder="Search messages in this chat..." aria-label="Search messages">
+            <button type="button" class="icon-btn" aria-label="Clear chat search" onclick="clearChatMessageSearch()">&times;</button>
+        </div>
+
+        <div class="chat-header-actions">
+            <button class="icon-btn" title="Search in chat" onclick="focusChatSearch()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0" />
+                </svg>
+            </button>
+
+            <div class="more-menu-wrapper">
+                <button class="icon-btn" title="More" onclick="toggleMoreMenu(event)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M9.5 13a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0" />
+                    </svg>
+                </button>
+
+                <div id="moreDropdown" class="more-dropdown">
+                    {% if chat_type == "private" %}
+                    <button onclick="focusChatSearch()">Search in Chat</button>
+                    {% if chat_user %}
+                    <button onclick="openPrivateUserInfoModal()">User Info</button>
+                    {% endif %}
+                    {% if request.user.role == "admin" %}
+                    <button onclick="window.location.href='{% url 'archived_messages' room_key=room_key %}'">
+                        View Archived Messages
+                    </button>
+                    {% endif %}
+                    <button id="pinChatActionBtn" data-is-pinned="{% if is_chat_pinned %}1{% else %}0{% endif %}" onclick="togglePinCurrentChat()">
+                        {% if is_chat_pinned %}Unpin Chat{% else %}Pin Chat{% endif %}
+                    </button>
+                    <button onclick="clearCurrentChat()">Clear Chat</button>
+                    {% if chat_user and chat_user.id != request.user.id %}
+                    <button onclick="toggleMuteCurrentChat()">Mute Notifications</button>
+                    {% endif %}
+                    {% else %}
+                    <button onclick="openGroupInfoModal()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="menu-item-icon bi bi-person-workspace" viewBox="0 0 16 16"> <path d="M4 16s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-5.95a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/> <path d="M2 1a2 2 0 0 0-2 2v9.5A1.5 1.5 0 0 0 1.5 14h.653a5.4 5.4 0 0 1 1.066-2H1V3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v9h-2.219c.554.654.89 1.373 1.066 2h.653a1.5 1.5 0 0 0 1.5-1.5V3a2 2 0 0 0-2-2z"/> </svg> Group Info</button> 
+                    <button onclick="openGroupMembersModal()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="menu-item-icon bi bi-people-fill" viewBox="0 0 16 16"> <path d="M7 14s-1 0-1-1 1-4 5-4 5 3 5 4-1 1-1 1zm4-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5.784 6A2.24 2.24 0 0 1 5 13c0-1.355.68-2.75 1.936-3.72A6.3 6.3 0 0 0 5 9c-4 0-5 3-5 4s1 1 1 1zM4.5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5"/> </svg> View Members</button>
+                    {% if can_manage_group %}
+                    <button onclick="openEditGroupNameModal()">Edit Group Name</button>
+                    <button onclick="openEditGroupIconModal()">Change Group Icon</button>
+                    <button onclick="openAddMembersModal()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="menu-item-icon bi bi-person-plus-fill" viewBox="0 0 16 16"> <path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/> <path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5"/> </svg> Add Members</button>   
+                    {% endif %}
+                    {% if request.user.role == "admin" %}
+                    <button onclick="window.location.href='{% url 'archived_messages' room_key=room_key %}'">
+                        View Archived Messages
+                    </button>
+                    {% endif %}
+                    <button onclick="focusChatSearch()">Search in Group</button>
+                    <button id="pinChatActionBtn" data-is-pinned="{% if is_chat_pinned %}1{% else %}0{% endif %}" onclick="togglePinCurrentChat()">
+                        {% if is_chat_pinned %}Unpin Chat{% else %}Pin Chat{% endif %}
+                    </button>
+                    <button onclick="clearCurrentChat()">Clear Chat</button>
+                    <button class="danger" onclick="leaveCurrentGroup()">Leave Group</button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pinnedMessagesStrip" class="pinned-strip" {% if not pinned_messages %}hidden{% endif %}>
+        <button type="button" class="pinned-strip-main" id="activePinnedMessageBtn" onclick="openActivePinnedMessage()">
+            <span class="pinned-strip-pin" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 4h6" />
+                    <path d="M10 4v5l-2 3h8l-2-3V4" />
+                    <path d="M12 12v8" />
+                </svg>
+            </span>
+            <span class="pinned-strip-body">
+                <span class="pinned-strip-title">
+                    <span>Pinned message</span>
+                    <span id="pinnedMessagesCounter">1/1</span>
+                </span>
+                <span id="activePinnedPreview" class="pinned-strip-preview">Attachment</span>
+            </span>
+        </button>
+
+        <div class="pinned-strip-controls" id="pinnedStripControls">
+            <button type="button" class="pinned-strip-nav" id="pinnedPrevBtn" aria-label="Previous pinned message" onclick="showPreviousPinnedMessage()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m18 15-6-6-6 6" />
+                </svg>
+            </button>
+            <button type="button" class="pinned-strip-nav" id="pinnedNextBtn" aria-label="Next pinned message" onclick="showNextPinnedMessage()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
+            </button>
+        </div>
+
+        <div id="pinnedMessagesData" hidden>
+            {% for pin in pinned_messages %}
+            <button
+                type="button"
+                class="pinned-message-chip"
+                data-pinned-message-id="{{ pin.message.redis_id|default:pin.message.id }}"
+                data-pinned-preview="{{ pin.message.message|default:'Attachment'|truncatechars:120 }}"
+            >
+                {{ pin.message.message|default:"Attachment"|truncatechars:120 }}
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="selection-toolbar" id="selectionToolbar" hidden>
+        <button type="button" class="selection-icon-btn" id="cancelSelectionBtn" aria-label="Close selection">&times;</button>
+        <div class="selection-count"><span id="selectedCount">0</span> selected</div>
+        <button type="button" class="selection-delete-btn" id="bulkDeleteBtn">Delete</button>
+    </div>
+
+    <div class="chat-messages" id="chat-box" data-can-pin-messages="{% if can_pin_messages %}1{% else %}0{% endif %}">
+        {% for msg in messages %}
+        <div class="message-wrapper {% if msg.sender == request.user %}sent{% else %}received{% endif %}" id="msg-{{ msg.redis_id|default:msg.id }}" data-id="{{ msg.redis_id|default:msg.id }}" data-me="{% if msg.sender == request.user %}1{% else %}0{% endif %}" data-created-at="{{ msg.created_at|date:'c' }}" data-delivered-at="{% if msg.delivered_at %}{{ msg.delivered_at|date:'c' }}{% endif %}" data-seen-at="{% if msg.seen_at %}{{ msg.seen_at|date:'c' }}{% endif %}" data-is-deleted="{% if msg.is_deleted %}1{% else %}0{% endif %}" data-has-text="{% if msg.message %}1{% else %}0{% endif %}" data-sender-name="{{ msg.sender.get_full_name|default:msg.sender.first_name|escape }}" data-is-forwarded="{% if msg.is_forwarded %}1{% else %}0{% endif %}" data-reply-id="{% if msg.reply_to %}{{ msg.reply_to.redis_id|default:msg.reply_to.id }}{% endif %}" data-is-pinned="{% if msg.redis_id|default:msg.id in pinned_message_ids %}1{% else %}0{% endif %}">
+            {% if msg.sender != request.user %}
+            <div class="message-avatar">
+                <img src="{% if msg.sender.profile_image %}{{ msg.sender.profile_image.url }}{% elif msg.sender.image %}{{ msg.sender.image.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ msg.sender.first_name }}" onerror="this.onerror=null;this.src='{% static 'images/default.jpg' %}';">
+            </div>
+            {% endif %}
+
+            <div class="message-content">
+                {% if msg.sender != request.user %}
+                <div class="message-sender">{{ msg.sender.first_name }} {{ msg.sender.last_name }}</div>
+                {% endif %}
+
+                {% if msg.is_forwarded %}
+                <div class="forwarded-label">Forwarded</div>
+                {% endif %}
+
+                {% if msg.reply_to %}
+                <div class="message-reply-preview {% if msg.reply_to.is_deleted %}is-deleted{% endif %}" onclick="jumpToReplyMessage({{ msg.reply_to.redis_id|default:msg.reply_to.id }})" data-original-id="{{ msg.reply_to.redis_id|default:msg.reply_to.id }}">
+                    <div class="reply-author">{{ msg.reply_to.sender.get_full_name|default:msg.reply_to.sender.first_name }}</div>
+                    <div class="reply-text">
+                        {% if msg.reply_to.is_deleted %}
+                        Original message unavailable
+                        {% elif msg.reply_to.message %}
+                        {{ msg.reply_to.message|truncatechars:120 }}
+                        {% else %}
+                        Attachment
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="message-bubble{% if msg.is_deleted %} is-deleted{% endif %}{% if msg.message_type == "code" %} code-message{% endif %}" id="text-{{ msg.redis_id|default:msg.id }}">                    {% if msg.is_deleted %}
+                    <p class="deleted-text">This message was deleted</p>
+                    {% else %}
+                        {% for att in msg.attachments.all %}
+                            {% if att.file %}
+                                {% with att.file.url|lower as url %}
+                                    {% if ".jpg" in url or ".jpeg" in url or ".png" in url or ".gif" in url or ".webp" in url %}
+                                        <div class="message-image">
+                                            <img src="{{ att.file.url }}" alt="Image attachment">
+                                        </div>
+                                    {% else %}
+                                        <a href="{{ att.file.url }}" download class="message-file">
+                                            <span>{{ att.original_name }}</span>
+                                        </a>
+                                    {% endif %}
+                                {% endwith %}
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if msg.message %}
+                            {% if msg.message_type == "code" %}
+                            <pre class="chat-code-block"><button 
+                            type="button"
+                            class="copy-code-btn"
+                            data-copy-for="{{ msg.redis_id|default:msg.id }}"
+                            aria-label="Copy code"
+                            title="Copy code">
+                            <svg width="14" height="14" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            </button><code class="chat-code-content">{{ msg.message }}</code></pre>
+                            
+                            {% else %}
+                            <p class="message-text">{{ msg.message|urlize }}</p>
+                            {% endif %}
+                        {% endif %}
+                    {% endif %}
+                    <div class="message-meta">
+                        <span class="message-time">{{ msg.created_at|date:"H:i" }}</span>
+                        {% if msg.is_edited %}
+                        <span class="edited-tag">(edited)</span>
+                        {% endif %}
+
+                        {% if msg.sender == request.user and chat_type == "private" %}
+                        <span class="message-status {% if msg.is_seen %}seen{% elif msg.is_delivered %}delivered{% endif %}" id="status-{{ msg.redis_id|default:msg.id }}">
+                            {% if msg.is_seen %}
+                            &#10003;&#10003;
+                            {% elif msg.is_delivered %}
+                            &#10003;&#10003;
+                            {% else %}
+                            &#10003;
+                            {% endif %}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button class="message-menu-trigger" type="button" data-message-menu aria-label="Message actions" title="Message actions">
+                    <span>^</span>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div id="messageActionMenu" class="message-action-menu"></div>
+
+    <div id="messageInfoModal" class="popup-modal" style="display:none;">
+        <div class="popup-box message-info-box">
+            <div class="popup-header">
+                <h4>Message Info</h4>
+                <button class="close-btn" id="closeMessageInfoModal">&times;</button>
+            </div>
+            <div class="popup-body" id="messageInfoBody">
+                <div class="message-info-row"><span>Sender</span><strong id="msgInfoSender">-</strong></div>
+                <div class="message-info-row"><span>Sent</span><strong id="msgInfoSent">-</strong></div>
+                <div class="message-info-row"><span>Delivered</span><strong id="msgInfoDelivered">-</strong></div>
+                <div class="message-info-row"><span>Read</span><strong id="msgInfoSeen">-</strong></div>
+            </div>
+            <div class="popup-footer">
+                <button type="button" class="btn-cancel" id="closeMessageInfoBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    {% if chat_type == "private" and chat_user %}
+    <div id="privateUserInfoModal" class="popup-modal" style="display:none;">
+        <div class="popup-box private-user-info-box">
+            <div class="popup-header">
+                <h4>User Info</h4>
+                <button class="close-btn" type="button" onclick="closePrivateUserInfoModal()">&times;</button>
+            </div>
+            <div class="popup-body">
+                <div class="private-user-info-top">
+                    <img class="private-user-info-avatar" src="{% if chat_user.profile_image %}{{ chat_user.profile_image.url }}{% elif chat_user.image %}{{ chat_user.image.url }}{% else %}{% static 'images/default.jpg' %}{% endif %}" alt="{{ room_name }}" onerror="this.onerror=null;this.src='{% static 'images/default.jpg' %}';">
+                    <div class="private-user-info-name">{{ room_name }}</div>
+                    <div class="private-user-info-status">
+                        {% if chat_user.id == request.user.id %}
+                        Online
+                        {% elif chat_user_presence.status == "online" %}
+                        Online
+                        {% elif chat_user_presence.status == "idle" %}
+                        Away
+                        {% elif chat_user_presence.last_seen %}
+                        Last seen recently
+                        {% else %}
+                        Offline
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="message-info-row"><span>Email</span><strong>{{ chat_user.email|default:"-" }}</strong></div>
+                <div class="message-info-row"><span>Role</span><strong>{{ chat_user.role|default:"-" }}</strong></div>
+                <div class="message-info-row"><span>Department</span><strong>{{ chat_user.department|default:"-" }}</strong></div>
+                <div class="message-info-row"><span>Designation</span><strong>{% if chat_user.designation_name %}{{ chat_user.designation_name }}{% elif chat_user.designation %}{{ chat_user.designation }}{% else %}-{% endif %}</strong></div>
+                <div class="message-info-row"><span>Employee Code</span><strong>{{ chat_user.employee_code|default:"-" }}</strong></div>
+                {% if chat_user.id == request.user.id %}
+                <p class="private-user-note">This is your saved messages chat.</p>
+                {% endif %}
+            </div>
+            <div class="popup-footer">
+                <button type="button" class="btn-cancel" onclick="closePrivateUserInfoModal()">Close</button>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div id="forwardModal" class="popup-modal" style="display:none;">
+        <div class="popup-box forward-modal-box">
+            <div class="popup-header">
+                <h4>Forward Message</h4>
+                <button class="close-btn" type="button" onclick="closeForwardModal()">&times;</button>
+            </div>
+            <div class="popup-body">
+                <div class="forward-preview-label">Message</div>
+                <div class="forward-preview-text" id="forwardPreviewText">-</div>
+                <div class="forward-search-wrap">
+                    <input type="text" id="forwardSearchInput" class="group-name-input" placeholder="Search users or groups...">
+                </div>
+                <div class="forward-controls">
+                    <button type="button" class="forward-control-btn" id="forwardSelectAllBtn">Select All</button>
+                </div>
+                <div class="forward-destination-list" id="forwardDestinationList"></div>
+                <div class="forward-empty" id="forwardEmptyState" hidden>No destinations found.</div>
+            </div>
+            <div class="popup-footer forward-footer">
+                <span class="forward-selected" id="forwardSelectedCount">0 selected</span>
+                <button type="button" class="btn-cancel" onclick="closeForwardModal()">Cancel</button>
+                <button type="button" class="btn-create" id="forwardSubmitBtn">Forward</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-input">
+        <div class="reply-composer" id="replyComposer" hidden>
+            <div class="reply-composer-content">
+                <div class="reply-composer-label">Replying to <span id="replyComposerAuthor">User</span></div>
+                <div class="reply-composer-text" id="replyComposerText"></div>
+            </div>
+            <button type="button" class="reply-cancel-btn" id="cancelReplyBtn" aria-label="Cancel reply">&times;</button>
+        </div>
+
+        <div class="file-preview" id="composerFilePreview" hidden>
+            <div class="preview-content">
+                <img id="composerFilePreviewImg" alt="Selected attachment preview" hidden>
+                <span class="file-icon" id="composerFilePreviewIcon">&#128206;</span>
+                <span class="preview-name" id="composerFilePreviewName"></span>
+                <button type="button" id="composerFilePreviewRemove" aria-label="Remove attachment">&times;</button>
+            </div>
+        </div>
+
+        <div class="input-wrapper">
+            <button class="icon-btn attach-btn" onclick="document.getElementById('file-input').click()" title="Attach File">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                </svg>
+            </button>
+
+            <input type="file" id="file-input" style="display:none" onchange="sendFile()">
+
+            <button class="icon-btn emoji-btn" title="Emoji">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+                    <line x1="9" y1="9" x2="9.01" y2="9" />
+                    <line x1="15" y1="9" x2="15.01" y2="9" />
+                </svg>
+            </button>
+
+            <button class="icon-btn code-mode-btn" id="codeModeBtn" title="Toggle Code Mode" onclick="toggleCodeMode()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="16 18 22 12 16 6" />
+                    <polyline points="8 6 2 12 8 18" />
+                </svg>
+            </button>
+
+            <div class="input-field">
+                <textarea id="chat-input" placeholder="Type your message or caption..." autocomplete="off" rows="1"></textarea>
+            </div>
+
+            <button class="send-btn" onclick="sendMessage()" title="Send">&#10148;</button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div id="chatToastContainer" class="chat-toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<div id="groupModal" class="group-modal" style="display:none;">
+    <div class="group-modal-box">
+        <h4>Create New Group</h4>
+        <input type="text" id="groupName" placeholder="Group Name" class="group-name-input">
+        <label class="group-file-label" for="groupIconInput">Group Icon (optional)</label>
+        <input type="file" id="groupIconInput" class="group-file-input" accept="image/*">
+        <div id="groupIconPreviewWrap" class="group-icon-preview" hidden>
+            <img id="groupIconPreviewImg" alt="Selected group icon preview">
+        </div>
+        <div class="group-members-box">
+            {% for emp in employees %}
+            <label class="member-row">
+                <input type="checkbox" class="groupMemberCheckbox" value="{{ emp.id }}">
+                <span>{{ emp.first_name }} {{ emp.last_name }}</span>
+            </label>
+            {% endfor %}
+        </div>
+        <div class="group-modal-actions">
+            <button onclick="closeGroupModal()" class="btn-cancel">Cancel</button>
+            <button onclick="submitCreateGroup()" class="btn-create">Create</button>
+        </div>
+    </div>
+</div>
+
+<div id="editGroupNameModal" class="popup-modal" style="display:none;">
+    <div class="popup-box">
+        <div class="popup-header">
+            <h4>Edit Group Name</h4>
+            <button class="close-btn" onclick="closeEditGroupNameModal()">&times;</button>
+        </div>
+        <div class="popup-body">
+            <input type="text" id="editGroupNameInput" class="group-name-input" placeholder="Enter new group name" value="{{ room_name }}">
+        </div>
+        <div class="popup-footer">
+            <button class="btn-cancel" onclick="closeEditGroupNameModal()">Cancel</button>
+            <button class="btn-create" onclick="submitEditGroupName()">Save</button>
+        </div>
+    </div>
+</div>
+
+<div id="editGroupIconModal" class="popup-modal" style="display:none;">
+    <div class="popup-box">
+        <div class="popup-header">
+            <h4>Change Group Icon</h4>
+            <button class="close-btn" type="button" onclick="closeEditGroupIconModal()">&times;</button>
+        </div>
+        <div class="popup-body">
+            <label class="group-file-label" for="editGroupIconInput">Select New Icon</label>
+            <input type="file" id="editGroupIconInput" class="group-file-input" accept="image/*">
+            <div id="editGroupIconPreviewWrap" class="group-icon-preview" hidden>
+                <img id="editGroupIconPreviewImg" alt="Selected new group icon preview">
+            </div>
+        </div>
+        <div class="popup-footer">
+            <button class="btn-cancel" type="button" onclick="closeEditGroupIconModal()">Cancel</button>
+            <button class="btn-create" type="button" onclick="submitEditGroupIcon()">Save</button>
+        </div>
+    </div>
+</div>
+
+<div id="groupInfoModal" class="popup-modal" style="display:none;">
+    <div class="popup-box">
+        <div class="popup-header">
+            <h4>Group Info</h4>
+            <button class="close-btn" onclick="closeGroupInfoModal()">&times;</button>
+        </div>
+        <div class="popup-body">
+            <p><b>Group Name:</b> <span id="groupInfoName">{{ room_name }}</span></p>
+            <p><b>Room Key:</b> {{ room_key }}</p>
+            <p><b>Total Members:</b> <span id="groupMembersCount">{{ group_members_info|length|default:"0" }}</span></p>
+        </div>
+        <div class="popup-footer">
+            <button class="btn-cancel" onclick="closeGroupInfoModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="groupMembersModal" class="popup-modal" style="display:none;">
+    <div class="popup-box">
+        <div class="popup-header">
+            <h4>Group Members</h4>
+            <button class="close-btn" onclick="closeGroupMembersModal()">&times;</button>
+        </div>
+        <div class="popup-body scroll-box" id="groupMembersList">
+            {% for member in group_members_info %}
+            <div class="member-item" data-member-id="{{ member.user.id }}">
+                <div class="member-avatar">
+                    <img src="{{ member.avatar_url }}" onerror="this.onerror=null;this.src='{% static 'images/default.jpg' %}';">
+                </div>
+
+                <div class="member-info">
+                    <div class="member-name">{{ member.display_name }}</div>
+                    <div class="member-role">
+                        <span class="role-pill {% if member.is_creator %}creator{% elif member.is_admin %}admin{% endif %}">{{ member.role_label }}</span>
+                    </div>
+                </div>
+
+                {% if member.can_remove %}
+                <button class="btn-cancel member-remove-btn" onclick="removeGroupMember('{{ member.user.id }}')">Remove</button>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="chat-muted-note">No members found.</p>
+            {% endfor %}
+        </div>
+        <div class="popup-footer">
+            <button class="btn-cancel" onclick="closeGroupMembersModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="addMembersModal" class="popup-modal" style="display:none;">
+    <div class="popup-box">
+        <div class="popup-header">
+            <h4>Add Members</h4>
+            <button class="close-btn" onclick="closeAddMembersModal()">&times;</button>
+        </div>
+
+        <div class="popup-body scroll-box">
+            {% if chat_type != "group" %}
+            <p class="chat-muted-note">Open a group chat to add members.</p>
+            {% else %}
+                {% for emp in employees %}
+                <label class="add-member-row {% if emp.id in group_member_ids %}is-member{% endif %}" data-member-id="{{ emp.id }}">
+                    <input type="checkbox" class="addMemberCheckbox" value="{{ emp.id }}" {% if emp.id in group_member_ids %}checked disabled{% endif %}>
+                    <span>{{ emp.first_name }} {{ emp.last_name }}</span>
+                    {% if emp.id in group_member_ids %}
+                    <small class="member-hint">Already in group</small>
+                    {% endif %}
+                </label>
+                {% empty %}
+                <p class="chat-muted-note">No employees available.</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="popup-footer">
+            <button class="btn-cancel" onclick="closeAddMembersModal()">Cancel</button>
+            <button class="btn-create" onclick="submitAddMembers()">Add</button>
+        </div>
+    </div>
+</div>
+
+<div id="imagePreviewModal" class="popup-modal image-preview-modal" style="display:none;">
+    <div class="popup-box image-preview-box">
+        <div class="popup-header">
+            <h4>Image Preview</h4>
+            <button class="close-btn" onclick="closeImagePreviewModal()">&times;</button>
+        </div>
+        <div class="popup-body image-preview-body">
+            <img id="imagePreviewModalImg" src="" alt="Chat image preview">
+        </div>
+        <div class="popup-footer">
+            <button type="button" class="btn-cancel" onclick="closeImagePreviewModal()">Close</button>
+            <a id="imagePreviewDownloadBtn" class="btn-create" href="#" download target="_blank" rel="noopener">Download</a>
+        </div>
+    </div>
+</div>

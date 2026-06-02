@@ -1,0 +1,145 @@
+{% extends 'sidebar.html' %}
+{% block title %}Designations{% endblock %}
+{% block content %}
+{% load static %} 
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link rel="stylesheet" href="{% static 'css/designation.css' %}v=9">
+
+<div class="w-100 px-2 px-md-3 px-lg-4">
+
+    <h3 style="text-align: center; color: #292C47;">DESIGNATION</h3>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <span class="fw-bold">Total Designations: {{ designations|length }}</span>
+        <button class="btn" onclick="openModal()" style="background-color: #292C47; color: white;">
+            <i class="bi bi-plus"></i> Add Designation
+        </button>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered text-center align-middle custom-table">
+            <thead class="table-header">
+                <tr> 
+                    <th style="background-color: #292C47; color: white;">SL.NO</th>
+                    <th style="background-color: #292C47; color: white;">DESIGNATION NAME</th>
+                    <th style="background-color: #292C47; color: white;">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody id="designation-table-body">
+                {% for designation in designations %}
+                <tr id="row-{{ designation.id }}">
+                    <td>{{ forloop.counter }}</td>
+                    <td class="name">{{ designation.name }}</td>
+                    <td>
+                        <div class="action-buttons" style="text-align: center;">
+                            <span onclick="editDesignation('{{ designation.id }}', '{{ designation.name }}')" title="Edit">
+                                <i class="fas fa-edit" style=" color: #007bff; font-size: 18px; cursor: pointer;"></i>
+                            </span>
+                            <span onclick="deleteDesignation('{{ designation.id }}')" title="Delete">
+                                <i class="fas fa-trash-alt" style="color: #dc3545; cursor: pointer; font-size: 18px;"></i>
+                            </span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div> 
+
+
+<div class="modal fade" id="designationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered"> 
+        <div class="modal-content"> 
+            <div class="modal-header" style="background-color: #292C47; color: white;">
+                <h5 class="modal-title" id="modalTitle">Add Designation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div> 
+            <div class="modal-body"> 
+                <input type="hidden" id="designation-id">
+                <div class="mb-3">
+                    <label for="designation-name" class="form-label">Designation Name</label>
+                    <input type="text" class="form-control" id="designation-name" placeholder=" Add New Designation Here..." required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" onclick="saveDesignation()">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function openModal() {
+        if (confirm("Do you want to add a new designation?")) {
+            document.getElementById("designation-id").value = '';
+            document.getElementById("designation-name").value = '';
+            document.getElementById("modalTitle").textContent = "Add Designation";
+            var modal = new bootstrap.Modal(document.getElementById("designationModal"));
+            modal.show();
+        }
+    }
+
+    function editDesignation(id, name) {
+        if (confirm("Do you want to edit this designation?")) {
+            document.getElementById("designation-id").value = id;
+            document.getElementById("designation-name").value = name;
+            document.getElementById("modalTitle").textContent = "Edit Designation";
+            var modal = new bootstrap.Modal(document.getElementById("designationModal"));
+            modal.show();
+        }
+    }
+
+
+
+    function saveDesignation() {
+        var id = $("#designation-id").val();
+        var name = $("#designation-name").val();
+
+        if (name === '') {
+            alert("Please enter a designation name.");
+            return;
+        }
+
+        if (id) {
+            $.post(`/edit-designation/${id}/`, {name: name, csrfmiddlewaretoken: '{{ csrf_token }}'}, function(response) {
+                $("#row-" + id + " .name").text(response.name);
+                $("#designationModal").modal("hide");
+            });
+        } else {
+            // Add new designation
+            $.post("/add-designation/", {name: name, csrfmiddlewaretoken: '{{ csrf_token }}'}, function(response) {
+                var newRow = `<tr id="row-${response.id}">
+                    <td>${$("#designation-table-body tr").length + 1}</td>
+                    
+                    <td class="name">${response.name}</td>
+                    <td>
+                        <div class="action-buttons" style="text-align:center;">
+                            <span onclick="editDesignation('${response.id}', '${response.name}')" title="Edit">
+                                <i class="fas fa-edit" style="color:#007bff;font-size:18px;cursor:pointer;"></i>
+                            </span>
+                            <span onclick="deleteDesignation('${response.id}')" title="Delete">
+                                <i class="fas fa-trash-alt" style="color:#dc3545;font-size:18px;cursor:pointer;"></i>
+                            </span>
+                        </div>
+                    </td>
+                </tr>`;
+
+                $("#designation-table-body").append(newRow);
+                $("#designation-count").text(parseInt($("#designation-count").text()) + 1);
+                $("#designationModal").modal("hide");
+            });
+        }
+    }
+    function deleteDesignation(id) {
+        if (confirm("Are you sure you want to delete this designation?")) {
+            $.post(`/delete-designation/${id}/`, {csrfmiddlewaretoken: '{{ csrf_token }}'}, function(response) {
+                $("#row-" + id).remove();
+                $("#designation-count").text(parseInt($("#designation-count").text()) - 1);
+            });
+        }
+    }
+
+</script>
+{% endblock %}

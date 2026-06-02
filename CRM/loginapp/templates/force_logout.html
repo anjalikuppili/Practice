@@ -1,0 +1,192 @@
+{% extends "sidebar.html" %}
+{% block title %}Global Logout{% endblock %}
+{% block content %}
+
+{% if request.user.role|lower == "admin" %}
+{% if request.user.role|lower == "admin" %}
+<div class="container-fluid py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4">
+                <div class="card-body p-4">
+
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3 text-danger">
+                            <i class="fas fa-exclamation-triangle fa-2x"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1 fw-bold text-dark">Force Global Logout</h4>
+                            <p class="text-muted mb-0">
+                                All active sessions will be terminated immediately.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-danger">
+                        This action cannot be undone.
+                    </div>
+
+                    <form method="POST" action="{% url 'logout_all_users' %}">
+                        {% csrf_token %}
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="confirmLogout">
+                            <label class="form-check-label" for="confirmLogout">
+                                I understand the consequences.
+                            </label>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            
+                            <button type="submit" id="logoutBtn" disabled class="btn btn-danger">
+                                Logout All
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const checkbox = document.getElementById("confirmLogout");
+    const button = document.getElementById("logoutBtn");
+
+    checkbox.addEventListener("change", function () {
+        button.disabled = !this.checked;
+    });
+</script>
+{% endif %}
+
+<!-- Enhanced styles with custom animations -->
+<style>
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+    
+    @keyframes float-delayed {
+        0%, 100% { transform: translateY(0px) scale(1); }
+        50% { transform: translateY(-30px) scale(1.2); }
+    }
+    
+    @keyframes float-slow {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(-180deg); }
+    }
+    
+    @keyframes slide-in {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes slide-in-delayed {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+        20%, 40%, 60%, 80% { transform: translateX(2px); }
+    }
+    
+    .animate-float {
+        animation: float 8s ease-in-out infinite;
+    }
+    
+    .animate-float-delayed {
+        animation: float-delayed 12s ease-in-out infinite;
+    }
+    
+    .animate-float-slow {
+        animation: float-slow 15s ease-in-out infinite;
+    }
+    
+    .animate-slide-in {
+        animation: slide-in 0.8s ease-out forwards;
+    }
+    
+    .animate-slide-in-delayed {
+        opacity: 0;
+        animation: slide-in-delayed 0.8s ease-out 0.3s forwards;
+    }
+    
+    .animate-shake {
+        animation: shake 0.5s ease-in-out;
+    }
+    
+    .delay-1000 {
+        animation-delay: 1s;
+    }
+    
+    .delay-500 {
+        animation-delay: 0.5s;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("globalLogoutForm");
+        const consent = document.getElementById("globalLogoutConsent");
+        const submitBtn = document.getElementById("globalLogoutSubmit");
+        const spinner = document.getElementById("globalLogoutSpinner");
+        const submitText = document.getElementById("globalLogoutText");
+
+        if (!form || !consent || !submitBtn || !spinner || !submitText) {
+            return;
+        }
+
+        // Add ripple effect on checkbox change
+        consent.addEventListener("change", function () {
+            submitBtn.disabled = !consent.checked;
+            
+            if (consent.checked) {
+                submitBtn.classList.add("animate-pulse");
+                setTimeout(() => {
+                    submitBtn.classList.remove("animate-pulse");
+                }, 1000);
+            }
+        });
+
+        form.addEventListener("submit", function (event) {
+            if (!consent.checked) {
+                event.preventDefault();
+                
+                // Shake animation for warning
+                const warningBox = document.querySelector('.animate-shake');
+                warningBox.style.animation = 'none';
+                warningBox.offsetHeight; // Trigger reflow
+                warningBox.style.animation = 'shake 0.5s ease-in-out';
+                
+                return;
+            }
+
+            submitBtn.disabled = true;
+            consent.disabled = true;
+            spinner.classList.remove("hidden");
+            submitText.textContent = "Processing...";
+            submitBtn.setAttribute("aria-busy", "true");
+            
+            // Add success animation
+            submitBtn.classList.add("animate-pulse");
+        });
+    });
+</script>
+{% endif %}
+
+{% endblock %}

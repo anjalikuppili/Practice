@@ -1,0 +1,425 @@
+{% extends 'sidebar.html' %}
+{% block title %}Support Ticket{% endblock %}
+{% block content %}
+{% load static %}
+ 
+<link rel="stylesheet" href="{% static 'css/support_ticket.css' %}">
+ 
+<div class="container">
+ 
+  <!-- HEADER -->
+  <h1 class="page-title">SUPPORT TICKETS</h1>
+ 
+  <div class="action-row">
+  <input type="text" id="searchInput" placeholder="Search tickets..." oninput="filterTickets()">
+</div>
+
+{% if user.is_authenticated %}
+<div style="text-align:center; margin-top:20px;">
+    <button class="create-btn" onclick="window.location.href='{% url 'create_ticket' %}'">
+      + Create Ticket
+    </button>
+</div>
+{% endif %}
+ 
+  <!-- FILTERS -->
+  <div class="filters">
+    <div class="chip active" data-filter="all">All</div>
+    <div class="chip" data-filter="open">Open</div>
+    <div class="chip" data-filter="in_process">Under Process</div>
+    <div class="chip" data-filter="closed">Closed</div>
+    <div style="margin-left:auto">
+      Records found: <span id="recordCount">{{ tickets|length }}</span>
+    </div>
+  </div>
+ 
+  <!-- TICKET CARDS -->
+  <div class="ticket-list" id="ticketList">
+ 
+    {% for ticket in tickets %}
+    <div class="ticket-card"
+         id="ticket-row-{{ ticket.id }}"
+         data-status="{{ ticket.status }}">
+ 
+      <!-- TOP -->
+      <div class="ticket-top">
+        <div>
+          <h3 class="ticket-subject">{{ ticket.subject }}</h3>
+          <div class="ticket-date">
+            {{ ticket.date_created|date:"M d, Y • h:i A" }}
+          </div>
+        </div>
+ 
+        {% if user.role == 'manager' or user.role == 'admin' or ticket.assigned_to|lower == user.get_full_name|lower %}
+          <select class="status-dropdown"
+                  onchange="applyStatusColor(this); updateStatus({{ ticket.id }}, this.value)">
+            <option value="open" {% if ticket.status == 'open' %}selected{% endif %}>Open</option>
+            <option value="in_process" {% if ticket.status == 'in_process' %}selected{% endif %}>Under Process</option>
+            <option value="closed" {% if ticket.status == 'closed' %}selected{% endif %}>Closed</option>
+          </select>
+        {% else %}
+          <span class="status-pill status-{{ ticket.status }}">
+            {{ ticket.get_status_display }}
+          </span>
+        {% endif %}
+      </div>
+ 
+      <!-- BODY -->
+      <div class="ticket-body">
+        <div class="ticket-meta">
+          <span><strong>Category:</strong> {{ ticket.get_category_display }}</span>
+          <span><strong>Priority:</strong> {{ ticket.get_priority_display }}</span>
+        </div>
+ 
+        <div class="ticket-user">
+          <strong>{{ ticket.created_by_name }}</strong><br>
+          <small>
+            {{ ticket.created_by_email }}
+            {% if ticket.created_by_phone %} • {{ ticket.created_by_phone }}{% endif %}
+          </small>
+        </div>
+      </div>
+ 
+      <!-- FOOTER -->
+      <div class="ticket-footer">
+        <button class="view-btn" onclick="openModal({{ ticket.id }})">
+          <i class="fas fa-eye"></i> View Details
+        </button>
+      </div>
+ 
+    </div>
+    {% empty %}
+      <p style="text-align:center;color:#666">No tickets found.</p>
+    {% endfor %}
+ 
+  </div>
+</div>
+ 
+<!-- MODAL (UNCHANGED – YOUR ORIGINAL WORKING MODAL) -->
+{% include "support_ticket_modal.html" %}
+ 
+<script>
+/* ==========================
+   HELPERS
+========================== */
+function cards() {
+  return document.querySelectorAll(".ticket-card");
+}
+ 
+/* ==========================
+   STATUS COLOR
+========================== */
+function applyStatusColor(select) {
+  select.classList.remove("status-open", "status-in_process", "status-closed");
+  select.classList.add("status-" + select.value);
+}
+ 
+document.querySelectorAll(".status-dropdown").forEach(applyStatusColor);
+ 
+/* ==========================
+   UPDATE STATUS
+========================== */
+function updateStatus(ticketId, status) {
+  fetch(`/update_ticket_status/${ticketId}/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": "{{ csrf_token }}"
+    },
+    body: JSON.stringify({ status })
+  })
+  .then(res => res.json())
+  .then(data => {
+    const card = document.getElementById(`ticket-row-${ticketId}`);
+    if (!card) return;
+ 
+    const newStatus = data.value || status;
+ 
+    /* 🔥 THIS FIXES FILTERING */
+    card.dataset.status = newStatus;
+ 
+    /* Update dropdown */
+    const dropdown = card.querySelector(".status-dropdown");
+    if (dropdown) {
+      dropdown.value = newStatus;
+      applyStatusColor(dropdown);
+    }
+ 
+    /* Update pill (if exists) */
+    const pill = card.querySelector(".status-pill");
+    if (pill) {
+      pill.textContent =
+        newStatus === "in_process" ? "Under Process" : newStatus;
+      pill.className = "status-pill status-" + newStatus;
+    }
+  })
+  .catch(() => alert("Failed to update status"));
+}/* ==========================
+   FILTER CHIPS
+========================== */
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+ 
+    const filter = chip.dataset.filter;
+    let count = 0;
+ 
+    cards().forEach(card => {
+      if (filter === "all" || card.dataset.status === filter) {
+        card.style.display = "";
+        count++;
+      } else {
+        card.style.display = "none";
+      }
+    });
+ 
+    document.getElementById("recordCount").textContent = count;
+  });
+});
+ 
+/* ==========================
+   SEARCH
+========================== */
+function filterTickets() {
+  const q = document.getElementById("searchInput").value.toLowerCase();
+  let count = 0;
+ 
+  cards().forEach(card => {
+    if (card.innerText.toLowerCase().includes(q)) {
+      card.style.display = "";
+      count++;
+    } else {
+      card.style.display = "none";
+    }
+  });
+ 
+  document.getElementById("recordCount").textContent = count;
+}
+</script>
+ 
+<script>
+function openModal(ticketId) {
+  fetch(`/summary/${ticketId}/`)
+    .then(res => res.json())
+    .then(data => {
+ 
+      document.getElementById("ticketSubject").textContent = data.subject;
+      document.getElementById("ticketId").textContent = "#" + data.id;
+      document.getElementById("dateCreated").textContent = "Created: " + data.date_created;
+      document.getElementById("lastUpdated").textContent = "Updated: " + data.last_updated;
+ 
+      // Status badge
+      const statusBadge = document.getElementById("statusBadge");
+      statusBadge.textContent =
+        data.status === "in_process" ? "Under Process" : data.status;
+      statusBadge.className = "status-pill status-" + data.status;
+ 
+      // Priority badge
+      const priorityBadge = document.getElementById("priorityBadge");
+      priorityBadge.textContent = data.priority;
+      priorityBadge.className = "badge badge-" + data.priority;
+ 
+      // Info
+      document.getElementById("category").textContent = data.category_display || "-";
+      document.getElementById("createdBy").textContent = data.created_by_name || "-";
+      document.getElementById("contact").textContent =
+        [data.created_by_email, data.created_by_phone].filter(Boolean).join(" • ") || "-";
+      document.getElementById("assignedTo").textContent = data.assigned_to || "-";
+      document.getElementById("department").textContent = data.department || "-";
+      document.getElementById("location").textContent = data.location || "-";
+      document.getElementById("fullDetails").textContent = data.details || "";
+ 
+      // Media
+      const media = document.getElementById("ticketMedia");
+      const actions = document.getElementById("mediaActions");
+      media.innerHTML = "";
+      actions.innerHTML = "";
+ 
+      if (data.documents_url) {
+        if (/\.(jpg|jpeg|png|gif|webp)$/i.test(data.documents_url)) {
+          const img = document.createElement("img");
+          img.src = data.documents_url;
+          img.style.width = "100%";
+          img.style.objectFit = "contain";
+          media.appendChild(img);
+        } else {
+          media.textContent = "Attachment available";
+        }
+ 
+        const link = document.createElement("a");
+        link.href = data.documents_url;
+        link.target = "_blank";
+        link.className = "action-btn";
+        link.textContent = "Open Attachment";
+        actions.appendChild(link);
+      } else {
+        media.textContent = "No attachment";
+      }
+ 
+      document.getElementById("summaryModal").style.display = "flex";
+    })
+    .catch(() => alert("Failed to load ticket details"));
+}
+ 
+function closeModal() {
+  document.getElementById("summaryModal").style.display = "none";
+}
+ 
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".status-dropdown").forEach(applyStatusColor);
+});
+</script>
+ 
+ 
+<script>
+/* =========================
+   OPEN MODAL
+========================= */
+function openModal(ticketId) {
+  fetch(`/summary/${ticketId}/`)
+    .then(res => res.json())
+    .then(data => {
+ 
+      /* ---------- BASIC INFO ---------- */
+      document.getElementById("ticketSubject").textContent = data.subject || "-";
+      document.getElementById("ticketId").textContent = "#" + data.id;
+      document.getElementById("dateCreated").textContent = "Created: " + data.date_created;
+      document.getElementById("lastUpdated").textContent = "Updated: " + data.last_updated;
+ 
+      /* ---------- STATUS BADGE ---------- */
+      const statusBadge = document.getElementById("statusBadge");
+      const statusText = data.status === "in_process" ? "Under Process" : data.status;
+      statusBadge.textContent = statusText;
+      statusBadge.className = "status-pill status-" + data.status;
+ 
+      /* ---------- PRIORITY BADGE ---------- */
+      const priorityBadge = document.getElementById("priorityBadge");
+      priorityBadge.textContent = data.priority;
+      priorityBadge.className = "badge badge-" + data.priority;
+ 
+      /* ---------- INFO GRID ---------- */
+      document.getElementById("category").textContent = data.category_display || "-";
+      document.getElementById("createdBy").textContent = data.created_by_name || "-";
+      document.getElementById("contact").textContent =
+        [data.created_by_email, data.created_by_phone].filter(Boolean).join(" • ") || "-";
+      document.getElementById("assignedTo").textContent = data.assigned_to || "-";
+      document.getElementById("department").textContent = data.department || "-";
+      document.getElementById("location").textContent = data.location || "-";
+      document.getElementById("fullDetails").textContent = data.details || "";
+ 
+      /* ---------- MEDIA ---------- */
+      const media = document.getElementById("ticketMedia");
+      const mediaActions = document.getElementById("mediaActions");
+      media.innerHTML = "";
+      mediaActions.innerHTML = "";
+ 
+      if (data.documents_url) {
+
+  const wrapper = document.createElement("div");
+  wrapper.style.display = "flex";
+  wrapper.style.flexDirection = "column";
+  wrapper.style.alignItems = "center";
+  wrapper.style.gap = "10px";
+
+  if (/\.(jpg|jpeg|png|gif|webp)$/i.test(data.documents_url)) {
+    const img = document.createElement("img");
+    img.src = data.documents_url;
+    img.style.width = "100%";
+    img.style.objectFit = "contain";
+    wrapper.appendChild(img);
+  } else {
+    const text = document.createElement("div");
+    text.textContent = "Attachment uploaded";
+    wrapper.appendChild(text);
+  }
+
+  const openBtn = document.createElement("a");
+  openBtn.href = data.documents_url;
+  openBtn.target = "_blank";
+  openBtn.className = "action-btn";
+  openBtn.textContent = "Open Attachment";
+
+  wrapper.appendChild(openBtn);
+
+  media.innerHTML = "";
+  media.appendChild(wrapper);
+
+} else {
+  media.innerHTML = "<div>No attachment</div>";
+}
+      /* ---------- QUICK ACTIONS ---------- */
+      const callBtn = document.getElementById("callBtn");
+      const emailBtn = document.getElementById("emailBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const copyBtn = document.getElementById("copyLinkBtn");
+ 
+      // Call
+      if (data.created_by_phone) {
+        callBtn.style.display = "";
+        callBtn.onclick = () => window.location.href = `tel:${data.created_by_phone}`;
+      } else {
+        callBtn.style.display = "none";
+      }
+ 
+      // Email
+      if (data.created_by_email) {
+        emailBtn.style.display = "";
+        emailBtn.onclick = () =>
+          window.location.href = `mailto:${data.created_by_email}?subject=Re: ${encodeURIComponent(data.subject)}`;
+      } else {
+        emailBtn.style.display = "none";
+      }
+ 
+      // Download
+      if (data.documents_url) {
+        downloadBtn.style.display = "";
+        downloadBtn.href = data.documents_url;
+      } else {
+        downloadBtn.style.display = "none";
+      }
+ 
+      // ✅ COPY TICKET LINK (FIXED)
+      copyBtn.onclick = () => {
+        const link = `${window.location.origin}/tickets/${data.id}/`;
+        navigator.clipboard.writeText(link)
+          .then(() => {
+            copyBtn.textContent = "Copied!";
+            setTimeout(() => copyBtn.textContent = "Copy Ticket Link", 1500);
+          })
+          .catch(() => alert("Failed to copy link"));
+      };
+ 
+      /* ---------- SHOW MODAL ---------- */
+      document.getElementById("summaryModal").style.display = "flex";
+    })
+    .catch(() => alert("Failed to load ticket details"));
+}
+ 
+/* =========================
+   CLOSE MODAL
+========================= */
+function closeModal() {
+  document.getElementById("summaryModal").style.display = "none";
+}
+ 
+/* Close on outside click */
+window.addEventListener("click", function (e) {
+  const modal = document.getElementById("summaryModal");
+  const content = document.getElementById("modalContent");
+ 
+  if (modal.style.display === "flex" && !content.contains(e.target)) {
+    closeModal();
+  }
+});
+</script>
+<script>
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+</script>
+ 
+ 
+{% endblock %}

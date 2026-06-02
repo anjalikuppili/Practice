@@ -1,0 +1,356 @@
+{% extends "sidebar.html" %}
+{% block title %}My Tasks{% endblock %}
+{% block content %}
+{% load static %}
+<link href="{% static 'css/telecaller.css' %}" rel="stylesheet">
+
+
+<div class="container mt-2">
+    <div class="task-toolbar mb-3">
+        <div class="task-title">
+            <h5><strong>TASK DETAILS</strong></h5>
+        </div>
+
+        <div class="task-actions">
+            <!-- Search -->
+            <div class="search-box-modern">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput"
+                    placeholder="Search tasks...">
+            </div>
+            <!-- Calendar -->
+            <form method="get"
+                action="{% url 'telecaller_tasks' %}"
+                id="calendarForm"
+                class="calendar-box">
+                
+                <input type="month"
+                    name="month"
+                    id="calendarinput"
+                    value="{{ selected_month }}">
+                <i class="bi bi-calendar-event calendar-icon" id="calendarIcon"></i>
+            </form>
+
+        </div>
+
+    </div>   
+    <div class="table-responsive">
+        <table id="telecallerTable" class="table table-hover table-bordered">
+            <thead class="table-header text-center" >
+                <tr>
+                    <th>SI.NO</th>
+                    <th>TASK</th>
+                    <th>ST.DATE</th>
+                    <th>DUE DATE</th>
+                    <th>PRIORITY</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr> 
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr class="
+                    {% if task.priority == 'High' %}
+                        priority-row-high
+                    {% elif task.priority == 'Medium' %}
+                        priority-row-medium
+                    {% else %}
+                        priority-row-low
+                    {% endif %}
+                ">
+                    <td class="td-id">{{ forloop.counter }}</td>
+                    <td class="td-task">
+                        <small class="mobile-task-count">Task {{ forloop.counter }}</small>
+                        {{ task.telecallertask_title }}
+                    </td>
+                    <td class="td-start">
+                        <span>{{ task.start_date|date:'d-m-Y' }}</span>
+                    </td>
+                    <td class="td-due">
+                        <span>{{ task.due_date|date:'d-m-Y' }}</span>
+                    </td>
+
+                    <td class="td-priority">
+                        {% if task.priority == "High" %}
+                            <span class="priority-badge priority-high">High</span>
+
+                        {% elif task.priority == "Medium" %}
+                            <span class="priority-badge priority-medium">Medium</span>
+
+                        {% else %}
+                            <span class="priority-badge priority-low">Low</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="td-status">    
+                        <span>
+                        <form method="POST" action="{% url 'update_telecaller_review' task.id %}">
+                            {% csrf_token %}
+                            <select name="telecaller_review"
+                                class="form-select form-select-sm review-dropdown
+                                {% if task.telecaller_review == 'Not Started' %}status-notstarted{% endif %}
+                                {% if task.telecaller_review == 'Inprogress' %}status-inprogress{% endif %}
+                                {% if task.telecaller_review == 'Completed' %}status-completed{% endif %}"
+                                onchange="changeReviewColor(this); this.form.submit();">
+
+
+                                {% for key,label in review_choices %}
+                                    <option value="{{ key }}"
+                                        {% if task.telecaller_review == key %}selected{% endif %}>
+                                        {{ label }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                        </span>
+                    </td>
+
+
+                    <td class="td-action">
+                        <div class="dropdown">
+
+                            <!-- 3 DOT ICON -->
+                            <div class="action-dot-btn" data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </div>
+
+                            <!-- DROPDOWN MENU -->
+                            <ul class="dropdown-menu dropdown-menu-end">
+
+                                <!-- VIEW -->
+                                <li>
+                                    <a class="dropdown-item"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#taskViewModal"
+                                    onclick="viewTask(
+                                            '{{ task.telecallertask_title|escapejs }}',
+                                            '{{ task.project|default:"-"|escapejs }}',
+                                            '{{ task.start_date|default:"-"|escapejs }}',
+                                            '{{ task.due_date|default:"-"|escapejs }}',
+                                            '{{ task.priority|escapejs }}',
+                                            '{{ task.remarks|default:"No description"|escapejs }}',
+                                            {% if task.file_upload %}
+                                                '{{ task.file_upload.url }}'
+                                            {% else %}
+                                                ''
+                                            {% endif %},
+                                            '{{ task.created_at|date:"d M Y, h:i A"|escapejs }}'
+                                    )">
+                                        👁 View Details
+                                    </a>
+                                </li>
+
+                                {% if request.user.role|lower == "admin" or request.user.role|lower == "manager" %}
+                                <!-- DELETE -->
+                                <li>
+                                    <form method="POST"
+                                        action="{% url 'delete_trainee_task' task.id %}"
+                                        class="m-0">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            🗑 Delete
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endif %}
+
+                            </ul>
+                        </div>
+                    </td>
+                </tr> 
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">
+                        No tasks assigned yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<div id="telecallerPagination" class="d-flex justify-content-center mt-3"></div>
+
+<!--Task View modal-->
+
+<div class="modal fade" id="taskViewModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+        <div class="modal-header" style="background:#292C47;color:white;">
+            <h5 class="modal-title">Assigned Task Details <br>     
+                                <small style="
+                                font-size:11px;
+                                background:#a3a7ae;
+                                padding:3px 8px;
+                                border-radius:6px;
+                                margin-left:8px;
+                                color:#0b0b0b;">
+                                Created: <span id="vCreatedAt"></span>
+                            </small>
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+
+        <div class="modal-body">
+            <table class="table table-sm">
+                <tr><th>Task Title</th><td id="vTask"></td></tr>
+                <tr><th>Project</th><td id="vProject"></td></tr>
+                <tr><th>Start Date</th><td id="vStart"></td></tr>
+                <tr><th>Due Date</th><td id="vDue"></td></tr>
+                <tr><th>Priority</th><td id="vPriority"></td></tr>
+                <tr><th>Remarks</th><td id="vRemarks"></td></tr>
+                <tr><th>Attachment</th><td id="vFile"></td></tr>
+            </table>
+        </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+function viewTask(title, project, start, due, priority, remarks, fileUrl,createdAt) {
+    document.getElementById("vTask").innerText = title;
+    document.getElementById("vProject").innerText = project;
+    document.getElementById("vStart").innerText = start;
+    document.getElementById("vDue").innerText = due;
+    document.getElementById("vPriority").innerText = priority;
+    document.getElementById("vRemarks").innerText = remarks;
+    const fileCell = document.getElementById("vFile");
+    if (fileUrl) {
+        fileCell.innerHTML = `
+            <a href="${fileUrl}" target="_blank" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-paperclip"></i> View / Download
+            </a>`;
+    } else {
+        fileCell.innerHTML = `<span class="text-muted">No File Uploaded</span>`;
+    }
+    document.getElementById("vCreatedAt").innerText = createdAt;
+}
+</script>
+<script>
+function changeReviewColor(select){
+
+    select.classList.remove(
+        "status-notstarted",
+        "status-inprogress",
+        "status-completed"
+    );
+
+    if(select.value === "Not Started"){
+        select.classList.add("status-notstarted");
+    }
+    else if(select.value === "Inprogress"){
+        select.classList.add("status-inprogress");
+    }
+    else if(select.value === "Completed"){
+        select.classList.add("status-completed");
+    }
+}
+
+
+
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const calendarIcon = document.getElementById("calendarIcon");
+    const calendarInput = document.getElementById("calendarinput");
+
+    // open the month picker when clicking icon
+    calendarIcon.addEventListener("click", function() {
+        if (calendarInput.showPicker) {
+            calendarInput.showPicker(); 
+        } else {
+            calendarInput.click();   
+        }
+    });
+
+    // auto-submit form on change
+    calendarInput.addEventListener("change", function() {
+        document.getElementById("calendarForm").submit();
+    });
+});
+
+</script>
+<script> 
+//----------------------------------------PAGINATION SETUP --------------
+const rowsPerPage = 2;
+let currentPage = 1; 
+
+const table = document.getElementById("telecallerTable");
+const rows = Array.from(table.querySelectorAll("tbody tr"));
+const searchInput = document.getElementById("searchInput");
+
+let filteredRows = [...rows];
+
+function filterTable() {
+    const query = searchInput.value.toLowerCase();
+
+    filteredRows = rows.filter(row =>
+        row.innerText.toLowerCase().includes(query)
+    );
+
+    currentPage = 1;
+    renderTable();
+}
+
+function renderTable() {
+    const tbody = table.querySelector("tbody");
+    tbody.innerHTML = "";
+
+    const start = (currentPage - 1) * rowsPerPage;
+    const paginatedRows = filteredRows.slice(start, start + rowsPerPage);
+
+    if (paginatedRows.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; color:blue; font-weight:bold;">
+                    No tasks found
+                </td>
+            </tr>
+        `;
+    } else {
+        paginatedRows.forEach(row => tbody.appendChild(row));
+    }
+
+    renderPagination();
+}
+
+function renderPagination() {
+    let totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+    const container = document.getElementById("telecallerPagination");
+
+    container.innerHTML = "";
+
+    if (totalPages <= 1) return;
+
+    if (currentPage > 1) {
+        container.innerHTML += `<button class="btn btn-sm btn-light me-1" onclick="changePage(${currentPage - 1})">Prev</button>`;
+    }
+
+    for (let i = 1; i <= totalPages; i++) {
+        container.innerHTML += `
+            <button class="btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-light'} me-1"
+                onclick="changePage(${i})">${i}</button>
+        `;
+    }
+
+    if (currentPage < totalPages) {
+        container.innerHTML += `<button class="btn btn-sm btn-light" onclick="changePage(${currentPage + 1})">Next</button>`;
+    }
+}
+
+function changePage(page) {
+    currentPage = page;
+    renderTable();
+}
+
+searchInput.addEventListener("keyup", filterTable);
+
+renderTable();
+//----------------------------------------END PAGINATION SETUP --------------
+
+</script>
+{% endblock %}

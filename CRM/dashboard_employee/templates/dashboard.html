@@ -1,0 +1,491 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+
+{% block title %} Admin Dashboard {% endblock %}
+  
+{% block extra_head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+    as="style">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"
+    media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{% static 'css/dashboard_emp.css' %}?v=8">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard dashboard-admin">
+    <div class="container-fluid dashboard-shell">
+        <header class="dashboard-hero">
+            <div class="dashboard-hero-copy">
+                <span class="dashboard-eyebrow">Operations Overview</span>
+                <h1 class="dashboard-title">Workforce, tasks, and service performance at a glance</h1>
+                <p class="dashboard-subtitle">
+                    Track attendance, task delivery, approvals, and support activity from one focused workspace.
+                </p>
+            </div>
+
+            <div class="dashboard-actions">
+                {% if request.user.role and request.user.role|lower == "admin" %}
+                <a href="{% url 'logout_all_users' %}" class="add-employee-btn add-employee-btn-danger" role="button">
+                    <i class="fas fa-power-off"></i>
+                    <span>Global Logout</span>
+                </a>
+                {% endif %}
+
+                <a href="{% url 'add_employee' %}" class="add-employee-btn" role="button" aria-pressed="true">
+                    <i class="fas fa-plus"></i>
+                    <span>Add New Employee</span>
+                </a>
+            </div>
+        </header>
+
+        <section class="dashboard-section">
+            <div class="row g-4">
+                <div class="col-sm-6 col-xl-4 col-xxl-2">
+                    <a href="{% url 'detailsview' %}?type=all" class="card blue-bg metric-card metric-card-link">
+                        <div class="stats-card">
+                            <div class="metric-topline">
+                                <span class="metric-icon">
+                                    <i class="fas fa-users"></i>
+                                </span>
+                                <div class="metric-copy">
+                                    <div class="card-title">Total Employees</div>
+                                </div>
+                            </div>
+                            <div class="number">{{ count }}</div>
+                            <div class="metric-meta">Directory overview</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-4 col-xxl-2">
+                    <a href="{% url 'detailsview' %}?type=present" class="card green-bg metric-card metric-card-link">
+                        <div class="stats-card">
+                            <div class="metric-topline">
+                                <span class="metric-icon">
+                                    <i class="fas fa-user-check"></i>
+                                </span>
+                                <div class="metric-copy">
+                                    <div class="card-title">Total Present</div>
+                                </div>
+                            </div>
+                            <div class="number">{{ present_count }}</div>
+                            <div class="metric-meta">Checked in today</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-4 col-xxl-2">
+                    <a href="{% url 'detailsview' %}?type=absent" class="card red-bg metric-card metric-card-link">
+                        <div class="stats-card">
+                            <div class="metric-topline">
+                                <span class="metric-icon">
+                                    <i class="fas fa-user-times"></i>
+                                </span>
+                                <div class="metric-copy">
+                                    <div class="card-title">Total Absent</div>
+                                </div>
+                            </div>
+                            <div class="number">{{ absent_count }}</div>
+                            <div class="metric-meta">Attendance exceptions</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-4 col-xxl-2">
+                    <a href="{% url 'detailsview' %}?type=late" class="card orange-bg metric-card metric-card-link">
+                        <div class="stats-card">
+                            <div class="metric-topline">
+                                <span class="metric-icon">
+                                    <i class="fas fa-user-clock"></i>
+                                </span>
+                                <div class="metric-copy">
+                                    <div class="card-title">Total Late</div>
+                                </div>
+                            </div>
+                            <div class="number">{{ late_count }}</div>
+                            <div class="metric-meta">Late arrivals today</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-4 col-xxl-2">
+                    <a href="{% url 'ticket_list' %}" class="card brown-bg metric-card metric-card-link">
+                        <div class="stats-card">
+                            <div class="metric-topline">
+                                <span class="metric-icon">
+                                    <i class="fas fa-ticket-alt"></i>
+                                </span>
+                                <div class="metric-copy">
+                                    <div class="card-title">Support Tickets</div>
+                                </div>
+                            </div>
+                            <div class="number">{{ total_tickets }}</div>
+                            <div class="metric-meta">Active service queue</div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-sm-6 col-xl-4 col-xxl-2">
+                    <a href="{% url 'leads' %}" class="card purple-bg metric-card metric-card-link">
+                        <div class="stats-card">
+                            <div class="metric-topline">
+                                <span class="metric-icon">
+                                    <i class="fas fa-funnel-dollar"></i>
+                                </span>
+                                <div class="metric-copy">
+                                    <div class="card-title">Total Leads</div>
+                                </div>
+                            </div>
+                            <div class="number">{{ total_leads }}</div>
+                            <div class="metric-meta">Pipeline coverage</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="row g-4">
+                <div class="col-12 col-xl-5">
+                    <div class="stats-panel dashboard-surface">
+                        <div class="section-heading">
+                            <span class="section-eyebrow">Productivity Snapshot</span>
+                            <h5>Task Completion</h5>
+                            <p>See the current workload mix across total, pending, and completed tasks.</p>
+                        </div>
+
+                        <div class="task-panel-layout">
+                            <div class="donut-chart">
+                                <canvas id="taskChart"></canvas>
+                            </div>
+
+                            <div class="task-legend">
+                                <div class="legend-item">
+                                    <span class="legend-color legend-color-total"></span>
+                                    <span>Total Tasks <strong>{{ total_tasks }}</strong></span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color legend-color-pending"></span>
+                                    <span>Pending <strong>{{ pending }}</strong></span>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-color legend-color-completed"></span>
+                                    <span>Completed <strong>{{ completed }}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-7">
+                    <div class="stats-panel dashboard-surface">
+                        <div class="section-heading">
+                            <span class="section-eyebrow">Celebrations</span>
+                            <h5>Upcoming Birthdays</h5>
+                            <p>Never miss celebrating your team 🎉</p>
+                        </div>
+
+                        <div class="birthday-list">
+                            {% for emp in upcoming_birthdays %}
+                            <div class="birthday-item d-flex align-items-center justify-content-between 
+                                {% if emp.days_left == 0 %}today-row{% endif %}">
+
+                                <!-- LEFT -->
+                                <div class="d-flex align-items-center">
+
+                                    <img src="{% if emp.profile_image %}
+                                            {{ emp.profile_image.url }}
+                                        {% elif emp.image %}
+                                            {{ emp.image.url }}
+                                        {% else %}
+                                            {% static 'images/default-avatar.png' %}
+                                        {% endif %}" class="rounded-circle birthday-img">
+
+
+                                    <span class="birthday-name">
+                                        {{ emp.name }}
+
+                                        {% if emp.days_left == 0 %}
+                                        <span class="cake-icon">🎂</span>
+                                        {% endif %}
+                                    </span>
+                                </div>
+
+                                <!-- RIGHT -->
+                                <div class="birthday-date">
+                                    {{ emp.birthday|date:"d M" }}
+                                </div>
+
+                            </div>
+                            {% empty %}
+                            <p>No upcoming birthdays</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="attendance-chart dashboard-surface">
+                <div class="attendance-header">
+                    <div class="section-heading section-heading-compact">
+                        <span class="section-eyebrow">Attendance Trend</span>
+                        <h4>Employee Attendance</h4>
+                        <p>Stacked daily attendance view across the selected range.</p>
+                    </div>
+
+                    <div class="attendance-toolbar">
+                        <div class="attendance-filter">
+                            <label for="sortRange">Range</label>
+                            <select id="sortRange" name="range" class="form-select">
+                                <option value="7" {% if selected_range == 7 %}selected{% endif %}>7 Days</option>
+                                <option value="14" {% if selected_range == 14 %}selected{% endif %}>14 Days</option>
+                                <option value="30" {% if selected_range == 30 %}selected{% endif %}>30 Days</option>
+                                <option value="90" {% if selected_range == 90 %}selected{% endif %}>3 Months</option>
+                                <option value="180" {% if selected_range == 180 %}selected{% endif %}>6 Months</option>
+                                <option value="365" {% if selected_range == 365 %}selected{% endif %}>1 Year</option>
+
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-scroll">
+                    <div class="chart-container chart-container-attendance">
+                        <canvas id="attendanceChart"></canvas>
+                        <div id="attendanceNoDataMessage" class="chart-no-data">No data available</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="row g-4">
+                <div class="col-12 col-xl-6">
+                    <div class="insight-card dashboard-surface">
+                        <div class="section-heading section-heading-compact">
+                            <span class="section-eyebrow">Trend Watch</span>
+                            <h4>Most Late Employees</h4>
+                        </div>
+
+                        <ul class="insight-list">
+                            {% for name, count in most_late %}
+                            <li>
+                                <div class="insight-person">
+                                    <span class="insight-rank">{{ forloop.counter|stringformat:"02d" }}</span>
+                                    <span class="insight-name">{{ name }}</span>
+                                </div>
+                                <span class="count-badge">{{ count }} times</span>
+                            </li>
+                            {% empty %}
+                            <li class="insight-empty">No late records</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-6">
+                    <div class="insight-card dashboard-surface">
+                        <div class="section-heading section-heading-compact">
+                            <span class="section-eyebrow">Trend Watch</span>
+                            <h4>Most Absent Employees</h4>
+                        </div>
+
+                        <ul class="insight-list">
+                            {% for name, count in most_absent %}
+                            <li>
+                                <div class="insight-person">
+                                    <span class="insight-rank">{{ forloop.counter|stringformat:"02d" }}</span>
+                                    <span class="insight-name">{{ name }}</span>
+                                </div>
+                                <span class="count-badge danger">{{ count }} days</span>
+                            </li>
+                            {% empty %}
+                            <li class="insight-empty">No absence records</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <div class="row g-4">
+                <div class="col-12 col-xl-6">
+                    <div class="leave-requests dashboard-surface">
+                        <div class="section-heading section-heading-compact">
+                            <span class="section-eyebrow">Approvals Queue</span>
+                            <h4>Leave Requests</h4>
+                        </div>
+
+                        <div class="leave-card-list">
+                            {% for leave in leaves %}
+                            <div class="leave-card">
+
+                                <!-- Profile -->
+                                <div class="leave-avatar">
+                                    <img src="{% if leave.employee.profile_image %}
+                                            {{ leave.employee.profile_image.url }}
+                                        {% elif leave.employee.image %}
+                                            {{ leave.employee.image.url }}
+                                        {% else %}
+                                            {% static 'images/default-avatar.png' %}
+                                        {% endif %}" class="rounded-circle birthday-img">
+                                </div>
+
+                                <!-- Details -->
+                                <div class="leave-info">
+                                    <h6>
+                                        {{ leave.employee.get_full_name }}
+                                        <span>({{ leave.employee.role|default:"--" }})</span>
+                                    </h6>
+
+
+                                    <p class="leave-date">
+                                        {{ leave.leave_type }} : {{ leave.start_date }} to {{ leave.end_date }}
+                                    </p>
+
+                                    <p class="leave-reason">
+                                        {{ leave.reason|truncatechars:80 }}
+                                    </p>
+                                </div>
+
+                                <!-- Action -->
+                                <div class="leave-action">
+                                    {% if leave.admin_permission == "Pending" %}
+                                    <button class="btn leave-check-btn" data-bs-toggle="modal"
+                                        data-bs-target="#leaveSummaryModal" data-leave-id="{{ leave.id }}"
+                                        data-employee-name="{{ leave.employee.get_full_name }}"
+                                        data-contact-number="{{ leave.employee.mobile_number|default_if_none:'-' }}"
+                                        data-leave-type="{{ leave.leave_type }}"
+                                        data-start-date="{{ leave.start_date|date:'M j, Y' }}"
+                                        data-end-date="{{ leave.end_date|date:'M j, Y' }}"
+                                        data-start-iso="{{ leave.start_date|date:'Y-m-d' }}"
+                                        data-end-iso="{{ leave.end_date|date:'Y-m-d' }}"
+                                        data-total-days="{{ leave.calculated_days|default_if_none:'' }}"
+                                        data-reason="{{ leave.reason }}"
+                                        data-attachment-url="{% if leave.attachment %}{{ leave.attachment.url }}{% endif %}">
+                                        Check
+                                    </button>
+                                    {% else %}
+                                    <span
+                                        class="badges {% if leave.admin_permission == 'Admin Approved' %}success{% elif leave.admin_permission == 'Admin Rejected' %}danger{% else %}bg-secondary{% endif %}">
+                                        {{ leave.admin_permission }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+                            {% empty %}
+                            <p class="table-empty text-center">No leave requests available.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-xl-6">
+                    <div class="employee-leads dashboard-surface">
+                        <div class="section-heading section-heading-compact">
+                            <span class="section-eyebrow">Pipeline Snapshot</span>
+                            <h4>Employee Leads</h4>
+                        </div>
+
+                        <div class="table-scroll">
+                            <table class="table leads-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Emp ID</th>
+                                        <th scope="col">Emp Name</th>
+                                        <th scope="col">No. of Leads</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for employee in lead_summary %}
+                                    <tr>
+                                        <td>{{ employee.employee_code|default:"-" }}</td>
+                                        <td>{{ employee.first_name }}</td>
+                                        <td class="table-metric">{{ employee.lead_count }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="3" class="table-empty">No lead data available.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</div>
+{% block page_js %}
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js" defer></script>
+
+<script src="{% static 'js/dashboard_charts.js' %}" defer></script>
+{% endblock %}
+
+
+{{ attendance_labels|json_script:"attendance-labels" }}
+{{ present_data|json_script:"attendance-on-time" }}
+{{ late_data|json_script:"attendance-late" }}
+{{ absent_data|json_script:"attendance-absent" }}
+{{ weekoff_data|json_script:"attendance-weekoff" }}
+{{ holiday_data|json_script:"attendance-holiday" }}
+{{ attendance_details|json_script:"attendance-details" }}
+
+{{ task_chart_data|json_script:"task-data" }}
+
+{% endblock %}
+
+{% block global_modals %}
+<div class="modal fade leave-modal" id="leaveSummaryModal" tabindex="-1" aria-labelledby="leaveSummaryModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content leave-modal-content">
+            <div class="leave-modal-header d-flex justify-content-between align-items-center">
+                <h5 class="modal-title mb-0" id="leaveSummaryModalLabel">Leave Request</h5>
+                <button type="button" class="btn-close leave-modal-close" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body leave-modal-body">
+                <p><strong>Employee:</strong> <span id="leaveModalEmployee">-</span></p>
+                <p><strong>Contact Number:</strong> <span id="leaveModalContact">-</span></p>
+                <p><strong>Leave Type:</strong> <span id="leaveModalType">-</span></p>
+                <p><strong>Start Date:</strong> <span id="leaveModalStartDate">-</span></p>
+                <p><strong>End Date:</strong> <span id="leaveModalEndDate">-</span></p>
+                <div class="leave-total-days">
+                    <strong>Total Days:</strong>
+                    <span id="leaveModalTotalDays">-</span>
+                </div>
+                <p><strong>Reason:</strong> <span id="leaveModalReason">-</span></p>
+                <p id="leaveModalAttachmentRow" class="d-none">
+                    <strong>Document:</strong>
+                    <a id="leaveModalAttachmentLink" href="#" target="_blank" rel="noopener noreferrer"
+                        class="table-link">View</a>
+                </p>
+            </div>
+
+            <div class="modal-footer leave-modal-footer d-flex justify-content-center">
+                <button id="leaveRejectBtn" type="button"
+                    class="btn btn-danger leave-action-btn leave-action-btn-reject" data-action="REJECT">
+                    Reject
+                </button>
+
+                <button id="leaveApproveBtn" type="button"
+                    class="btn btn-success leave-action-btn leave-action-btn-approve" data-action="APPROVE">
+                    Approve
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+  

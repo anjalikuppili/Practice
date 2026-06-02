@@ -1,0 +1,492 @@
+{% extends 'sidebar.html' %}
+{% block title %}Holidays Configuration{% endblock %}
+{% block content %}
+{% load static %}
+    
+<link rel="stylesheet" href="{% static 'css/holiday.css' %}?v=2"> 
+<link href="https://fonts.googleapis.com/css?family=Poppins" rel="stylesheet">
+
+<div class="hol container-fluid px-0 px-md-0">     
+    <div class="container shadow-sm rounded-3 p-4 bg-white">
+        <h4 class="title text-center mb-4">HOLIDAYS CONFIGURATION</h4>
+
+        <div class="row">
+            {% if can_manage_holidays %}
+            <!-- LEFT PANEL: FORM -->
+            <div class="col-md-5">
+                <div class="left-panel border rounded-3 p-3" style="background-color: rgb(219, 249, 249);">
+                    <h6 class="mb-3 fw-semibold">Add / Edit Holiday</h6>
+
+                    <!-- WEEK OFF (READ ONLY) -->
+                    <div class="mb-3">
+                        <label class="form-label small mb-1">
+                            Week Off
+                        </label>
+
+                        <select class="form-select form-select-sm" disabled>
+                            <option selected>
+                                {{ week_off }} Day{% if week_off > 1 %}s{% endif %} / Week
+                            </option>
+                        </select>
+
+                        <div class="form-text text-muted">
+                            Week off is centrally configured and not editable here.
+                        </div>
+                    </div>
+
+                    <!-- DATE INPUTS -->
+                    <div class="mb-3 row">
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Start Date</label>
+                            <input type="date" class="form-control" id="startDateInput">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">End Date</label>
+                            <input type="date" class="form-control" id="endDateInput">
+                        </div>
+                    </div>
+
+                    <!-- HOLIDAY NAME + DAYS -->
+                    <div class="mb-3 row">
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Public Holiday</label>
+                            <input type="text" class="form-control" id="holidayNameInput" placeholder="Holiday Name">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Number of Days</label>
+                            <input type="text" class="form-control" id="numDaysInput" placeholder="0" readonly>
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div class="d-flex gap-2 mt-2">
+                        <button class="btn btn-primary flex-grow-1" id="addHolidayBtn">
+                            Add Holiday
+                        </button>
+                        <button class="btn btn-outline-secondary flex-grow-1 d-none" id="updateHolidayBtn">
+                            <i class="fas fa-sync me-1"></i> Update Holiday
+                        </button>
+                        <button class="btn btn-outline-danger flex-grow-1 d-none" id="deleteHolidayBtn">
+                            <i class="fas fa-trash me-1"></i> Delete Holiday
+                        </button>
+                    </div>
+
+                    <p class="text-muted small mt-3 mb-0">
+                        Select a holiday from the list to edit. Number of days will be calculated automatically
+                        from Start Date to End Date.
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- RIGHT PANEL: CALENDAR + STATS -->
+            <div class="{% if can_manage_holidays %}col-md-7{% else %}col-md-12{% endif %} mt-md-0">
+                <div class="right-panel border rounded-3 p-3" style="background-color: rgb(249, 240, 253);">
+
+                    <!-- FILTER BAR -->
+                    <div class="filter-bar d-flex flex-wrap gap-2 align-items-center mb-3">
+                        
+                        <div>
+                            <label class="form-label small mb-1">Month</label>
+                            <select class="form-select form-select-sm" id="monthSelect">
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3">March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small mb-1">Year</label>
+                            <select class="form-select form-select-sm year-select" id="yearSelect">
+                                {% for y in year_range %}
+                                <option value="{{ y }}" {% if y == current_year %}selected{% endif %}>
+                                    {{ y }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="ms-auto text-end">
+                            <div class="small text-muted">Selected Month Summary</div>
+                            <div class="fw-semibold" id="monthStats">
+                                Holidays: 0 | Week Offs: 0 | Working Days: 0
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CALENDAR -->
+                    <div id="calendarContainer" class="mb-3"></div>
+
+                    <!-- HOLIDAY LIST -->
+                    <h6 class="holiday-list-header mt-3 mb-2">List of Public Holidays</h6>
+                    <div class="holiday-list" id="holidayList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- TOAST CONTAINER -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+    <div id="holidayToast" class="toast align-items-center text-bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script>
+function showToast(message, type = "success") {
+    const toastEl = document.getElementById("holidayToast");
+    const msgEl = document.getElementById("toastMsg");
+
+    toastEl.className = `toast align-items-center text-bg-${type} border-0`;
+    msgEl.textContent = message;
+
+    const toast = new bootstrap.Toast(toastEl, { delay: 2500 });
+    toast.show();
+}
+
+</script>
+<script>
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const CAN_MANAGE = {{ can_manage_holidays|yesno:"true,false" }};
+
+    // Week off days from settings - array of day indices (0=Sunday, 6=Saturday)
+    let weekOffDaysArray = JSON.parse('{{ week_off_days|default:"[6]"|escapejs }}');
+    let weekOffDaysPerWeek = {{ week_off|default:"1" }};
+
+    let holidays = JSON.parse('{{ holidays|escapejs }}');
+    let selectedHolidayIndex = null;
+
+    const calendarContainer = document.getElementById('calendarContainer');
+    const holidayListContainer = document.getElementById('holidayList');
+    const monthStats = document.getElementById('monthStats');
+    const yearSelect = document.getElementById('yearSelect');
+    const monthSelect = document.getElementById('monthSelect');
+
+    const startDateInput = CAN_MANAGE ? document.getElementById('startDateInput') : null;
+    const endDateInput = CAN_MANAGE ? document.getElementById('endDateInput') : null;
+    const holidayNameInput = CAN_MANAGE ? document.getElementById('holidayNameInput') : null;
+    const numDaysInput = CAN_MANAGE ? document.getElementById('numDaysInput') : null;
+    const addHolidayBtn = CAN_MANAGE ? document.getElementById('addHolidayBtn') : null;
+    const updateHolidayBtn = CAN_MANAGE ? document.getElementById('updateHolidayBtn') : null;
+    const deleteHolidayBtn = CAN_MANAGE ? document.getElementById('deleteHolidayBtn') : null;
+
+
+    window.currentMonthHolidayDays = 0;
+    window.currentMonthWeekOffDays = 0;
+    window.currentMonthWorkingDays = 0;
+
+    function calculateNumDays() {
+        if (!startDateInput.value || !endDateInput.value) {
+            if (numDaysInput) numDaysInput.value = "";
+            return;
+        }
+        const s = new Date(startDateInput.value);
+        const e = new Date(endDateInput.value);
+        if (e < s) {
+            alert("End date cannot be before start date");
+            if (numDaysInput) numDaysInput.value = "";
+            return;
+        }
+        if (numDaysInput) {
+            numDaysInput.value = Math.floor((e - s) / 86400000) + 1;
+        }
+    }
+    function renderHolidayList(list) {
+        if (!holidayListContainer) return;
+
+        holidayListContainer.innerHTML = list.length
+            ? ""
+            : `<p class="text-muted small">No holidays for this month</p>`;
+
+        list.forEach(h => {
+
+            const start = new Date(h.start_date);
+            const end = new Date(h.end_date);
+
+            const div = document.createElement('div');
+            div.className = 'holiday-item border rounded p-2 mb-2';
+
+            div.innerHTML = `
+                <div class="fw-semibold">${h.holiday_name}</div>
+                <div class="small text-muted">
+                    ${start.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
+                    →
+                    ${end.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', month: 'short' })}
+                    • ${h.num_days} day(s)
+                </div>
+            `;
+
+            if (CAN_MANAGE) {
+                div.onclick = () => {
+                    selectedHolidayIndex = holidays.findIndex(x => x.id === h.id);
+                    if (startDateInput) startDateInput.value = h.start_date;
+                    if (endDateInput) endDateInput.value = h.end_date;
+                    if (holidayNameInput) holidayNameInput.value = h.holiday_name;
+                    if (numDaysInput) numDaysInput.value = h.num_days;
+                    if (updateHolidayBtn) updateHolidayBtn.classList.remove('d-none');
+                    if (deleteHolidayBtn) deleteHolidayBtn.classList.remove('d-none');
+                };
+            }
+
+            holidayListContainer.appendChild(div);
+        });
+    }   
+   
+    function buildCalendar(year, month) {
+        calendarContainer.innerHTML = "";
+
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const firstDay = new Date(year, month - 1, 1).getDay();
+
+        const monthStart = new Date(year, month - 1, 1);
+        const monthEnd = new Date(year, month, 0);
+
+        /*const monthHolidays = holidays.filter(h => {
+            const start = new Date(h.start_date);
+            const end = new Date(h.end_date);
+            return start <= monthEnd && end >= monthStart;
+        });*/
+        const monthHolidays = holidays.filter(h => {
+            const [sy, sm, sd] = h.start_date.split("-").map(Number);
+            const [ey, em, ed] = h.end_date.split("-").map(Number);
+
+            const start = new Date(sy, sm - 1, sd);
+            const end = new Date(ey, em - 1, ed);
+
+            return start <= monthEnd && end >= monthStart;
+        });
+
+
+        holidayMap = {};
+
+        monthHolidays.forEach(h => {
+            const [sy, sm, sd] = h.start_date.split("-").map(Number);
+            const [ey, em, ed] = h.end_date.split("-").map(Number);
+
+            let cur = new Date(sy, sm - 1, sd);
+            const end = new Date(ey, em - 1, ed);
+
+
+            while (cur <= end) {
+
+                if (
+
+                    cur.getFullYear() === year &&
+
+                    cur.getMonth() + 1 === month
+
+                ) {
+
+                    holidayMap[cur.getDate()] = h;
+
+                }
+
+                cur.setDate(cur.getDate() + 1);
+
+            }
+
+        });
+
+
+
+       // JS getDay(): Sunday = 0, Saturday = 6
+        // Use the actual week off days from settings
+        const weekOffSet = weekOffDaysArray;
+        let weekOffCount = 0;
+        let holidayDays = 0;
+        Object.keys(holidayMap).forEach(() => holidayDays++);
+
+        // Header row: Sun - Sat
+        const header = document.createElement("div");
+        header.className = "calendar-header";
+        ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach(d => {
+            const cell = document.createElement("div");
+            cell.className = "calendar-header-cell";
+            cell.textContent = d;
+            header.appendChild(cell);
+        });
+
+        // Grid
+        const grid = document.createElement("div");
+        grid.className = "calendar-grid";
+
+        // Empty cells before the first day
+        for (let i = 0; i < firstDay; i++) {
+            const empty = document.createElement("div");
+            empty.className = "calendar-cell empty";
+            grid.appendChild(empty);
+        }
+
+        // Actual days
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateObj = new Date(year, month - 1, day);
+            const isWeekOff = weekOffSet.includes(dateObj.getDay());
+
+            const holiday = holidayMap[day];
+            
+            if (isWeekOff && !holiday) {
+
+                weekOffCount++;
+
+            }
+
+ 
+
+
+            const cell = document.createElement("div");
+            cell.className = "calendar-cell";
+            let tip = "";
+
+            if (holiday) {
+                cell.classList.add("holiday");
+                cell.setAttribute("data-tooltip", holiday.holiday_name);
+            }
+            else if (isWeekOff) {
+                cell.classList.add("weekoff");
+
+                const dayName = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+                [dateObj.getDay()];
+
+                cell.setAttribute("data-tooltip", dayName);
+            }
+
+            if (tip) {
+                cell.setAttribute("data-tooltip", tip);
+            }
+
+            const numDiv = document.createElement("div");
+            numDiv.className = "date-number";
+            numDiv.textContent = day;
+            cell.appendChild(numDiv);
+
+            grid.appendChild(cell);
+        }
+
+        calendarContainer.appendChild(header);
+        calendarContainer.appendChild(grid);
+
+        const workingDays = Math.max(0, daysInMonth - holidayDays - weekOffCount);
+
+        window.currentMonthHolidayDays = holidayDays;
+        window.currentMonthWeekOffDays = weekOffCount;
+        window.currentMonthWorkingDays = workingDays;
+
+        monthStats.textContent =
+            `Holidays: ${holidayDays} | Week Offs: ${weekOffCount} | Working Days: ${workingDays}`;
+
+        renderHolidayList(monthHolidays);
+    }
+
+    function refreshView() {
+        const year = parseInt(yearSelect.value);
+        const month = parseInt(monthSelect.value);
+        buildCalendar(year, month);
+    }
+
+    // Bind filters
+    yearSelect.onchange = refreshView;
+    monthSelect.onchange = refreshView;
+
+    // Only bind form events if user can manage
+    if (CAN_MANAGE) {
+        if (startDateInput) startDateInput.onchange = calculateNumDays;
+        if (endDateInput) endDateInput.onchange = calculateNumDays;
+
+        if (addHolidayBtn) {
+            addHolidayBtn.onclick = () => {
+                if (!startDateInput.value || !endDateInput.value || !holidayNameInput.value) {
+                    alert("Fill all fields");
+                    return;
+                }
+                fetch("{% url 'get_holidays' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({
+                        start_date: startDateInput.value,
+                        end_date: endDateInput.value,
+                        holiday_name: holidayNameInput.value,
+                        num_days: numDaysInput.value
+                    })
+                }).then(() => {
+                    showToast("Holiday added successfully");
+                    setTimeout(() => location.reload(), 1500);
+                });
+
+            };
+        }
+
+        if (updateHolidayBtn) {
+            updateHolidayBtn.onclick = () => {
+                if (selectedHolidayIndex === null) return;
+                fetch("{% url 'update_holiday' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({
+                        ...holidays[selectedHolidayIndex],
+                        start_date: startDateInput.value,
+                        end_date: endDateInput.value,
+                        holiday_name: holidayNameInput.value,
+                        num_days: numDaysInput.value
+                    })
+                }).then(() => {
+                    showToast("Holiday updated successfully", "primary");
+                    setTimeout(() => location.reload(), 1500);
+                });
+
+            };
+        }
+        if (deleteHolidayBtn) {
+            deleteHolidayBtn.onclick = () => {
+                if (selectedHolidayIndex === null) return;
+
+                if (!confirm("Delete this holiday completely?")) return;
+
+                fetch("{% url 'delete_holiday' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({
+                        id: holidays[selectedHolidayIndex].id
+                    })
+                }).then(() => {
+                    showToast("Holiday deleted successfully", "danger");
+                    setTimeout(() => location.reload(), 1500);
+                });
+
+            };
+        }
+
+    } 
+
+    // Initial load: select current month
+    const today = new Date();
+    monthSelect.value = today.getMonth() + 1;
+    refreshView();
+});
+</script>
+
+{% endblock %}

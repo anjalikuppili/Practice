@@ -1,0 +1,1416 @@
+/* =========================================================
+   ROOT VARIABLES
+   — Extended with premium tokens for glow, glass, and depth
+========================================================= */
+:root {
+  /* Brand gradient — richer deep navy */
+  --brand: linear-gradient(165deg, #10243b 0%, #14304f 40%, #1a3d63 75%, #1f4772 100%);
+  --brand-dark: #002855;
+  --brand-dark-2: #1c5997;
+
+  /* Accent — electric cyan for highlights */
+  --accent: #3ecfff;
+  --accent-dim: rgba(62, 207, 255, 0.15);
+  --accent-glow: 0 0 18px rgba(62, 207, 255, 0.25);
+
+  /* Neutral ink + borders */
+  --ink: #1f2937;
+  --border: #e5e7eb;
+
+  /* Glass surface for navbar */
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 4px 24px rgba(0, 40, 85, 0.10);
+
+  /* Sidebar item states */
+  --item-hover: rgba(62, 207, 255, 0.08);
+  --item-active: rgba(62, 207, 255, 0.22);
+  --item-border: #3ecfff;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 10px 40px rgba(0, 0, 0, 0.18);
+
+  /* Layout */
+  --sidebar-w: 260px;
+  --sidebar-collapsed: 70px;
+  --navbar-h: 64px; /* Slightly taller for more premium feel */
+
+  /* Easing */
+  --ease: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+}
+
+
+/* =========================================================
+   BASIC RESET
+========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* Refined neutral body font — Nunito for warmth + readability */
+  font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  overflow-x: auto;
+  background-color: #f0f4f9;
+}
+
+
+/* =========================================================
+   MAIN WRAPPER
+========================================================= */
+.main-container {
+  display: flex;
+  min-height: 100vh;
+
+}
+
+
+/* =========================================================
+   CONTENT WRAPPER (DESKTOP OFFSET)
+========================================================= */
+@media (min-width: 769px) {
+  /* Ensure content is always offset by the sidebar width when expanded */
+  .content-wrapper {
+    margin-left: var(--sidebar-w) !important;
+    width: calc(100% - var(--sidebar-w)) !important;
+    padding-left: 0 !important;
+    transition: margin-left var(--ease), width var(--ease);
+  }
+
+  /* When hidden, take full width and remove margin */
+  body.sidebar-hidden .content-wrapper {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* Spacing for fixed navbar + safe bottom gap */
+.content-wrapper {
+  padding-top: calc(var(--navbar-h) + 24px);
+  padding-bottom: 24px;
+  min-width: 0;
+  /* Resetting transition to be handled by the media query */
+}
+
+/* Instant hidden state for the initial paint */
+.sidebar-hidden-init .content-wrapper,
+.sidebar-hidden-init .custom-navbar,
+.sidebar-hidden-init .sidebar {
+  transition: none !important;
+}
+
+
+@media (min-width: 769px) {
+  .content-wrapper {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Cap content width on very wide monitors so panels don't stretch infinitely */
+@media (min-width: 1400px) {
+  body:not(.sidebar-hidden) .content-wrapper {
+    max-width: calc(1600px - var(--sidebar-w));
+  }
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+}
+
+
+/* =========================================================
+   SIDEBAR OVERLAY (MOBILE BACKDROP)
+========================================================= */
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1150;
+  transition: opacity var(--ease), visibility var(--ease);
+  backdrop-filter: blur(0px);
+}
+
+.sidebar-overlay.active {
+  background: rgba(0, 10, 30, 0.55);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  backdrop-filter: blur(2px);
+}
+
+@media (min-width: 769px) {
+  .sidebar-overlay {
+    display: none !important;
+  }
+}
+
+body.modal-open .sidebar-overlay {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    width: 100% !important;
+  }
+}
+
+
+/* =========================================================
+   SIDEBAR MAIN
+   — Deep navy with subtle noise texture feel via pseudo-element
+========================================================= */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--brand);
+  color: #fff;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(62, 207, 255, 0.2) transparent;
+  z-index: 1200;
+  transition: transform var(--ease), box-shadow var(--ease);
+  /* Subtle right edge shimmer line */
+  border-right: 1px solid rgba(120, 170, 255, 0.12);
+  box-shadow: 12px 0 40px rgba(0, 10, 30, 0.35); /* Deeper shadow */
+}
+
+.sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top left, rgba(255,255,255,0.05), transparent 60%);
+  pointer-events: none;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(62, 207, 255, 0.2);
+  border-radius: 4px;
+}
+
+/* Mobile: slide in */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.active {
+    transform: translateX(0);
+    box-shadow: 6px 0 40px rgba(0, 0, 0, 0.38);
+  }
+}
+
+
+/* =========================================================
+   SIDEBAR HEADER
+   — Glassy dark header with brand logo area
+========================================================= */
+.sidebar-header {
+  padding: 18px 18px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(0, 20, 45, 0.95) 0%, rgba(0, 40, 85, 0.9) 100%);
+  border-bottom: 1px solid rgba(62, 207, 255, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+}
+
+.sidebar-header h5 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  /* Subtle gradient text for the logo */
+  background: linear-gradient(90deg, #ffffff 0%, #a8d8f0 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.close-sidebar-btn {
+  display: none;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color var(--ease), background var(--ease);
+  line-height: 1;
+}
+
+.close-sidebar-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (max-width: 768px) {
+  .close-sidebar-btn {
+    display: block;
+  }
+}
+
+
+/* =========================================================
+   SIDEBAR CONTENT (PROFILE AREA)
+========================================================= */
+.sidebar-content {
+  padding: 20px 0 10px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(0, 20, 45, 0.5) 0%, transparent 100%);
+}
+
+.sidebar-content .rounded-circle {
+  border: 2px solid rgba(62, 207, 255, 0.5);
+  box-shadow: 0 0 16px rgba(62, 207, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+
+/* =========================================================
+   PROFILE IMAGE WRAPPER
+   — Hover reveals overlay camera icon
+========================================================= */
+.profile-pic-wrapper {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  margin: 0 auto;
+  /* Glowing ring on hover */
+  transition: box-shadow var(--ease);
+}
+
+.profile-pic-wrapper:hover {
+  box-shadow: 0 0 0 3px rgba(62, 207, 255, 0.5), var(--accent-glow);
+}
+
+.profile-pic-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2.5px solid rgba(62, 207, 255, 0.4);
+  transition: filter var(--ease), transform var(--ease);
+}
+
+.profile-pic-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--ease);
+}
+
+.profile-pic-wrapper:hover .profile-pic-overlay {
+  opacity: 1;
+}
+
+.profile-pic-wrapper:hover img {
+  filter: brightness(60%);
+  transform: scale(1.05);
+}
+
+.profile-pic-overlay i {
+  color: #fff;
+  font-size: 20px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+
+/* =========================================================
+   SIDEBAR LOGIN TIME BOX
+========================================================= */
+.sidebar-login-box {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 12px;
+  margin-top: 4px;
+}
+
+.sidebar-login-box small,
+.sidebar-login-box span {
+  color: rgba(200, 220, 255, 0.7);
+  font-size: 11.5px;
+}
+
+
+/* =========================================================
+   SIDEBAR MENU
+   — Clean list with refined hover + active states
+========================================================= */
+.sidebar-menu {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 12px 14px;
+}
+
+.menu-item {
+  margin-bottom: 6px;
+}
+
+/* Section divider label support (if any) */
+.sidebar-menu .menu-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(120, 160, 210, 0.55);
+  padding: 14px 6px 4px;
+  display: block;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 11px;
+  padding: 12px 16px;
+  background: transparent;
+  border: 0;
+  color: rgba(235, 245, 255, 0.92);
+  text-decoration: none;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 500;
+  text-align: left;
+  letter-spacing: 0.01em;
+  border-left: 3px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background var(--ease),
+    color var(--ease),
+    border-color var(--ease),
+    transform var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Shimmer hover bg */
+.menu-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(62, 207, 255, 0.04) 100%);
+  opacity: 0;
+  transition: opacity var(--ease);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+.menu-link:hover {
+  background: rgba(90, 170, 255, 0.12);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+.menu-link:hover::before {
+  opacity: 1;
+}
+
+/* Active item */
+.menu-item.active>.menu-link {
+  background: linear-gradient(
+    90deg,
+    rgba(90, 170, 255, 0.20),
+    rgba(90, 170, 255, 0.10)
+  );
+  border-left: 3px solid #6cc4ff;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 170, 255, 0.20),
+    0 0 14px rgba(90, 170, 255, 0.18);
+}
+
+.menu-item.clicked > .menu-link {
+  background: rgba(62, 207, 255, 0.18);
+}
+
+.menu-item.active>.menu-link::before {
+  opacity: 1;
+}
+
+.menu-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  opacity: 0.9;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.menu-link:hover .menu-icon,
+.menu-item.active .menu-icon {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.submenu-arrow {
+  margin-left: auto;
+  opacity: 0.5;
+  transition: transform var(--ease), opacity var(--ease);
+  font-size: 12px;
+}
+
+.menu-item.active .submenu-arrow {
+  transform: rotate(90deg);
+  opacity: 0.9;
+}
+
+
+/* =========================================================
+   SUBMENU
+   — Indented with accent left track
+========================================================= */
+.submenu {
+  list-style: none;
+  padding-left: 36px;
+  margin: 4px 0 0;
+  background: transparent;
+  border-left: 1px solid rgba(62, 207, 255, 0.12);
+  position: relative;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.menu-item.active>.submenu {
+  max-height: 500px;
+}
+
+.submenu-link {
+  display: block;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: rgba(210, 230, 255, 0.88);
+  text-decoration: none;
+  border-radius: 6px;
+  letter-spacing: 0.01em;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+/* Dot indicator */
+.submenu-link::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(62, 207, 255, 0.35);
+  position: absolute;
+  left: -1px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-2px);
+  transition: background var(--ease), transform var(--ease);
+}
+
+.submenu-link:hover {
+  background: rgba(90, 170, 255, 0.12);
+  color: #ffffff;
+}
+
+.submenu-link:hover::before {
+  background: var(--accent);
+  transform: translateY(-50%) translateX(-2px) scale(1.3);
+}
+
+.submenu-item.active .submenu-link {
+  background: rgba(90, 170, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.submenu-item.active .submenu-link::before {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+
+
+/* =========================================================
+   LOGOUT BUTTON
+========================================================= */
+.logout-container {
+  padding: 14px 14px 18px;
+  border-top: 1px solid rgba(62, 207, 255, 0.1);
+  margin-top: 4px;
+}
+
+.logout-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  background: linear-gradient(135deg, rgba(0, 40, 85, 0.8) 0%, rgba(12, 40, 80, 0.9) 100%);
+  color: rgba(200, 225, 255, 0.9);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+  border-radius: 10px;
+  border: 1px solid rgba(62, 207, 255, 0.15);
+  transition:
+    background var(--ease),
+    color var(--ease),
+    border-color var(--ease),
+    box-shadow var(--ease);
+}
+
+.logout-link:hover {
+  background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+  color: #fff;
+  border-color: rgba(255, 100, 100, 0.25);
+  box-shadow: 0 4px 20px rgba(192, 57, 43, 0.3);
+}
+
+
+/* =========================================================
+   TOP NAVBAR
+   — Frosted glass premium look
+========================================================= */
+.custom-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: var(--navbar-h);
+  width: 100%;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  background: var(--glass-bg);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  transition: left var(--ease), width var(--ease), box-shadow var(--ease), background var(--ease);
+}
+
+/* Subtle bottom accent line */
+.custom-navbar::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(62, 207, 255, 0.3) 30%,
+      rgba(28, 89, 151, 0.5) 60%,
+      transparent 100%);
+  pointer-events: none;
+}
+
+@media (min-width: 769px) {
+
+  body:not(.sidebar-hidden) .custom-navbar {
+    left: var(--sidebar-w) !important;
+    width: calc(100% - var(--sidebar-w)) !important;
+    right: 0 !important;
+  }
+
+  body.sidebar-hidden .custom-navbar {
+    left: 0 !important;
+    width: 100% !important;
+  }
+
+}
+
+.custom-navbar img {
+  height: 36px;
+  filter: drop-shadow(0 1px 4px rgba(0, 40, 80, 0.12));
+}
+
+
+/* =========================================================
+   HAMBURGER BUTTON
+   — Animated to ✕ when active
+========================================================= */
+.hamburger-btn {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 8px;
+  transition: background var(--ease);
+}
+
+.hamburger-btn:hover {
+  background: rgba(0, 40, 85, 0.06);
+}
+
+.hamburger-btn span {
+  width: 22px;
+  height: 2.5px;
+  background: var(--ink);
+  border-radius: 3px;
+  transition: all var(--ease);
+  display: block;
+}
+
+/* Active → ✕ */
+.hamburger-btn.active span:nth-child(1) {
+  transform: rotate(45deg) translate(5.5px, 5.5px);
+}
+
+.hamburger-btn.active span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hamburger-btn.active span:nth-child(3) {
+  transform: rotate(-45deg) translate(5.5px, -5.5px);
+}
+
+
+
+
+/* =========================================================
+   BELL / NOTIFICATION ICON
+========================================================= */
+#bellIcon {
+  position: relative;
+  cursor: pointer;
+  transition: transform var(--ease);
+}
+
+#bellIcon:hover {
+  transform: rotate(-10deg) scale(1.1);
+}
+
+#notifBadge {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  top: -0.1rem;
+  left: 1rem;
+  box-shadow: 0 0 8px rgba(255, 80, 80, 0.4);
+  animation: pulse-badge 2.5s ease infinite;
+}
+
+@keyframes pulse-badge {
+
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(255, 80, 80, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 0 14px rgba(255, 80, 80, 0.65);
+  }
+}
+
+
+.skeleton-row {
+  height: 40px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.2s infinite;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+
+/* =========================================================
+   IDLE MODAL
+========================================================= */
+#idleModal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 10, 30, 0.6);
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+}
+
+.idleModalBox {
+  background: #ffffff;
+  width: 400px;
+  margin: 14% auto;
+  padding: 28px 24px;
+  border-radius: 14px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 40, 85, 0.06);
+}
+
+
+/* =========================================================
+   ACCESSIBILITY — Focus outline
+========================================================= */
+:focus-visible {
+  outline: 2.5px solid rgba(62, 207, 255, 0.55);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+
+/* =========================================================
+   BOOTSTRAP MODAL Z-INDEX SAFE
+========================================================= */
+.modal-backdrop {
+  z-index: 1240 !important;
+}
+
+.modal {
+  z-index: 1250 !important;
+}
+
+
+
+/* =========================================================
+   MODAL OPEN: Prevent transform stacking context interference
+========================================================= */
+body.modal-open .main-container,
+body.modal-open .content-wrapper {
+  transform: none !important;
+}
+
+/* =========================================================
+   TOAST FIX
+========================================================= */
+#toastContainer {
+  top: calc(var(--navbar-h) + 4px) !important;
+  z-index: 2000 !important;
+}
+
+
+/* =========================================================
+   REDUCED MOTION — Honour OS preference
+========================================================= */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ===============================
+   COLLAPSED SIDEBAR MODE
+================================ */
+/* ===============================
+   FULL HIDE SIDEBAR
+================================ */
+
+/* Full hide sidebar class — handled via padding-left on wrapper now */
+body.sidebar-hidden .sidebar {
+  transform: translateX(-100%);
+}
+
+@media (min-width: 769px) {
+  body.sidebar-hidden .custom-navbar {
+    left: 0;
+    width: 100%;
+  }
+}
+
+/* ==============================
+   SIDEBAR SUBMENU TOGGLE
+   — Controlled strictly via JS click (.active)
+============================== */
+.menu-item.active > .submenu {
+  max-height: 500px;
+}
+
+/* Chat layout shell: constrain the inherited dashboard wrapper for the chat page only. */
+body.chat-layout-page {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.chat-layout-page .main-container {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.chat-layout-page .sidebar {
+  height: 100dvh;
+}
+
+body.chat-layout-page .content-wrapper.chat-layout-shell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: var(--navbar-h);
+}
+
+body.chat-layout-page .page-content.chat-layout-content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   NOTIFICATION SELECTION & DELETE UX
+   Namespaced under .notification-* to avoid global collisions.
+   Phase 1: Mark-all-read polish
+   Phase 2: Selection mode state
+   Phase 3: Action bar
+   Phase 7: Empty state
+========================================================= */
+
+/* ── Phase 1: Mark-all-read button polish ─────────────────── */
+#markAllReadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6c757d;
+  padding: 4px 8px;
+  min-height: 32px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#markAllReadBtn:hover {
+  color: #3ecfff;
+  background: rgba(62, 207, 255, 0.07);
+}
+
+#markAllReadBtn:active {
+  background: rgba(62, 207, 255, 0.14);
+}
+
+/* ── Select trigger button ────────────────────────────────── */
+#notifSelectBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #9ca3af;
+  padding: 4px 8px;
+  min-height: 32px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#notifSelectBtn:hover {
+  color: #3ecfff;
+  background: rgba(62, 207, 255, 0.07);
+}
+
+/* ── Phase 2: Check indicator (hidden in normal mode) ─────── */
+.notification-check-indicator {
+  display: none;
+  flex-shrink: 0;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid #d1d5db;
+  background: transparent;
+  position: relative;
+  transition: border-color 0.15s ease, background 0.15s ease;
+  pointer-events: none;
+}
+
+/* Checkmark via pseudo-element */
+.notification-check-indicator::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: translate(-50%, -60%) rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+/* ── Dropdown container flex layout ───────────────────────── */
+#notificationList {
+  width: 320px;
+}
+
+/* ── Inner body: flex layout container ───────────────────── */
+.notification-dropdown-body {
+  height: 440px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Scroll area: flexible, scrollable ───────────────────── */
+.notif-scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ── Empty state centering ────────────────────────────────── */
+.notif-scroll-area .notification-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #6c757d;
+  padding: 20px;
+}
+
+.notif-scroll-area .notification-empty-state i {
+  font-size: 2rem;
+  margin-bottom: 10px;
+  opacity: 0.5;
+}
+
+.notif-scroll-area .notification-empty-state p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ── Selection mode: show check indicators ───────────────── */
+.notification-select-mode .notification-check-indicator {
+  display: block;
+}
+
+/* ── Selected item styling ────────────────────────────────── */
+.notification-item-selected {
+  background: rgba(62, 207, 255, 0.1) !important;
+}
+
+.notification-item-selected .notification-check-indicator {
+  background: #3ecfff;
+  border-color: #3ecfff;
+}
+
+.notification-item-selected .notification-check-indicator::after {
+  opacity: 1;
+}
+
+/* ── Action bar: fixed at bottom ─────────────────────────── */
+.notification-action-bar {
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+  transform: translateY(100%);
+  transition: transform 0.2s ease;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.notification-action-bar-visible {
+  transform: translateY(0);
+}
+
+/* ── Action bar buttons ──────────────────────────────────── */
+.notif-delete-btn,
+.notif-select-all-btn,
+.notif-cancel-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.notif-delete-btn {
+  color: #dc3545;
+}
+
+.notif-delete-btn:hover:not(.notif-btn-disabled) {
+  background: rgba(220, 53, 69, 0.1);
+}
+
+.notif-select-all-btn {
+  color: #6c757d;
+}
+
+.notif-select-all-btn:hover {
+  background: rgba(108, 117, 125, 0.1);
+}
+
+.notif-cancel-btn {
+  color: #6c757d;
+}
+
+.notif-cancel-btn:hover {
+  background: rgba(108, 117, 125, 0.1);
+}
+
+.notif-btn-disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Mobile responsiveness for action bar ────────────────── */
+@media (max-width: 480px) {
+  .notification-action-bar {
+    padding: 6px 8px;
+    gap: 4px;
+    justify-content: center;
+  }
+
+  .notif-delete-btn,
+  .notif-select-all-btn,
+  .notif-cancel-btn {
+    padding: 5px 8px;
+    font-size: 11px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+}
+
+/* Show indicators when dropdown is in selection mode */
+#notificationList.notification-select-mode .notification-check-indicator,
+#notifScrollArea .notification-check-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hide check indicators in normal mode */
+#notifScrollArea .notification-check-indicator {
+  display: none;
+}
+
+#notificationList.notification-select-mode #notifScrollArea .notification-check-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Selected state */
+.notification-item.notification-item-selected .notification-check-indicator {
+  background: #3ecfff;
+  border-color: #3ecfff;
+}
+
+.notification-item.notification-item-selected .notification-check-indicator::after {
+  opacity: 1;
+}
+
+/* Selected card highlight */
+.notification-item.notification-item-selected {
+  background: rgba(62, 207, 255, 0.07) !important;
+  border-radius: 8px;
+}
+
+/* Cursor change in selection mode */
+#notificationList.notification-select-mode .notification-item {
+  cursor: default;
+  user-select: none;
+}
+
+/* Dropdown flex layout — header + scroll area + action bar */
+#notificationList {
+  padding: 8px 0 0 !important;
+}
+
+/* ── Phase 3: Action bar ──────────────────────────────────── */
+/*
+ * The action bar is a <div id="notifActionBar"> appended directly
+ * to #notificationList (the flex-column wrapper), as a sibling of
+ * #notifScrollArea. This means it sits OUTSIDE the scroll container
+ * and is always visible at the bottom — no sticky/overflow issues.
+ */
+#notifActionBar.notification-action-bar {
+  flex-shrink: 0;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 10px;
+  min-height: 44px;
+  border-radius: 0 0 8px 8px;
+  transform: translateY(6px);
+  opacity: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  pointer-events: none;
+}
+
+#notifActionBar.notification-action-bar.notification-action-bar-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Scroll area — takes remaining height inside the flex dropdown */
+.notif-scroll-area {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 4px 4px;
+  list-style: none;
+  margin: 0;
+  /* Thin scrollbar */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0,0,0,0.12) transparent;
+}
+
+.notif-scroll-area::-webkit-scrollbar {
+  width: 4px;
+}
+
+.notif-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.12);
+  border-radius: 4px;
+}
+
+/* Delete button */
+.notification-action-bar .notif-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ef4444;
+  padding: 5px 10px;
+  min-height: 32px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(239, 68, 68, 0.06);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+  white-space: nowrap;
+}
+
+.notification-action-bar .notif-delete-btn:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.notification-action-bar .notif-delete-btn:disabled,
+.notification-action-bar .notif-delete-btn.notif-btn-disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+/* Select-all button */
+.notification-action-bar .notif-select-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #6c757d;
+  padding: 5px 10px;
+  min-height: 32px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+
+.notification-action-bar .notif-select-all-btn:hover {
+  background: #f0f4f9;
+  color: #374151;
+}
+
+/* Cancel button */
+.notification-action-bar .notif-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #9ca3af;
+  padding: 5px 10px;
+  min-height: 32px;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+  white-space: nowrap;
+}
+
+.notification-action-bar .notif-cancel-btn:hover {
+  color: #374151;
+  background: #f3f4f6;
+}
+
+/* ── Phase 7: Empty state ─────────────────────────────────── */
+.notification-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  gap: 8px;
+  color: #9ca3af;
+}
+
+.notification-empty-state i {
+  font-size: 28px;
+  opacity: 0.45;
+}
+
+.notification-empty-state p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ── Mobile touch targets ─────────────────────────────────── */
+@media (max-width: 768px) {
+  #markAllReadBtn,
+  #notifSelectBtn {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .notification-action-bar .notif-delete-btn,
+  .notification-action-bar .notif-select-all-btn,
+  .notification-action-bar .notif-cancel-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+
+  .notification-check-indicator {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .notification-action-bar,
+  .notification-check-indicator,
+  #markAllReadBtn,
+  #notifSelectBtn {
+    transition: none !important;
+  }
+}
+
+
+
+
+
+
+
+/* Light theme (default) */
+body{
+    background:#ffffff;
+    color:#000;
+}
+
+
+
+/* Auto dark mode from browser/system */
+/* @media (prefers-color-scheme: dark){
+
+    body{
+        background:#121212;
+        color:#fff;
+    }
+
+    .content-wrapper,
+    .page-content,
+    .container,
+    .card,
+    .modal-content,
+    .dropdown-menu{
+        background:#1e1e1e !important;
+        color:#fff !important;
+    }
+
+    input,
+    select,
+    textarea{
+        background:#e4d4d4 !important;
+        color:#3a3535 !important;
+        border:1px solid #444 !important;
+    }
+
+
+
+} */

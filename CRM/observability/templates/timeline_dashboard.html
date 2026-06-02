@@ -1,0 +1,570 @@
+{% extends 'base_observability.html' %}
+
+{% block title %}Ops Timeline | Observability{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── Incident Timeline ─────────────────────────────────────────────── */
+    .timeline-stream {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        background: var(--bg-card);
+        overflow: hidden;
+    }
+    .timeline-entry {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.7rem;
+        padding: 0.48rem 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+        transition: background 0.15s ease;
+    }
+    .timeline-entry:last-child { border-bottom: none; }
+    .timeline-entry:hover { background: var(--bg-row-hover); }
+
+    /* severity left border */
+    .timeline-entry.sev-danger  { border-left: 3px solid var(--red);   padding-left: calc(1rem - 3px); }
+    .timeline-entry.sev-warning { border-left: 3px solid var(--amber); padding-left: calc(1rem - 3px); }
+
+    .timeline-entry__ts {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--text-tertiary);
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding-top: 2px;
+        min-width: 56px;
+    }
+    .timeline-entry__body {
+        flex: 1;
+        min-width: 0;
+    }
+    .timeline-entry__header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.2rem;
+    }
+    .timeline-entry__title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .timeline-entry.sev-danger  .timeline-entry__title { color: var(--red); }
+    .timeline-entry.sev-warning .timeline-entry__title { color: var(--amber); }
+
+    .timeline-entry__systems {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+    }
+    .sys-tag {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 600;
+        padding: 1px 4px;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.06);
+        color: var(--text-tertiary);
+        white-space: nowrap;
+    }
+    .sys-tag.correlated {
+        background: rgba(167,139,250,0.1);
+        color: var(--violet);
+    }
+    .timeline-entry__summary {
+        font-size: 11px;
+        color: var(--text-secondary);
+        line-height: 1.35;
+        margin-bottom: 0.12rem;
+    }
+    .timeline-entry__hint {
+        font-size: 10px;
+        color: var(--text-tertiary);
+        line-height: 1.4;
+    }
+    .timeline-entry__hint::before {
+        content: '→ ';
+        color: var(--text-tertiary);
+    }
+
+    /* ─── Correlation panels ────────────────────────────────────────────── */
+    .corr-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .corr-panel__header {
+        padding: 0.4rem 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.02);
+    }
+    .corr-panel__dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .corr-panel__title { font-size: 11px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.02em; }
+    .corr-panel__body { padding: 0.55rem 0.75rem; }
+    
+    .corr-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.3rem 0;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .corr-row:last-child { border-bottom: none; }
+    .corr-label { font-size: 11px; color: var(--text-secondary); white-space: nowrap; }
+    .corr-val { font-family: var(--font-mono); font-size: 11px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+    .corr-val.normal  { color: var(--green); }
+    .corr-val.warning { color: var(--amber); }
+    .corr-val.danger  { color: var(--red); }
+    .corr-val.neutral { color: var(--text-secondary); }
+    .corr-val.none    { color: var(--text-tertiary); }
+
+    /* ─── Patterns Grid ─────────────────────────────────────────────────── */
+    .four-col {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 0.65rem;
+    }
+    .pattern-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .pattern-panel__header {
+        padding: 0.4rem 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.02);
+    }
+    .pattern-panel__dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .pattern-panel__title { font-size: 11px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.02em; }
+    
+    .pattern-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.4rem 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .pattern-row:last-child { border-bottom: none; }
+    .pattern-row:hover { background: var(--bg-row-hover); }
+    .pattern-rank { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); width: 16px; flex-shrink: 0; text-align: right; }
+    .pattern-name { flex: 1; font-size: 11px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pattern-val { font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); flex-shrink: 0; }
+    .pattern-val.danger  { color: var(--red); }
+    .pattern-val.warning { color: var(--amber); }
+    .pattern-val.normal  { color: var(--green); }
+    .pattern-empty { padding: 1.25rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary); }
+
+    /* ─── All-clear state ───────────────────────────────────────────────── */
+    .all-clear {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        font-size: 12px;
+        color: var(--text-tertiary);
+    }
+    .all-clear__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+
+    /* ─── Responsive ────────────────────────────────────────────────────── */
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Ops Timeline</h1>
+        <p class="page-header__sub">Live incident correlation across application, infrastructure, cache, queue, and database layers</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 1 — OPERATIONAL INCIDENT GRID
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-summary-grid">
+
+    <div class="ops-card sev-{% if summary.critical > 0 %}danger{% elif summary.warning > 0 %}warning{% else %}normal{% endif %}">
+        <span class="ops-card__label">Active</span>
+        <span class="ops-card__value {% if summary.total > 0 %}{% if summary.critical > 0 %}danger{% else %}warning{% endif %}{% else %}normal{% endif %}">
+            {{ summary.total }}
+        </span>
+        <span class="ops-card__sub">total incidents</span>
+    </div>
+
+    <div class="ops-card sev-{% if summary.warning > 0 %}warning{% else %}normal{% endif %}">
+        <span class="ops-card__label">Warning</span>
+        <span class="ops-card__value {% if summary.warning > 0 %}warning{% else %}normal{% endif %}">
+            {{ summary.warning }}
+        </span>
+        <span class="ops-card__sub">warning signals</span>
+    </div>
+
+    <div class="ops-card sev-{% if summary.critical > 0 %}danger{% else %}normal{% endif %}">
+        <span class="ops-card__label">Critical</span>
+        <span class="ops-card__value {% if summary.critical > 0 %}danger{% else %}normal{% endif %}">
+            {{ summary.critical }}
+        </span>
+        <span class="ops-card__sub">critical signals</span>
+    </div>
+
+    <div class="ops-card sev-none">
+        <span class="ops-card__label">Systems</span>
+        <span class="ops-card__value none">{{ summary.affected_count }}</span>
+        <span class="ops-card__sub">
+            {% if summary.affected_systems %}
+                {{ summary.affected_systems|join:", " }}
+            {% else %}
+                none affected
+            {% endif %}
+        </span>
+    </div>
+
+    <div class="ops-card sev-{% if summary.recurring > 0 %}warning{% else %}normal{% endif %}">
+        <span class="ops-card__label">Correlated</span>
+        <span class="ops-card__value {% if summary.recurring > 0 %}warning{% else %}normal{% endif %}">
+            {{ summary.recurring }}
+        </span>
+        <span class="ops-card__sub">cross-system events</span>
+    </div>
+
+    <div class="ops-card sev-{{ stability_sev }}">
+        <span class="ops-card__label">Stability</span>
+        <span class="ops-card__value {{ stability_sev }}">{{ summary.stability_score }}</span>
+        <span class="ops-card__sub">{{ stability_label }}</span>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 2 — LIVE INCIDENT TIMELINE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--red);"></div>
+        <h2 class="section-head__title">Live Incident Timeline</h2>
+        <span class="section-head__desc">Current operational state — inferred from live Prometheus metrics</span>
+    </div>
+
+    {% if incidents %}
+    <div class="timeline-stream">
+        {% for inc in incidents %}
+        <div class="timeline-entry sev-{{ inc.severity }}">
+            <span class="timeline-entry__ts">{{ inc.ts }}</span>
+            <div class="timeline-entry__body">
+                <div class="timeline-entry__header">
+                    <span class="timeline-entry__title">{{ inc.title }}</span>
+                    <div class="timeline-entry__systems">
+                        {% for sys in inc.systems %}
+                        <span class="sys-tag {% if inc.correlated %}correlated{% endif %}">{{ sys }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="timeline-entry__summary">{{ inc.summary }}</div>
+                {% if inc.hint %}
+                <div class="timeline-entry__hint">{{ inc.hint }}</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="all-clear">
+        <span class="all-clear__dot"></span>
+        No active incidents detected — all systems within normal operating thresholds
+    </div>
+    {% endif %}
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 3 — CORRELATION INTELLIGENCE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--violet);"></div>
+        <h2 class="section-head__title">Correlation Intelligence</h2>
+        <span class="section-head__desc">Cross-system signal analysis — inferred from concurrent metric state</span>
+    </div>
+
+    <div class="ops-content-grid">
+
+        <!-- Latency ↔ DB Pressure -->
+        <div class="corr-panel">
+            <div class="corr-panel__header">
+                <span class="corr-panel__dot" style="background: var(--blue);"></span>
+                <span class="corr-panel__title">Latency ↔ Database</span>
+            </div>
+            <div class="corr-panel__body">
+                <div class="corr-row">
+                    <span class="corr-label">Avg Response Time</span>
+                    <span class="corr-val {% if avg_response_time is not none %}{% if avg_response_time > 2000 %}danger{% elif avg_response_time > 500 %}warning{% else %}normal{% endif %}{% else %}none{% endif %}">
+                        {% if avg_response_time is not none %}{{ avg_response_time }}ms{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">DB Connections</span>
+                    <span class="corr-val neutral">{{ db_saturation.connections }}/{{ db_saturation.max_connections }}</span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Connection Pressure</span>
+                    <span class="corr-val {% if db_saturation.conn_pct > 80 %}danger{% elif db_saturation.conn_pct > 60 %}warning{% else %}normal{% endif %}">
+                        {{ db_saturation.conn_pct }}%
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Slow Queries/sec</span>
+                    <span class="corr-val {% if db_saturation.slow_rate > 5 %}danger{% elif db_saturation.slow_rate > 1 %}warning{% else %}normal{% endif %}">
+                        {{ db_saturation.slow_rate }}/s
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Redis ↔ Celery -->
+        <div class="corr-panel">
+            <div class="corr-panel__header">
+                <span class="corr-panel__dot" style="background: var(--emerald);"></span>
+                <span class="corr-panel__title">Redis ↔ Celery</span>
+            </div>
+            <div class="corr-panel__body">
+                <div class="corr-row">
+                    <span class="corr-label">Cache Hit Rate</span>
+                    <span class="corr-val {% if redis_pressure.hit_rate is not none %}{% if redis_pressure.hit_rate < 20 %}danger{% elif redis_pressure.hit_rate < 50 %}warning{% else %}normal{% endif %}{% else %}none{% endif %}">
+                        {% if redis_pressure.hit_rate is not none %}{{ redis_pressure.hit_rate }}%{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Redis Evictions/sec</span>
+                    <span class="corr-val {% if redis_pressure.evictions > 1 %}danger{% elif redis_pressure.evictions > 0 %}warning{% else %}normal{% endif %}">
+                        {{ redis_pressure.evictions }}/s
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Celery Queue Backlog</span>
+                    <span class="corr-val {% if queue_pressure.total > 100 %}danger{% elif queue_pressure.total > 20 %}warning{% else %}normal{% endif %}">
+                        {{ queue_pressure.total }}
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Blocked Redis Clients</span>
+                    <span class="corr-val {% if redis_pressure.blocked_clients > 10 %}danger{% elif redis_pressure.blocked_clients > 0 %}warning{% else %}normal{% endif %}">
+                        {{ redis_pressure.blocked_clients }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Errors ↔ Workers -->
+        <div class="corr-panel">
+            <div class="corr-panel__header">
+                <span class="corr-panel__dot" style="background: var(--red);"></span>
+                <span class="corr-panel__title">Errors ↔ Worker Degradation</span>
+            </div>
+            <div class="corr-panel__body">
+                <div class="corr-row">
+                    <span class="corr-label">5xx Rate</span>
+                    <span class="corr-val {% if redis_hit_rate is not none %}normal{% else %}none{% endif %} neutral">
+                        <!-- pulled from strip context via severity -->
+                        {% for inc in incidents %}{% if "5xx" in inc.title %}
+                        <span style="color: var(--red);">active</span>
+                        {% endif %}{% empty %}{% endfor %}
+                        --
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Celery Failure Rate</span>
+                    <span class="corr-val neutral">
+                        {% for inc in incidents %}{% if "failure" in inc.title|lower and "celery" in inc.summary|lower %}
+                        <span style="color: var(--amber);">elevated</span>
+                        {% endif %}{% endfor %}
+                        --
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Queue Backlog</span>
+                    <span class="corr-val {% if queue_pressure.total > 100 %}danger{% elif queue_pressure.total > 20 %}warning{% else %}normal{% endif %}">
+                        {{ queue_pressure.total }}
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Recurring 500 Routes</span>
+                    <span class="corr-val {% if recurring_500 %}warning{% else %}normal{% endif %}">
+                        {{ recurring_500|length }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cache ↔ Response Time -->
+        <div class="corr-panel">
+            <div class="corr-panel__header">
+                <span class="corr-panel__dot" style="background: var(--cyan);"></span>
+                <span class="corr-panel__title">Cache ↔ Response Time</span>
+            </div>
+            <div class="corr-panel__body">
+                <div class="corr-row">
+                    <span class="corr-label">Cache Hit Rate</span>
+                    <span class="corr-val {% if redis_hit_rate is not none %}{% if redis_hit_rate < 20 %}danger{% elif redis_hit_rate < 50 %}warning{% else %}normal{% endif %}{% else %}none{% endif %}">
+                        {% if redis_hit_rate is not none %}{{ redis_hit_rate|floatformat:1 }}%{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Avg Response Time</span>
+                    <span class="corr-val {% if avg_response_time is not none %}{% if avg_response_time > 2000 %}danger{% elif avg_response_time > 500 %}warning{% else %}normal{% endif %}{% else %}none{% endif %}">
+                        {% if avg_response_time is not none %}{{ avg_response_time }}ms{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Redis Fragmentation</span>
+                    <span class="corr-val {% if redis_pressure.frag_ratio is not none %}{% if redis_pressure.frag_ratio > 2 %}danger{% elif redis_pressure.frag_ratio > 1.5 %}warning{% else %}normal{% endif %}{% else %}none{% endif %}">
+                        {% if redis_pressure.frag_ratio is not none %}{{ redis_pressure.frag_ratio }}{% else %}--{% endif %}
+                    </span>
+                </div>
+                <div class="corr-row">
+                    <span class="corr-label">Evictions/sec</span>
+                    <span class="corr-val {% if redis_pressure.evictions > 1 %}danger{% elif redis_pressure.evictions > 0 %}warning{% else %}normal{% endif %}">
+                        {{ redis_pressure.evictions }}/s
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 4 — RECURRING INCIDENT PATTERNS
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--amber);"></div>
+        <h2 class="section-head__title">Recurring Incident Patterns</h2>
+        <span class="section-head__desc">Persistent failure signals across routes, queues, cache, and database</span>
+    </div>
+
+    <div class="four-col">
+
+        <!-- Recurring 500 Routes -->
+        <div class="pattern-panel">
+            <div class="pattern-panel__header">
+                <span class="pattern-panel__dot" style="background: var(--red);"></span>
+                <span class="pattern-panel__title">Recurring 500 Routes</span>
+            </div>
+            {% if recurring_500 %}
+            {% for r in recurring_500 %}
+            <div class="pattern-row">
+                <span class="pattern-rank">#{{ forloop.counter }}</span>
+                <span class="pattern-name" title="{{ r.view }}">{{ r.view }}</span>
+                <span class="pattern-val danger">{{ r.rate }}/s</span>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="pattern-empty">No recurring 500 routes</div>
+            {% endif %}
+        </div>
+
+        <!-- Queue Pressure -->
+        <div class="pattern-panel">
+            <div class="pattern-panel__header">
+                <span class="pattern-panel__dot" style="background: var(--amber);"></span>
+                <span class="pattern-panel__title">Queue Pressure</span>
+            </div>
+            {% if queue_pressure.queues %}
+            {% for q in queue_pressure.queues %}
+            <div class="pattern-row">
+                <span class="pattern-rank">#{{ forloop.counter }}</span>
+                <span class="pattern-name" title="{{ q.queue_name }}">{{ q.queue_name }}</span>
+                <span class="pattern-val {% if q.length > 100 %}danger{% elif q.length > 20 %}warning{% else %}normal{% endif %}">
+                    {{ q.length }}
+                </span>
+            </div>
+            {% endfor %}
+            {% elif queue_pressure.total > 0 %}
+            <div class="pattern-empty">{{ queue_pressure.total }} tasks — per-queue labels unavailable</div>
+            {% else %}
+            <div class="pattern-empty">All queues empty</div>
+            {% endif %}
+        </div>
+
+        <!-- Redis Pressure -->
+        <div class="pattern-panel">
+            <div class="pattern-panel__header">
+                <span class="pattern-panel__dot" style="background: var(--emerald);"></span>
+                <span class="pattern-panel__title">Redis Pressure</span>
+            </div>
+            <div class="pattern-row">
+                <span class="pattern-name">Hit Rate</span>
+                <span class="pattern-val {% if redis_pressure.hit_rate is not none %}{% if redis_pressure.hit_rate < 20 %}danger{% elif redis_pressure.hit_rate < 50 %}warning{% else %}normal{% endif %}{% else %}none{% endif %}">
+                    {% if redis_pressure.hit_rate is not none %}{{ redis_pressure.hit_rate }}%{% else %}--{% endif %}
+                </span>
+            </div>
+            <div class="pattern-row">
+                <span class="pattern-name">Evictions/sec</span>
+                <span class="pattern-val {% if redis_pressure.evictions > 1 %}danger{% elif redis_pressure.evictions > 0 %}warning{% else %}normal{% endif %}">
+                    {{ redis_pressure.evictions }}/s
+                </span>
+            </div>
+            <div class="pattern-row">
+                <span class="pattern-name">Fragmentation</span>
+                <span class="pattern-val {% if redis_pressure.frag_ratio is not none %}{% if redis_pressure.frag_ratio > 2 %}danger{% elif redis_pressure.frag_ratio > 1.5 %}warning{% else %}normal{% endif %}{% else %}none{% endif %}">
+                    {% if redis_pressure.frag_ratio is not none %}{{ redis_pressure.frag_ratio }}{% else %}--{% endif %}
+                </span>
+            </div>
+            <div class="pattern-row">
+                <span class="pattern-name">Blocked Clients</span>
+                <span class="pattern-val {% if redis_pressure.blocked_clients > 10 %}danger{% elif redis_pressure.blocked_clients > 0 %}warning{% else %}normal{% endif %}">
+                    {{ redis_pressure.blocked_clients }}
+                </span>
+            </div>
+        </div>
+
+        <!-- DB Saturation -->
+        <div class="pattern-panel">
+            <div class="pattern-panel__header">
+                <span class="pattern-panel__dot" style="background: var(--blue);"></span>
+                <span class="pattern-panel__title">DB Saturation</span>
+            </div>
+            <div class="pattern-row">
+                <span class="pattern-name">Connection Pressure</span>
+                <span class="pattern-val {% if db_saturation.conn_pct > 80 %}danger{% elif db_saturation.conn_pct > 60 %}warning{% else %}normal{% endif %}">
+                    {{ db_saturation.conn_pct }}%
+                </span>
+            </div>
+            <div class="pattern-row">
+                <span class="pattern-name">Active Connections</span>
+                <span class="pattern-val neutral">{{ db_saturation.connections }}/{{ db_saturation.max_connections }}</span>
+            </div>
+            <div class="pattern-row">
+                <span class="pattern-name">Slow Queries/sec</span>
+                <span class="pattern-val {% if db_saturation.slow_rate > 5 %}danger{% elif db_saturation.slow_rate > 1 %}warning{% else %}normal{% endif %}">
+                    {{ db_saturation.slow_rate }}/s
+                </span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

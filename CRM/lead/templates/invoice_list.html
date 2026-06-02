@@ -1,0 +1,523 @@
+{% extends 'sidebar.html' %}
+{% block title %}Invoice Management{% endblock %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/inv.css' %}?v=3">
+
+<!-- Header -->
+<div class="d-flex align-items-center mb-3 header-row">
+
+  <!-- Title -->
+  <h5 class="fw-bold mb-0 me-auto">
+    Invoice Management
+  </h5>
+
+  <!-- Buttons -->
+  <div class="d-flex align-items-center gap-3 header-btns">
+
+    <button
+      class="btn text-white add-invoice-btn add-invoice-btn-client d-flex align-items-center justify-content-center"
+      data-bs-toggle="modal"
+      data-bs-target="#addInvoiceModal"
+      aria-label="Add Client Invoice">
+
+      <i class="bi bi-plus-lg btn-icon"></i>
+      <span class="btn-text">Add Client Invoice</span>
+      <span class="btn-short-text">Client</span>
+    </button>
+
+    <button
+      class="btn text-white add-invoice-btn add-invoice-btn-student d-flex align-items-center justify-content-center"
+      data-bs-toggle="modal"
+      data-bs-target="#addStudentInvoiceModal"
+      aria-label="Add Student Invoice">
+
+      <i class="bi bi-plus-lg btn-icon"></i>
+      <span class="btn-text">Add Student Invoice</span>
+      <span class="btn-short-text">Student</span>
+    </button>
+
+  </div>
+</div>
+
+<div class="d-flex gap-2 mb-3 tab-buttons">
+  <a href="?tab=client{% if selected_status %}&status={{ selected_status }}{% endif %}"
+    class="btn {% if active_tab == 'client' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+    Client Invoices
+  </a>
+
+  <a href="?tab=student{% if selected_status %}&status={{ selected_status }}{% endif %}"
+    class="btn {% if active_tab == 'student' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+    Student Invoices
+  </a>
+
+  <a href="?tab=graduate{% if selected_status %}&status={{ selected_status }}{% endif %}"
+    class="btn {% if active_tab == 'graduate' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+    Graduate Invoices
+  </a>
+</div>
+
+  <!-- Status Filters -->
+  {% with tab=active_tab sort=request.GET.sort %}
+  <div class="status-container">
+    <a href="?status=all&tab={{ tab }}{% if sort %}&sort={{ sort }}{% endif %}"
+      class="status-btn {% if selected_status == 'all' %}active{% endif %}">
+      All ({{ total_all }})
+    </a>
+
+    <a href="?status=not_paid&tab={{ tab }}{% if sort %}&sort={{ sort }}{% endif %}"
+      class="status-btn {% if selected_status == 'not_paid' %}active{% endif %}">
+      Not Paid ({{ total_notpaid }})
+    </a>
+
+    <a href="?status=partly_paid&tab={{ tab }}{% if sort %}&sort={{ sort }}{% endif %}"
+      class="status-btn {% if selected_status == 'partly_paid' %}active{% endif %}">
+      Partly Paid ({{ total_partly }})
+    </a>
+
+    <a href="?status=paid&tab={{ tab }}{% if sort %}&sort={{ sort }}{% endif %}"
+      class="status-btn {% if selected_status == 'paid' %}active{% endif %}">
+      Paid ({{ total_paid }})
+    </a>
+  </div>
+  {% endwith %}
+
+  <p class="fw-semibold">
+    Total Invoices : {{ total_all }}
+  </p>
+
+  <!-- CLIENT INVOICE TABLE -->
+  <div class="table-card {% if active_tab != 'client' %}d-none{% endif %}" id="clientTable">
+    <div class="table-responsive table-scroll table-scroll-client">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Invoice Id</th>
+            <th>Invoice Type</th>
+            <th>Project</th>
+            <th>Client Details</th>
+            <th>Approval Status</th>
+            <th>Payment Status</th>
+            <th>Payments</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for inv in client_invoices %}
+          <tr class="invoice-table-row" data-id="{{ inv.id }}" data-invoice-number="{{ inv.invoice_number }}"
+            data-type="{{ inv.invoice_type|default:'Client Invoice' }}"
+            data-name="{{ inv.client_name|default_if_none:'' }}" data-email="{{ inv.client_email|default_if_none:'' }}"
+            data-phone="{{ inv.client_phone|default_if_none:'' }}" data-total="{{ inv.total_amount }}"
+            data-paid="{{ inv.paid_amount }}" data-pending="{{ inv.pending_amount }}"
+            data-status="{{ inv.payment_status|default_if_none:'' }}" data-pdf-url="{% url 'invoice_pdf' inv.id %}"
+            data-edit-url="{% url 'edit_invoice' inv.id %}" data-delete-url="{% url 'delete_invoice' inv.id %}"
+            data-view-target="#summaryModal" data-edit-target="#editModal" data-delete-target="#deleteModal"
+            data-context-label="Project" data-context="{{ inv.project.project_name }}"
+            data-project-id="{{ inv.project_id }}" data-approval-status="{{ inv.approval_status|default_if_none:'' }}"
+            data-assignee="{{ inv.assigned_to.first_name }} {{ inv.assigned_to.last_name }}"
+            data-employee-id="{{ inv.assigned_to_id|default_if_none:'' }}"
+            data-branch="{{ inv.branch|default_if_none:'' }}" data-created="{{ inv.created_at|date:'d-m-Y h:i A' }}"
+            data-updated="{{ inv.updated_at|date:'d-m-Y h:i A' }}" data-category="client">
+            <td>
+              <a href="#" class="fw-bold text-primary">#{{ inv.invoice_number }}</a><br>
+            </td>
+            <td>{{ inv.invoice_type }}</td>
+            <td>
+              <span class="invoice-project-name">{{ inv.project.project_name }}</span>
+            </td>
+            <td>
+              <strong>{{ inv.client_name }}</strong><br>
+              {{ inv.client_phone }}<br>
+              {{ inv.client_email }}
+            </td>
+            <td>
+              Assigned to: <strong class="invoice-assignee">{{ inv.assigned_to.first_name }}
+                {{inv.assigned_to.last_name}}</strong><br>
+
+              {% if inv.approval_status == "Approved" %}
+              <span class="approval-status approval-approved">Approved</span>
+
+              {% elif inv.approval_status == "Pending" %}
+              <span class="approval-status approval-pending">Pending</span>
+
+              {% elif inv.approval_status == "Rejected" %}
+              <span class="approval-status approval-rejected">Rejected</span>
+
+              {% else %}
+              <span class="text-muted">{{ inv.approval_status }}</span>
+              {% endif %}
+            </td>
+
+            <td class="status-cell">
+              {% if inv.payment_status == "Paid" %}
+              <span class="status-paid status-badge">Paid</span>
+              {% elif inv.payment_status == "Partly Paid" %}
+              <span class="status-partly status-badge">Partly Paid</span>
+              {% else %}
+              <span class="status-notpaid status-badge">Not Paid</span>
+              {% endif %}
+            </td>
+
+            <td>
+              Total: <strong class="amount-total">{{ inv.total_amount }}</strong><br>
+              Paid: <strong class="amount-paid paid-amount">{{ inv.paid_amount }}</strong><br>
+              Pending: <strong class="amount-pending pending-amount">{{ inv.pending_amount }}</strong>
+            </td>
+
+            <td class="text-center action-icons">
+
+              <!-- View Summary -->
+              <button class="btn btn-outline-primary btn-sm rounded-circle me-2 view-btn">
+                <i class="bi bi-eye"></i>
+              </button>
+
+              <!-- Edit Invoice -->
+              <button class="btn btn-outline-success btn-sm rounded-circle me-2 edit-btn">
+                <i class="bi bi-pencil"></i>
+              </button>
+
+              <!-- Download PDF -->
+              <a href="{% url 'invoice_pdf' inv.id %}" class="btn btn-outline-danger btn-sm rounded-circle"
+                title="Download PDF Invoice">
+                <i class="bi bi-file-earmark-pdf"></i>
+              </a>
+
+              {% if request.user.role == "admin" %}
+              <!-- Delete Invoice (admin only) -->
+              <button class="btn btn-outline-danger btn-sm rounded-circle delete-btn" title="Delete Invoice">
+                <i class="bi bi-trash"></i>
+              </button>
+              {% else %}
+              <!-- Copy Invoice ID (telecaller) -->
+              <button class="btn btn-outline-secondary btn-sm rounded-circle copy-invoice-btn"
+                title="Copy Invoice ID"
+                data-invoice-number="{{ inv.invoice_number }}"
+                data-client-name="{{ inv.client_name }}"
+                data-payment-status="{{ inv.payment_status }}"
+                data-total="{{ inv.total_amount }}">
+                <i class="bi bi-clipboard"></i>
+              </button>
+              {% endif %}
+
+            </td>
+
+          </tr>
+
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted">
+              No client invoices found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if context_page_obj.has_other_pages %}
+    <nav class="mt-3">
+      <ul class="pagination justify-content-center">
+
+        {% if context_page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link"
+            href="?page={{ context_page_obj.previous_page_number }}&tab=client&status={{ selected_status }}">
+            Previous
+          </a>
+        </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+          <span class="page-link">
+            Page {{ context_page_obj.number }} of {{ context_page_obj.paginator.num_pages }}
+          </span>
+        </li>
+
+        {% if context_page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link"
+            href="?page={{ context_page_obj.next_page_number }}&tab=client&status={{ selected_status }}">
+            Next
+          </a>
+        </li>
+        {% endif %}
+
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+  <div class="invoice-cards d-md-none {% if active_tab != 'client' %}d-none{% endif %}" data-source="#clientTable">
+  </div>
+
+  <!-- student invoice table-->
+  {% include "student_invoice_table.html" %}
+
+  <!-- graduate invoice table-->
+  {% include "graduate_invoice_table.html" %}
+
+
+
+</div>
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3 invoice-toast-container">
+
+  {% if messages %}
+
+  {% for message in messages %}
+  <div class="toast align-items-center text-bg-{{ message.tags|default:'primary' }} border-0 mb-2" role="alert"
+    aria-live="assertive" aria-atomic="true" data-bs-delay="4000">
+
+    <div class="d-flex">
+      <div class="toast-body">
+        {{ message }}
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close">
+      </button>
+    </div>
+
+  </div>
+
+  {% endfor %}
+
+  {% endif %}
+</div>    
+{% endblock %}
+
+{% block global_modals %}          
+<!-- Add Invoice Modal -->
+{% include 'invoice_list_popup.html' %}
+
+<!-- Add Student Invoice Modal -->
+{% include 'student_invoice_list_popup.html' %}
+
+
+<!-- Per-item Modals for Client Invoices -->
+<!-- Global Summary Modal -->
+<div class="modal fade" id="summaryModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4 ">
+      <div class="modal-header invoice-modal-header">
+        <h6 class="modal-title">Client Invoice Summary <span class="summary-invoice-number"></span></h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Client Name:</strong> <span class="summary-client-name"></span></p>
+        <p><strong>Client Mail:</strong> <span class="summary-client-email"></span></p>
+        <p><strong>Mobile Number:</strong> <span class="summary-client-phone"></span></p>
+        <p><strong>Branch:</strong> <span class="summary-branch"></span></p>
+        <p><strong>Project:</strong> <span class="summary-project"></span></p>
+
+        <hr>
+        <h6 class="invoice-section-title">PAYMENT DETAILS</h6>
+        <hr>
+        <p><strong>Status:</strong> <span class="summary-status"></span></p>
+        <p><strong>Total:</strong> &#8377;<span class="summary-total"></span></p>
+        <p><strong>Paid:</strong> &#8377;<span class="summary-paid"></span></p>
+        <p><strong>Pending:</strong> &#8377;<span class="summary-pending"></span></p>
+
+        <p><strong>Approval Status :</strong> <strong class="invoice-approval-assignee summary-assignee"></strong> -
+          <span class="summary-approval-status"></span>
+        </p>
+        <hr>
+        <p><strong>Created:</strong> <span class="summary-created"></span></p>
+        <p><strong>Last Updated:</strong> <span class="summary-updated"></span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Global Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4">
+      <div class="modal-header invoice-modal-header">
+        <h6 class="modal-title">Edit Invoice <span class="edit-invoice-number"></span></h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="" class="invoice-edit-form">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Client Name</label>
+              <input type="text" name="client_name" class="form-control" value="">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Client Email</label>
+              <input type="email" name="client_email" class="form-control" value="">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Client Phone</label>
+              <input type="text" class="form-control invoice-phone-input" name="client_phone" value="" maxlength="10"
+                minlength="10" pattern="[0-9]{10}" inputmode="numeric" title="Contact number must be exactly 10 digits"
+                placeholder="Enter Number" required>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Project</label>
+              <select name="project_id" class="form-select" required>
+                {% for proj in projects %}
+                <option value="{{ proj.id }}">
+                  {{ proj.project_name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Assigned To</label>
+              <select name="employee" class="form-select">
+                <option value="">-- Select Employee --</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}">
+                  {{ emp.first_name }} {{ emp.last_name }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Payment Mode</label>
+              <select name="payment_mode" class="form-select">
+                <option value="">-- Select Mode --</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Card">Card</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Cheque">Cheque</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Reference Number</label>
+              <input type="text" name="reference_number" class="form-control" placeholder="Txn ID / Cheque No / UTR">
+            </div>
+
+            <div class="col-md-6">
+              <!-- FIX START -->
+              <p class="fw-bold text-muted mb-1">
+                Status: <span class="status-display">Not Paid</span>
+              </p>
+              <small class="text-muted">
+                Status is updated automatically based on payments.
+              </small>
+              <!-- FIX END -->
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">Total Amount</label>
+              <input type="number" name="total_amount" step="0.01" class="form-control" value="">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Previous Paid</label>
+              <input type="number" class="form-control prev-paid" value="" data-base="0" readonly>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">New Payment</label>
+              <input type="number" name="new_payment_amount" step="0.01" class="form-control new-payment"
+                placeholder="Enter new amount">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Pending</label>
+              <input type="number" class="form-control pending-amount" value="" readonly>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn w-100 invoice-submit-btn">
+            Update Invoice
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Global Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content rounded-4">
+      <div class="modal-header bg-danger text-white">
+        <h6 class="modal-title">Confirm Delete</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <p class="mb-2">
+          Are you sure you want to delete invoice
+          <strong class="delete-invoice-number"></strong>?
+        </p>
+        <p class="text-muted small">This action cannot be undone.</p>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <form method="POST" action="">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger px-4">
+            Yes, Delete
+          </button>
+        </form>
+        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Copy Invoice ID Modal (telecaller) -->
+<div class="modal fade" id="copyInvoiceModal" tabindex="-1" aria-labelledby="copyInvoiceModalLabel">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header invoice-modal-header">
+        <h6 class="modal-title" id="copyInvoiceModalLabel">Invoice Details</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Invoice Number</span>
+            <span id="copyModalInvoiceNumber" class="fw-bold text-primary fs-5"></span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Client Name</span>
+            <span id="copyModalClientName" class="fw-semibold"></span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Payment Status</span>
+            <span id="copyModalPaymentStatus" class="fw-semibold"></span>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="text-muted small fw-semibold text-uppercase">Total Amount</span>
+            <span id="copyModalTotal" class="fw-semibold">&#8377;<span id="copyModalTotalValue"></span></span>
+          </div>
+        </div>
+        <hr>
+        <div class="d-grid">
+          <button type="button" id="copyInvoiceIdBtn" class="btn invoice-submit-btn w-100">
+            <i class="bi bi-clipboard me-2"></i>Copy Invoice ID
+          </button>
+          <div id="copyInvoiceToast" class="text-center text-success small mt-2 fw-semibold" style="display:none;">
+            <i class="bi bi-check-circle me-1"></i>Invoice ID copied!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script>
+  /* Expose user role to invoice.js for role-aware mobile card rendering */
+  window.INVOICE_USER_ROLE = "{{ request.user.role|lower }}";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{% static 'js/invoice.js' %}?v=4"></script>
+{% endblock %}

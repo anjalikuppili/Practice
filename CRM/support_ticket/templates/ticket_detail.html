@@ -1,0 +1,136 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+{% block title %}ticket info{% endblock %}
+
+ 
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/support_tickets.css' %}">
+<style>
+.ticket-detail-container {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  max-width: 900px;
+  margin: 40px auto;
+}
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.ticket-header h2 {
+  font-size: 24px;
+  color: #09254C;
+}
+.badge {
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.badge-normal { background-color: #f3f4f6; color: #111827; }
+.badge-high { background-color: #fee2e2; color: #991b1b; }
+.badge-emergency { background-color: #f87171; color: white; }
+.badge-medium { background-color: #fef9c3; color: #92400e; }
+.badge-low { background-color: #d1fae5; color: #065f46; }
+.status-pill {
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.status-open { background: #DBEAFE; color: #1E40AF; }
+.status-process { background: #FEF9C3; color: #92400E; }
+.status-closed { background: #DCFCE7; color: #065F46; }
+.ticket-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 15px 0;
+  color: #374151;
+}
+.ticket-media img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+.details-block {
+  margin-top: 20px;
+}
+.details-block h3 {
+  font-size: 18px;
+  margin-bottom: 10px;
+  color: #111827;
+}
+.details-block p {
+  color: #374151;
+}
+.actions {
+  margin-top: 25px;
+}
+.actions a, .actions button {
+  background: #2563EB;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  margin-right: 10px;
+  transition: background 0.2s;
+}
+.actions a:hover, .actions button:hover {
+  background: #1D4ED8;
+}
+</style>
+ 
+<div class="ticket-detail-container">
+  <div class="ticket-header">
+    <h2>{{ ticket.subject }}</h2>
+    <div>
+      <span class="status-pill status-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+      <span class="badge badge-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>
+    </div>
+  </div>
+ 
+  <p><strong>Ticket ID:</strong> #{{ ticket.id }}</p>
+  <p><strong>Date Created:</strong> {{ ticket.date_created|date:"M d, Y h:i A" }} •
+     <strong>Last Updated:</strong> {{ ticket.last_updated|date:"M d, Y h:i A" }}</p>
+ 
+  <div class="ticket-meta">
+    <div><strong>Category:</strong> {{ ticket.get_category_display }}</div>
+    <div><strong>Department:</strong> {{ ticket.department }}</div>
+    <div><strong>Assigned To:</strong> {{ ticket.assigned_to }}</div>
+    <div><strong>Location:</strong> {{ ticket.location }}</div>
+    <div><strong>Created By:</strong> {{ ticket.created_by_name }}</div>
+    <div><strong>Contact:</strong> {{ ticket.created_by_email }}{% if ticket.created_by_phone %} • {{ ticket.created_by_phone }}{% endif %}</div>
+  </div>
+ 
+  <div class="details-block">
+    <h3>Details</h3>
+    <p>{{ ticket.details }}</p>
+ 
+    {% if ticket.documents_url %}
+    <div class="ticket-media">
+      <img src="{{ ticket.documents_url.url|default:ticket.documents_url }}" alt="Attachment">
+    </div>
+    {% endif %}
+  </div>
+ 
+  <div class="actions">
+    {% if ticket.created_by_phone %}
+      <button onclick="window.location.href='tel:{{ ticket.created_by_phone }}'">📞 Call</button>
+    {% endif %}
+    {% if ticket.created_by_email %}
+      <button onclick="window.location.href='mailto:{{ ticket.created_by_email }}?subject=Re: {{ ticket.subject }}'">📧 Email</button>
+    {% endif %}
+    {% if ticket.documents_url %}
+      <a href="{{ ticket.documents_url.url|default:ticket.documents_url }}" target="_blank">📎 View Attachment</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+ 
+ 

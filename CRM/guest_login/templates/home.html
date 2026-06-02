@@ -1,0 +1,206 @@
+{% extends 'base_guest.html' %}
+
+{% block title %}Guest Home{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-dark: #1e40af;
+        --secondary: #64748b;
+        --bg-light: #f8fafc;
+        --glass: rgba(255, 255, 255, 0.8);
+    }
+
+    body { font-family: 'Inter', sans-serif; background-color: var(--bg-light); color: #1e293b; }
+
+    /* Hero Section */
+    .hero {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 80px 10%;
+        min-height: 80vh;
+        background: radial-gradient(circle at top right, #e0e7ff, transparent);
+    }
+
+    .hero-left { flex: 1; padding-right: 50px; }
+
+    .hero-left h1 {
+        font-size: 3.5rem;
+        line-height: 1.1;
+        font-weight: 800;
+        margin-bottom: 20px;
+        color: #0f172a;
+    }
+
+    .hero-left h1 span {
+        background: linear-gradient(90deg, var(--primary), #7c3aed);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-left p {
+        font-size: 1.2rem;
+        color: var(--secondary);
+        margin-bottom: 35px;
+        max-width: 500px;
+    }
+
+    /* Buttons */
+    .hero-buttons { display: flex; gap: 15px; }
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s;
+        box-shadow: 0 4px 14px 0 rgba(37, 99, 235, 0.39);
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    
+    .btn-outline {
+        padding: 14px 28px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        text-decoration: none;
+        color: #334155;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .btn-outline:hover { background: #f1f5f9; }
+
+    /* Floating Card Animation */
+    .hero-right { flex: 1; display: flex; justify-content: center; }
+    .dashboard-card {
+        background: var(--glass);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        width: 320px;
+        animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .dashboard-card h4 { margin-bottom: 15px; color: var(--secondary); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+    .stat-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.1rem; }
+    .stat-val { font-weight: 700; color: #0f172a; }
+
+    /* Features Section */
+    .features { padding: 100px 10%; text-align: center; }
+    .features h2 { font-size: 2.5rem; margin-bottom: 50px; }
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 30px;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 40px 20px;
+        border-radius: 16px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        transition: 0.3s;
+        border: 1px solid #f1f5f9;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        border-color: var(--primary);
+    }
+
+    /* CTA Section */
+    .cta {
+        margin: 80px 10%;
+        padding: 60px;
+        background: #0f172a;
+        border-radius: 24px;
+        color: white;
+        text-align: center;
+    }
+
+    .cta h2 { font-size: 2.2rem; margin-bottom: 10px; }
+    .cta p { color: #94a3b8; margin-bottom: 30px; }
+
+</style>
+
+<section class="hero">
+    <div class="hero-left" data-aos="fade-right">
+        <h1>
+            See How Work Really Happens <br>
+            <span>When Needs Happen</span>
+        </h1>
+        <p>
+            A complete workforce management and CRM solution
+            designed for modern organizations to scale efficiently.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#" class="btn-primary">Get Started — It's Free</a>
+            <a href="#" class="btn-outline">Request Demo</a>
+        </div>
+    </div>
+
+    <div class="hero-right" data-aos="zoom-in">
+        <div class="dashboard-card">
+            <h4>Live Dashboard</h4>
+            <div class="stat-row"><span>Employees</span> <span class="stat-val">120</span></div>
+            <div class="stat-row"><span>Total Payout</span> <span class="stat-val">₹12,40,000</span></div>
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+            <div style="font-size: 0.8rem; color: #22c55e; font-weight: 600;">● System Online</div>
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <h2 data-aos="fade-up">Manage Your Workforce With Ease</h2>
+
+    <div class="feature-grid">
+        <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+            <div style="font-size: 2rem; margin-bottom: 10px;">📅</div>
+            <h3>Attendance Tracking</h3>
+            <p style="color: var(--secondary); font-size: 0.9rem;">Geofenced and real-time tracking.</p>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+            <div style="font-size: 2rem; margin-bottom: 10px;">💰</div>
+            <h3>Payroll Management</h3>
+            <p style="color: var(--secondary); font-size: 0.9rem;">Automated tax and salary payouts.</p>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+            <div style="font-size: 2rem; margin-bottom: 10px;">🏖️</div>
+            <h3>Leave System</h3>
+            <p style="color: var(--secondary); font-size: 0.9rem;">Simple approval workflows.</p>
+        </div>
+        <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
+            <div style="font-size: 2rem; margin-bottom: 10px;">📊</div>
+            <h3>Reports & Analytics</h3>
+            <p style="color: var(--secondary); font-size: 0.9rem;">Visual insights for your business.</p>
+        </div>
+    </div>
+</section>
+
+<section class="cta" data-aos="flip-up">
+    <h2>Ready to Manage Your Workforce Smarter?</h2>
+    <p>Join thousands of companies using our CRM</p>
+    <a href="#" class="btn-primary" style="background: white; color: black;">Create Free Account</a>
+</section>
+
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 1000, once: true });
+</script>
+
+{% endblock %}

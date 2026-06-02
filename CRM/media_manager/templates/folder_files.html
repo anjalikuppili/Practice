@@ -1,0 +1,318 @@
+{% extends "sidebar.html" %}
+{% load static %}
+
+{% block title %}Folder: {{ folder_name }}{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.tailwindcss.com"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-6">
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <i class="fa-solid fa-folder-open text-blue-600"></i>
+        {{ folder_name }}
+      </h1>
+      <p class="text-gray-500 mt-1">{{ total_files }} files found</p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <a href="{% url 'media_manager:dashboard' %}"
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-200 text-gray-800 hover:bg-gray-300 transition">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </a>
+
+      <button onclick="selectAllFiles()"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gray-900 text-white hover:bg-gray-800 transition">
+        <i class="fa-solid fa-check-double"></i>
+        Select All
+      </button>
+
+      <button onclick="openDeleteModal()"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition shadow">
+        <i class="fa-solid fa-trash"></i>
+        Delete Selected
+      </button>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="bg-white rounded-2xl shadow border border-gray-200 p-4 mb-6">
+    <div class="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+
+      <!-- Search -->
+      <div class="flex-1">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input id="searchInput" type="text" placeholder="Search files..."
+                 class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Sort -->
+      <div class="flex items-center gap-2">
+        <span class="text-sm text-gray-500 font-medium">Sort:</span>
+        <select id="sortSelect"
+                class="px-3 py-2 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <option value="name_asc">Name (A-Z)</option>
+          <option value="name_desc">Name (Z-A)</option>
+          <option value="size_desc">Size (High-Low)</option>
+          <option value="size_asc">Size (Low-High)</option>
+        </select>
+      </div>
+
+      <!-- View Toggle -->
+      <div class="flex items-center gap-2">
+        <span class="text-sm text-gray-500 font-medium">View:</span>
+
+        <button onclick="setView('small')" id="viewSmall"
+                class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-700 text-sm">
+          <i class="fa-solid fa-grip text-xs"></i>
+          Small
+        </button>
+
+        <button onclick="setView('medium')" id="viewMedium"
+                class="px-3 py-2 rounded-xl bg-gray-900 text-white transition text-sm">
+          <i class="fa-solid fa-border-all text-xs"></i>
+          Medium
+        </button>
+
+        <button onclick="setView('large')" id="viewLarge"
+                class="px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-700 text-sm">
+          <i class="fa-solid fa-table-cells-large text-xs"></i>
+          Large
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Explorer Grid -->
+  <div class="bg-white rounded-2xl shadow border border-gray-200 p-5">
+
+    <div id="fileGrid"
+         class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+
+      {% for file in files %}
+      <div class="file-card group border border-gray-200 rounded-2xl p-3 hover:shadow-lg hover:border-blue-300 transition cursor-pointer relative"
+           data-name="{{ file.name|lower }}"
+           data-size="{{ file.size_bytes }}">
+
+        <!-- Checkbox -->
+        <div class="absolute top-2 left-2 z-10">
+          <input type="checkbox" class="fileCheck w-4 h-4" value="{{ file.name }}">
+        </div>
+
+        <!-- Delete Button -->
+        <button onclick="event.stopPropagation(); deleteSingleFile('{{ file.name|escapejs }}')"
+                class="absolute top-2 right-2 z-10 w-8 h-8 rounded-xl bg-red-50 text-red-700 hidden group-hover:flex items-center justify-center hover:bg-red-100 transition">
+          <i class="fa-solid fa-trash text-sm"></i>
+        </button>
+
+        <!-- File Preview Icon / Thumbnail -->
+        <a href="/media/{{ folder_name }}/{{ file.name }}" target="_blank"
+           onclick="event.stopPropagation();"
+           class="block">
+
+          <div class="file-preview w-full flex items-center justify-center bg-gray-50 rounded-xl overflow-hidden"
+               style="height: 90px;">
+
+            {% if file.name|lower|slice:"-4:" == ".jpg" or file.name|lower|slice:"-4:" == ".png" or file.name|lower|slice:"-5:" == ".jpeg" or file.name|lower|slice:"-5:" == ".webp" %}
+              <img src="/media/{{ folder_name }}/{{ file.name }}"
+                   class="w-full h-full object-cover">
+            {% else %}
+              <i class="{{ file.icon }} text-gray-600 text-3xl"></i>
+            {% endif %}
+
+          </div>
+        </a>
+
+        <!-- File Name -->
+        <div class="mt-3">
+          <p class="file-title text-sm font-semibold text-gray-900 truncate">
+            {{ file.name }}
+          </p>
+          <p class="text-xs text-gray-500 mt-1">{{ file.size }}</p>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-span-full text-center text-gray-500 py-10">
+        No files found in this folder.
+      </div>
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="fixed inset-0 hidden items-center justify-center bg-black/50 z-[9999]">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+    <h2 class="text-xl font-bold text-gray-900">Confirm Delete</h2>
+    <p class="text-gray-600 mt-2">
+      Are you sure you want to permanently delete the selected files?
+    </p>
+
+    <div class="flex justify-end gap-3 mt-6">
+      <button onclick="closeDeleteModal()"
+              class="px-4 py-2 rounded-xl bg-gray-200 text-gray-800 hover:bg-gray-300 transition">
+        Cancel
+      </button>
+
+      <button onclick="deleteSelectedFiles()"
+              class="px-4 py-2 rounded-xl bg-red-600 text-white hover:bg-red-700 transition">
+        Delete Permanently
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+  const folderName = "{{ folder_name|escapejs }}";
+  let currentView = "medium";
+
+  function openDeleteModal() {
+    const selected = document.querySelectorAll(".fileCheck:checked");
+    if (selected.length === 0) {
+      alert("Please select files to delete.");
+      return;
+    }
+    document.getElementById("deleteModal").classList.remove("hidden");
+    document.getElementById("deleteModal").classList.add("flex");
+  }
+
+  function closeDeleteModal() {
+    document.getElementById("deleteModal").classList.add("hidden");
+    document.getElementById("deleteModal").classList.remove("flex");
+  }
+
+  function selectAllFiles() {
+    document.querySelectorAll(".fileCheck").forEach(cb => cb.checked = true);
+  }
+
+  function setView(view) {
+    currentView = view;
+    const grid = document.getElementById("fileGrid");
+
+    document.getElementById("viewSmall").className = "px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-700 text-sm";
+    document.getElementById("viewMedium").className = "px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-700 text-sm";
+    document.getElementById("viewLarge").className = "px-3 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 transition text-gray-700 text-sm";
+
+    if (view === "small") {
+      grid.className = "grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3";
+      document.getElementById("viewSmall").className = "px-3 py-2 rounded-xl bg-gray-900 text-white transition text-sm";
+      document.querySelectorAll(".file-preview").forEach(p => p.style.height = "60px");
+    }
+
+    if (view === "medium") {
+      grid.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4";
+      document.getElementById("viewMedium").className = "px-3 py-2 rounded-xl bg-gray-900 text-white transition text-sm";
+      document.querySelectorAll(".file-preview").forEach(p => p.style.height = "90px");
+    }
+
+    if (view === "large") {
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5";
+      document.getElementById("viewLarge").className = "px-3 py-2 rounded-xl bg-gray-900 text-white transition text-sm";
+      document.querySelectorAll(".file-preview").forEach(p => p.style.height = "140px");
+    }
+  }
+
+  async function deleteSingleFile(filename) {
+    if (!confirm("Delete this file permanently?")) return;
+
+    const formData = new URLSearchParams();
+    formData.append("folder", folderName);
+    formData.append("filename", filename);
+
+    const res = await fetch("{% url 'media_manager:delete_file' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: formData.toString()
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      location.reload();
+    } else {
+      alert("Delete failed: " + data.error);
+    }
+  }
+
+  async function deleteSelectedFiles() {
+    const selected = Array.from(document.querySelectorAll(".fileCheck:checked"))
+      .map(cb => cb.value);
+
+    if (selected.length === 0) {
+      alert("No files selected.");
+      return;
+    }
+
+    const formData = new URLSearchParams();
+    formData.append("folder", folderName);
+    selected.forEach(f => formData.append("filenames[]", f));
+
+    const res = await fetch("{% url 'media_manager:delete_multiple_files' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: formData.toString()
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      closeDeleteModal();
+      location.reload();
+    } else {
+      alert("Delete failed: " + data.error);
+    }
+  }
+
+  // Search filter
+  document.getElementById("searchInput").addEventListener("keyup", function() {
+    const query = this.value.toLowerCase();
+    document.querySelectorAll(".file-card").forEach(card => {
+      const name = card.getAttribute("data-name");
+      card.style.display = name.includes(query) ? "" : "none";
+    });
+  });
+
+  // Sort logic
+  document.getElementById("sortSelect").addEventListener("change", function() {
+    const value = this.value;
+    const grid = document.getElementById("fileGrid");
+    const cards = Array.from(document.querySelectorAll(".file-card"));
+
+    cards.sort((a, b) => {
+      const nameA = a.getAttribute("data-name");
+      const nameB = b.getAttribute("data-name");
+      const sizeA = parseInt(a.getAttribute("data-size") || "0");
+      const sizeB = parseInt(b.getAttribute("data-size") || "0");
+
+      if (value === "name_asc") return nameA.localeCompare(nameB);
+      if (value === "name_desc") return nameB.localeCompare(nameA);
+      if (value === "size_asc") return sizeA - sizeB;
+      if (value === "size_desc") return sizeB - sizeA;
+      return 0;
+    });
+
+    cards.forEach(card => grid.appendChild(card));
+  });
+
+  // Default view medium
+  setView("medium");
+</script>
+
+{% endblock %}

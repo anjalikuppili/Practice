@@ -1,0 +1,385 @@
+<!-- student_invoice_list_popup.html -->
+<div class="modal fade glass-modal" id="addStudentInvoiceModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content rounded-4">
+      <div class="modal-header invoice-modal-header invoice-modal-header-accent">
+        <h6 class="modal-title">ADD NEW STUDENT INVOICE</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form id="addStudentInvoiceForm" method="POST" action="{% url 'add_invoice' %}">
+        {% csrf_token %}
+
+        <input type="hidden" name="invoice_for" value="student">
+
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Invoice Number</label>
+              <input type="text" class="form-control" value="Auto-generated" readonly>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Reference Number</label>
+              <input type="text" name="reference_number" class="form-control" placeholder="Application / Enquiry No.">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Invoice Type</label>
+              <select name="invoice_type" class="form-select" required>
+                <option value="">-- Choose Invoice --</option>
+                <option value="Project">Project</option>
+                <option value="Service">Service</option>
+                <option value="Product">Product</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Student Lead</label>
+              
+              <!-- Refactored Lead Selection UX -->
+              <div class="dropdown w-100" id="leadDropdownWrapper">
+                <button class="form-select text-start d-flex justify-content-between align-items-center" type="button" id="leadDropdownBtn" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" style="height: 40px; font-size: 14px;">
+                  <span id="selectedLeadText" class="text-truncate" style="max-width: 95%;">-- Choose Lead --</span>
+                </button>
+                
+                <div class="dropdown-menu p-2 shadow-lg border-0 rounded-3 lead-selection-panel" aria-labelledby="leadDropdownBtn" style="width: 100%; min-width: 280px; z-index: 3050;">
+                  <!-- Category Toggle - Scoped Name -->
+                  <div class="btn-group w-100 mb-2 p-1 bg-light rounded-2" role="group">
+                    <input type="radio" class="btn-check lead-category-toggle" name="leadCategory_student_modal" id="catStudent" value="student" checked>
+                    <label class="btn btn-sm rounded-2 py-1 fw-bold lead-cat-btn" for="catStudent" style="font-size: 12px;">Student</label>
+                    
+                    <input type="radio" class="btn-check lead-category-toggle" name="leadCategory_student_modal" id="catGraduate" value="graduate">
+                    <label class="btn btn-sm rounded-2 py-1 fw-bold lead-cat-btn" for="catGraduate" style="font-size: 12px;">Graduate</label>
+                  </div>
+
+                  <!-- Internal Search -->
+                  <div class="position-relative mb-2">
+                    <i class="bi bi-search position-absolute text-muted" style="left: 10px; top: 8px; font-size: 12px;"></i>
+                    <input type="text" id="leadDropdownSearch" class="form-control form-control-sm ps-4 rounded-2" placeholder="Search leads..." autocomplete="off">
+                  </div>
+
+                  <!-- Scrollable Lead List -->
+                  <div class="lead-options-container" id="leadOptionsList" style="max-height: 180px; overflow-y: auto;">
+                    {% for lead in leads %}
+                    <div class="lead-option-item p-2 rounded-2 mb-1" 
+                         data-id="{{ lead.id }}" 
+                         data-type="{{ lead.lead_type }}" 
+                         data-search="{{ lead.client_name|lower }}"
+                         style="cursor: pointer; transition: all 0.15s ease;">
+                      <div class="fw-bold" style="font-size: 13px;">{{ lead.client_name }}</div>
+                      <div class="text-muted" style="font-size: 10px;">ID: #{{ lead.id }} | Type: {{ lead.lead_type|title }}</div>
+                    </div>
+                    {% endfor %}
+                    <div id="noLeadsFound" class="text-center py-3 text-muted small d-none">
+                      No matching leads found.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hidden Native Select for Compatibility & Validation -->
+              <select name="lead" id="leadSelectStudent" class="visually-hidden" required>
+                <option value="">-- Choose Lead --</option>
+                {% for lead in leads %}
+                <option value="{{ lead.id }}" data-type="{{ lead.lead_type }}">{{ lead.client_name }}</option>
+                {% endfor %}
+              </select>
+
+              <style>
+                .lead-selection-panel {
+                  background: rgba(255, 255, 255, 0.98) !important;
+                  backdrop-filter: blur(10px);
+                  border: 1px solid rgba(0,0,0,0.05) !important;
+                }
+                .lead-cat-btn {
+                  color: #6b7280;
+                  border: none !important;
+                  transition: all 0.2s ease;
+                }
+                .btn-check:checked + .lead-cat-btn {
+                  background-color: #0d9488 !important;
+                  color: white !important;
+                  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+                }
+                .lead-option-item:hover {
+                  background-color: rgba(13, 148, 136, 0.1);
+                  color: #0d9488;
+                }
+                .lead-option-item.selected {
+                  background-color: #0d9488;
+                  color: white !important;
+                }
+                .lead-option-item.selected .text-muted {
+                  color: rgba(255,255,255,0.8) !important;
+                }
+                .lead-options-container::-webkit-scrollbar {
+                  width: 5px;
+                }
+                .lead-options-container::-webkit-scrollbar-track {
+                  background: #f1f1f1;
+                  border-radius: 10px;
+                }
+                .lead-options-container::-webkit-scrollbar-thumb {
+                  background: #0d948855;
+                  border-radius: 10px;
+                }
+                .lead-options-container::-webkit-scrollbar-thumb:hover {
+                  background: #0d9488;
+                }
+              </style>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Student Name
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="client_name" id="studentName" class="form-control" placeholder="Student Name">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Student Email
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="email" name="client_email" id="studentEmail" class="form-control" placeholder="Student Email">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Student Phone
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="client_phone" id="studentPhone" class="form-control" placeholder="Student Phone">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Location
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="branch" id="studentCity" class="form-control" placeholder="Location">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Course
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="client_course_interested" id="studentCourse" class="form-control" placeholder="Course">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold d-flex justify-content-between align-items-center">
+                Education
+                <span class="autofill-badge d-none"><i class="bi bi-magic me-1"></i>Auto-filled</span>
+              </label>
+              <input type="text" name="client_educational_details" id="studentBatch" class="form-control" placeholder="Education">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Payment Method</label>
+              <select name="payment_mode" class="form-select" required>
+                <option value="">Select Payment Method</option>
+                <option value="Cash">Cash</option>
+                <option value="UPI">UPI</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="Net Banking">Net Banking</option>
+                <option value="Cheque">Cheque</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Payment Status</label>
+              <select class="form-select" disabled>
+                <option value="">-- Choose Status --</option>
+                <option value="Not Paid">Not Paid</option>
+                <option value="Partly Paid">Partly Paid</option>
+                <option value="Paid">Paid</option>
+              </select>
+              <p class="text-muted small mt-1">
+                Updated automatically based on initial payment.
+              </p>
+            </div>
+
+            <div class="col-md-6" id="totalAmountBoxStudent">
+              <label class="form-label fw-semibold">Total Amount</label>
+              <input type="number" name="total_amount" step="1" class="form-control">
+            </div>
+
+            <div class="col-md-6" id="paidAmountBoxStudent">
+              <label class="form-label fw-semibold">Paid Amount</label>
+              <input type="number" name="paid_amount" step="1" class="form-control">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Assign Employee</label>
+              <select name="employee" class="form-select" required>
+                <option value="">-- Choose Employee --</option>
+                {% for emp in employees %}
+                <option value="{{ emp.id }}">{{ emp.first_name }} {{ emp.last_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn w-100 invoice-submit-btn invoice-submit-btn-accent" id="saveStudentInvoiceBtn">
+            <span id="saveStudentInvoiceBtnText">Save Student Invoice</span>
+            <span id="saveStudentInvoiceBtnSpinner" class="spinner-border spinner-border-sm ms-2" role="status" aria-hidden="true" style="display:none;"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+// I. Form Submission Logic
+(function() {
+  const form = document.getElementById('addStudentInvoiceForm');
+  const btn = document.getElementById('saveStudentInvoiceBtn');
+  const btnText = document.getElementById('saveStudentInvoiceBtnText');
+  const btnSpinner = document.getElementById('saveStudentInvoiceBtnSpinner');
+
+  if (!form || !btn) return;
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    btn.disabled = true;
+    btnText.textContent = 'Creating...';
+    btnSpinner.style.display = 'inline-block';
+
+    const formData = new FormData(form);
+
+    fetch(form.action, {
+      method: 'POST',
+      body: formData,
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      redirect: 'follow',
+    })
+    .then(response => {
+      if (response.redirected) {
+        window.location.href = response.url;
+        return;
+      }
+      const ct = response.headers.get('content-type') || '';
+      if (ct.indexOf('application/json') !== -1) {
+        return response.json().then(data => {
+          alert(data.error || 'Submission failed. Please try again.');
+          btn.disabled = false;
+          btnText.textContent = 'Save Student Invoice';
+          btnSpinner.style.display = 'none';
+        });
+      }
+      btn.disabled = false;
+      btnText.textContent = 'Save Student Invoice';
+      btnSpinner.style.display = 'none';
+    })
+    .catch(() => {
+      btn.disabled = false;
+      btnText.textContent = 'Save Student Invoice';
+      btnSpinner.style.display = 'none';
+      alert('Network error. Please try again.');
+    });
+  });
+})();
+
+// II. Custom Dropdown JS Logic
+(function() {
+  const initLeadDropdown = () => {
+    const wrapper = document.getElementById('leadDropdownWrapper');
+    if (!wrapper || wrapper.dataset.initialized) return;
+    wrapper.dataset.initialized = 'true';
+
+    const btn = document.getElementById('leadDropdownBtn');
+    const selectedText = document.getElementById('selectedLeadText');
+    const searchInput = document.getElementById('leadDropdownSearch');
+    const optionsList = document.getElementById('leadOptionsList');
+    const categoryToggles = document.querySelectorAll('.lead-category-toggle');
+    const nativeSelect = document.getElementById('leadSelectStudent');
+    const noLeadsFound = document.getElementById('noLeadsFound');
+    const optionItems = Array.from(optionsList.querySelectorAll('.lead-option-item'));
+
+    const filterLeads = () => {
+      const activeCat = Array.from(categoryToggles).find(r => r.checked)?.value || 'student';
+      const query = (searchInput.value || '').toLowerCase().trim();
+      let visibleCount = 0;
+
+      optionItems.forEach(item => {
+        const itemType = item.getAttribute('data-type');
+        const itemSearch = item.getAttribute('data-search') || '';
+        const typeMatch = itemType === activeCat;
+        const searchMatch = !query || itemSearch.indexOf(query) !== -1;
+        
+        if (typeMatch && searchMatch) {
+          item.classList.remove('d-none');
+          visibleCount++;
+        } else {
+          item.classList.add('d-none');
+        }
+      });
+
+      if (noLeadsFound) noLeadsFound.classList.toggle('d-none', visibleCount > 0);
+    };
+
+    // Handle Selection
+    optionItems.forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const id = this.getAttribute('data-id');
+        const name = this.querySelector('.fw-bold').textContent;
+
+        if (nativeSelect) {
+          nativeSelect.value = id;
+          // Trigger native event for invoice.js autofill
+          nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        if (selectedText) selectedText.textContent = name;
+        optionItems.forEach(i => i.classList.remove('selected'));
+        this.classList.add('selected');
+
+        if (window.bootstrap && window.bootstrap.Dropdown) {
+          const inst = bootstrap.Dropdown.getOrCreateInstance(btn);
+          if (inst) inst.hide();
+        }
+      });
+    });
+
+    categoryToggles.forEach(t => t.addEventListener('change', filterLeads));
+    if (searchInput) searchInput.addEventListener('input', filterLeads);
+
+    // Initial run
+    filterLeads();
+
+    // Modal cleanup
+    const modal = document.getElementById('addStudentInvoiceModal');
+    if (modal) {
+      modal.addEventListener('hidden.bs.modal', () => {
+        if (nativeSelect) {
+          nativeSelect.value = "";
+          nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        if (selectedText) selectedText.textContent = "-- Choose Lead --";
+        if (searchInput) searchInput.value = "";
+        optionItems.forEach(i => i.classList.remove('selected'));
+        filterLeads();
+      });
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLeadDropdown);
+  } else {
+    initLeadDropdown();
+  }
+})();
+</script>

@@ -1,0 +1,908 @@
+{% extends 'sidebar.html' %}
+{% block title %}Telecaller Tasks{% endblock %}
+{% block content %}
+{% load static %}
+         
+<style>
+.table-header th{
+        background-color: #292C47;
+        color: white;
+    }
+        
+.date-flag {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  line-height: 1.2;
+
+  /* Inner V cut on right */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 8px) 50%,
+    100% 100%,
+    0 100%
+  );
+}
+    
+.date-flag.green {background-color: #2ea44f;}
+.date-flag.yellow {
+  background-color: #dbab43ea;
+}
+  
+.date-flag.red {
+  background-color: #dc3545;
+}
+
+.search-box {
+    position: relative;
+    width: 300px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 6px 12px 6px 34px;  
+    border-radius: 25px;
+    border: 1.5px solid #032448;
+    outline: none;
+    background: #fff;
+    font-size: 13px;  
+    height: 34px;     
+}   
+
+.search-input:focus {
+    border-color: #292C47;
+    box-shadow: 0 0 0 2px rgba(41,44,71,0.15);
+}
+    
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #555;
+    font-size: 14px;
+}
+    
+/* Desktop */
+.task-title { 
+    max-width: 200px; 
+    white-space: normal; 
+    word-break: break-word; 
+}
+.task-toolbar {
+    display: flex;
+    justify-content: space-between; /* LEFT + RIGHT */
+    align-items: center;
+    gap: 10px;
+    width: 100%; /* IMPORTANT */
+}
+
+.add-btn {
+    width: 150px;
+}
+@media (max-width: 768px) {
+
+    .task-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+ 
+    .search-box,
+    .add-btn { 
+        width: 100%;
+    }
+
+    /*  FIX: Give Task Title more width in mobile */
+    .task-title {
+        max-width: none;     /* remove restriction */
+        min-width: 200px;    /* increase visible width */
+        white-space: normal; 
+    }
+
+    /* Optional: Reduce other columns slightly */
+    #taskTable th:nth-child(1),
+    #taskTable td:nth-child(1),  /* START */
+    #taskTable th:nth-child(2),
+    #taskTable td:nth-child(2) { /* NAME */
+        
+        padding: 6px;
+        white-space: nowrap;
+    }
+    .task-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .search-box,
+    .add-btn {
+        width: 100%;
+    }
+}
+    
+.warning-text{
+    color: #c98b2e;
+}
+.calendar-box {
+    display: flex;
+    align-items: center;
+    background: #fff;
+    border-radius: 25px;
+    padding: 6px 12px;
+    gap: 6px;
+
+    border: 1px solid #032448;
+    transition: 0.25s;
+}
+
+.calendar-box:focus-within {
+    border-color: #292C47;
+    box-shadow: 0 0 0 2px rgba(41,44,71,0.12);
+}
+   
+
+
+.calendar-box input {
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    outline: none;
+}
+
+.calendar-icon {
+    color: #292C47;
+    cursor: pointer;
+}
+/* HIDE default calendar icon */
+
+#calendarinput {
+    position: relative;
+    z-index: 2;
+}
+.td-review .badge {
+        font-size: 15px;
+        font-weight: 600;
+    }
+.td-priority .badge {
+        font-size: 15px;
+        font-weight: 600;
+    }
+/* ================= MOBILE CARD DESIGN ================= */
+@media (max-width: 768px) {
+
+    #taskTable {
+        border: none !important;
+    }
+
+    #taskTable td {
+        border: none !important;
+        border-bottom: none !important;
+    }
+
+    #taskTable tr {
+        border: none !important;
+    }
+
+    #taskTable thead {
+        display: none;
+    }
+
+    #taskTable,
+    #taskTable tbody,
+    #taskTable tr {
+        display: block;
+        width: 100%;
+    }
+
+    #taskTable tr {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 15px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        border: 1px solid #e5e7eb;
+        position: relative;
+    }
+
+
+    #taskTable td::before {
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    .td-name::before { content: "Name"; }
+    .td-task::before { content: "Task"; }
+    .td-deadline::before { content: "Deadline"; }
+    .td-priority::before { content: "Priority"; }
+    .td-review::before { content: "Status"; }
+
+    /* ACTION TOP RIGHT */
+    .td-action {
+   
+        position: absolute;
+        top: 10px;
+        right: 12px;
+    }
+
+    .td-action::before {
+        display: none;
+    }
+    .td-review .badge {
+        font-size: 15px;
+        font-weight: 600;
+        padding: 0px !important;
+    }
+
+    #taskTable td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    /* LABEL */
+    #taskTable td::before {
+        min-width: 90px;  
+        flex-shrink: 0;
+        text-align: left;
+    }
+
+    /* VALUE */
+    #taskTable td span,
+    #taskTable td {
+        word-break: break-word;
+    }
+
+    /* TASK TEXT FIX */
+    .td-task {
+        align-items: flex-start !important;
+    }
+
+}
+.table-responsive {
+    overflow: visible !important;
+}
+.dropdown-menu {
+    z-index: 9999;
+}
+</style>
+   
+<div class="d-flex justify-content-start mb-2">
+    <h5>TELECALLER TASKS</h5>
+</div>
+
+    <p class="text-muted small mb-3">
+    Monitor task performance,  task delivery, and workload distribution 
+    </p>
+
+    <!-- Add Task Button -->
+    <div class="task-toolbar mb-3">
+
+        <!-- LEFT -->
+        <div class="search-box">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text" id="searchInput"
+                class="form-control search-input"
+                placeholder="Search tasks...">
+        </div>
+
+        <!-- RIGHT -->
+        <div class="d-flex align-items-center gap-2">
+
+            <!-- Calendar -->
+            <form method="get"
+                action="{% url 'add_telecaller_task' %}"
+                id="calendarForm"
+                class="calendar-box">
+
+                <input type="month"
+                    name="month"
+                    id="calendarinput"
+                    value="{{ selected_month }}">
+            </form>  
+
+            <!-- Add Button -->
+            <button type="button"
+                    class="btn btn-primary add-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addTaskModal">
+                + Add Task
+            </button>
+
+        </div>
+
+    </div>
+
+
+<!--Table Overview-->
+<div class="table-responsive-wrapper">
+    <div class="table-responsive">
+        <table id="taskTable" class="table table-hover table-bordered text-center align-middle" style="font-size: 14px;">
+            <thead class="table-header" >
+                <tr>
+                    <th>START</th>
+                    <th>NAME</th>
+                    <th>TASK TITLE</th>
+                    <th>DEADLINE</th>
+                    <th>PRIORITY</th>
+                    <th>STATUS</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in telecaller_tasks %}
+                    <tr>
+
+                        <!-- START -->
+                        <td class="td-start">
+                            <span class="date-flag 
+                                {% if task.telecaller_review == 'Completed' %}green
+                                {% elif task.telecaller_review == 'Inprogress' %}yellow
+                                {% else %}red{% endif %}">
+                                {{ task.start_date|date:"M d" }}
+                            </span>
+                        </td>
+
+                        <!-- NAME -->
+                        <td class="td-name">
+                            {{ task.telecaller }}
+                        </td>
+
+                        <!-- TASK -->
+                        <td class="td-task task-title">
+                            {{ task.telecallertask_title }}
+                        </td>
+
+                        <!-- DEADLINE -->
+                        <td class="td-deadline">
+                            {{ task.due_date|date:'d-m-Y' }}
+                        </td>
+
+                        <!-- PRIORITY -->
+                        <td class="td-priority">
+                            {% if task.priority == "High" %} 
+                                <span style="color:#ff4a4a; font-weight: bold;">High</span>
+                            {% elif task.priority == "Medium" %}
+                                <span style="color:#b77e4ce6; font-weight: bold;">Medium</span>
+                            {% elif task.priority == "Low" %}
+                                <span style="color:#626964; font-weight: bold;">Low</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- STATUS / REVIEW -->
+                        <td class="td-review">
+                            <span class="badge
+                                {% if task.telecaller_review == 'Completed' %}text-success
+                                {% elif task.telecaller_review == 'Inprogress' %}warning-text
+                                {% else %}text-danger{% endif %}">
+                                {{ task.telecaller_review }}
+                            </span>
+                        </td>
+
+                        <!-- ACTION (3 DOTS MENU) -->
+                        <td class="td-action">
+                            <div class="dropdown">
+
+                                <i class="bi bi-three-dots-vertical"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-boundary="viewport"
+                                    data-bs-display="static"
+                                    style="cursor:pointer;"></i>
+
+                                <ul class="dropdown-menu dropdown-menu-end">
+
+                                    <!-- VIEW -->
+                                    <li>
+                                        <a class="dropdown-item"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#taskViewModal"
+                                        onclick="viewTask(
+                                                '{{ task.telecaller|escapejs }}',
+                                                '{{ task.telecallertask_title|escapejs }}',
+                                                '{{ task.project.name|default:"-"|escapejs }}',
+                                                '{{ task.start_date|default:"-"|escapejs }}',
+                                                '{{ task.due_date|default:"-"|escapejs }}',
+                                                '{{ task.priority|escapejs }}',
+                                                '{{ task.remarks|default:"No description"|escapejs }}',
+                                                {% if task.file_upload %}
+                                                    '{{ task.file_upload.url }}'
+                                                {% else %} 
+                                                    ''
+                                                {% endif %},    
+                                                '{{ task.created_at|date:"d M Y, h:i A"|escapejs }}'
+                                        )">
+                                            👁 View Details
+                                        </a>
+                                    </li>
+
+                                    <!-- DELETE -->
+                                    <li>
+                                        <form method="POST"
+                                            action="{% url 'delete_telecaller_task' task.id %}"
+                                            class="delete-form m-0">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger">
+                                                🗑 Delete
+                                            </button>
+                                        </form>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="color:#292C47; font-weight:bold;">
+                            No telecaller tasks available.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+        <div id="pagination" class="d-flex justify-content-center mt-3"></div>
+
+    </div>
+</div>
+
+<!--Add Task Popup-->
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header" style="background-color: #292C47; color: white;">
+                <h5 class="modal-title">Add Telecaller Task</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" id="taskForm">
+                {% csrf_token %}
+
+                <div class="modal-body" style="background-color: #ddeaef;">
+ 
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Task Title</label>
+                            <input name="telecallertask_title" class="form-control" placeholder="Enter Title" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Project (Optional)</label>
+                            <select name="project" class="form-control">
+                                <option value="">-- Select Project --</option>
+                                {% for project in projects %}
+                                    <option value="{{ project.id }}">{{ project.project_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row"> 
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Telecaller</label>
+                            <select name="telecaller" class="form-control" required>
+                                <option value="">-- Select Telecaller --</option>
+                                {% for emp in telecallers %}
+                                    <option value="{{ emp.id }}">{{ emp.first_name }} {{ emp.last_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-control" required>
+                                <option value="">-- Select Priority --</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    
+                    <!-- Dates -->
+                    <div class="row"> 
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" id="startDate" name="start_date" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" id="dueDate" name="due_date" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <label class="form-label">Upload File</label>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="file" name="upload_file" id="fileInput" class="form-control">
+
+                            <!-- Remove Button -->
+                            <button type="button" id="removeFileBtn" class="btn btn-danger btn-sm d-none">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+
+                        <!-- File Name Preview -->
+                        <small id="fileName" class="text-muted d-block mt-1"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="3" placeholder="Add Remarks Here.."></textarea>
+                    </div>
+                    
+
+
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn w-100 d-flex justify-content-center align-items-center gap-2" style="background-color: #292C47; color: white;" id="submitBtn">
+                        <span id="spinner" class="spinner-border spinner-border-sm d-none"></span>
+                        <span id="btnText">Submit Task</span>
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- Task view modal -->
+<div class="modal fade" id="taskViewModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header" style="background:#292C47;color:white;">
+        <h5 class="modal-title">
+    Assigned Task Details 
+    <br>     
+            <small style="
+            font-size:11px;
+            background:#a3a7ae;
+            padding:3px 8px;
+            border-radius:6px;
+            margin-left:8px;
+            color:#0b0b0b;">
+            Created: <span id="vCreatedAt"></span>
+        </small>
+</h5>
+
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <table class="table table-sm">
+            <tr><th>Telecaller </th><td id="vTelecaller"></td></tr>
+            <tr><th>Task Title</th><td id="vTask"></td></tr>
+            
+            <tr><th>Project</th><td id="vProject"></td></tr>
+            <tr><th>Start Date</th><td id="vStart"></td></tr>
+            <tr><th>Due Date</th><td id="vDue"></td></tr>
+            <tr><th>Priority</th><td id="vPriority"></td></tr>
+            <tr><th>Remarks</th><td id="vRemarks"></td></tr>
+            <tr><th>Attachment</th><td id="vFile"></td></tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+ 
+
+<script>
+function viewTask(telecaller,title, project, start, due, priority, remarks, fileUrl,createdAt) {
+    document.getElementById("vTelecaller").innerText = telecaller;
+    document.getElementById("vTask").innerText = title;
+    document.getElementById("vProject").innerText = project;
+    document.getElementById("vStart").innerText = start;
+    document.getElementById("vDue").innerText = due;
+    document.getElementById("vPriority").innerText = priority;
+    document.getElementById("vRemarks").innerText = remarks;
+    const fileCell = document.getElementById("vFile");
+    if (fileUrl) {
+        fileCell.innerHTML = `
+            <a href="${fileUrl}" target="_blank" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-paperclip"></i> View / Download
+            </a>`;
+    } else {
+        fileCell.innerHTML = `<span class="text-muted">No File Uploaded</span>`;
+    }
+    document.getElementById("vCreatedAt").innerText = createdAt;
+      
+};
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const calendarInput = document.getElementById("calendarinput");
+
+    calendarInput.addEventListener("change", function() {
+        document.getElementById("calendarForm").submit();
+    });
+
+    // OPEN PICKER ON CLICK
+    document.querySelector(".calendar-box").addEventListener("click", function () {
+        calendarInput.showPicker();
+    });
+    document.querySelector(".calendar-icon").addEventListener("click", function () {
+        document.getElementById("calendarinput").showPicker();
+    });
+});
+</script>  
+
+
+<script>     
+    // Handle form submission to prevent double clicks and show loading status
+    document.getElementById("taskForm").addEventListener("submit", function () {
+        const btn = document.getElementById("submitBtn");
+        const spinner = document.getElementById("spinner");
+        const text = document.getElementById("btnText");
+        // Save flag before reload
+
+        // Prevent double click immediately
+        btn.disabled = true;
+
+        // Show loading UI
+        btn.classList.remove("btn-primary");
+        btn.classList.add("btn-secondary");
+
+        spinner.classList.remove("d-none");
+        text.innerText = "Please wait...";
+    });
+</script>
+
+<script>
+//------------------FILE REMOVAL HANDLING-----------------
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+const removeBtn = document.getElementById("removeFileBtn");
+
+// When file is selected
+fileInput.addEventListener("change", function () {
+    if (fileInput.files.length > 0) {
+        fileName.innerText = fileInput.files[0].name;
+        removeBtn.classList.remove("d-none");
+    } else {
+        fileName.innerText = "";
+        removeBtn.classList.add("d-none");
+    }
+});
+
+// Remove file
+removeBtn.addEventListener("click", function () {
+    fileInput.value = "";  // clear file
+    fileName.innerText = "";
+    removeBtn.classList.add("d-none");
+});
+</script>
+<script>
+window.addEventListener("load", function () {
+    if (localStorage.getItem("task_added") === "true") {
+        
+        Swal.fire({
+            icon: 'success',
+            title: 'Task Assigned!',
+            text: 'Task assigned successfully 🎉',
+            confirmButtonColor: '#292C47'
+        });
+
+        // Clear flag
+        localStorage.removeItem("task_added");
+    }
+});
+</script>
+<script>
+let debounceTimer;
+
+document.getElementById("searchInput").addEventListener("keyup", function () {
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(() => {
+        const query = this.value;
+
+    }, 500); // waits 500ms after typing stops
+});
+document.getElementById("searchInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        e.preventDefault(); //  stops form submit
+    }
+});
+</script>
+
+<script> 
+//----------------------------------------PAGINATION SETUP --------------
+const rowsPerPage = 10;
+let currentPage = 1; 
+
+const table = document.getElementById("taskTable");
+const rows = Array.from(table.querySelectorAll("tbody tr"));
+const searchInput = document.getElementById("searchInput");
+
+let filteredRows = [...rows];
+
+//  FILTER FUNCTION
+function filterTable() {
+    const query = searchInput.value.toLowerCase();
+
+    filteredRows = rows.filter(row =>
+        row.innerText.toLowerCase().includes(query)
+    );
+
+    currentPage = 1;
+    renderTable();
+}
+
+//  PAGINATION RENDER
+function renderTable() {
+    const tbody = table.querySelector("tbody");
+    tbody.innerHTML = "";
+
+    const start = (currentPage - 1) * rowsPerPage;
+    const paginatedRows = filteredRows.slice(start, start + rowsPerPage);
+
+    if (paginatedRows.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" style="text-align:center; color:red; font-weight:bold;">
+                    No tasks found
+                </td>
+            </tr>
+        `;
+    } else {
+        paginatedRows.forEach(row => {
+            tbody.appendChild(row);
+        });
+    }
+
+    renderPagination();
+}
+
+//  PAGINATION BUTTONS
+function renderPagination() {
+    let totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+    const container = document.getElementById("pagination");
+
+    container.innerHTML = "";
+
+    if (totalPages <= 1) return;
+
+    // Previous
+    if (currentPage > 1) {
+        container.innerHTML += `<button class="btn btn-sm btn-light me-1" onclick="changePage(${currentPage - 1})">Prev</button>`;
+    }
+
+    // Page numbers
+    for (let i = 1; i <= totalPages; i++) {
+        container.innerHTML += `
+            <button class="btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-light'} me-1"
+                onclick="changePage(${i})">${i}</button>
+        `;
+    }
+
+    // Next
+    if (currentPage < totalPages) {
+        container.innerHTML += `<button class="btn btn-sm btn-light" onclick="changePage(${currentPage + 1})">Next</button>`;
+    }
+}
+
+//  CHANGE PAGE
+function changePage(page) {
+    currentPage = page;
+    renderTable();
+}
+
+//  EVENT LISTENER
+searchInput.addEventListener("keyup", filterTable);
+
+// INIT
+renderTable();
+//----------------------------------------END PAGINATION SETUP --------------
+
+</script>
+
+<script>
+//-----------------------------START DATE , DUE DATES PAST DATES FIXES-------------------
+document.addEventListener("DOMContentLoaded", function () {
+
+    const startInput = document.getElementById("startDate");
+    const dueInput = document.getElementById("dueDate");
+
+    //  Get today's date in YYYY-MM-DD format
+    const today = new Date().toISOString().split("T")[0];
+
+    // Disable past dates
+    startInput.min = today;
+    dueInput.min = today;
+
+    //  When start date changes
+    startInput.addEventListener("change", function () {
+        const selectedStart = startInput.value;
+
+        // Due date should not be before start date
+        dueInput.min = selectedStart;
+
+        // Auto reset if invalid
+        if (dueInput.value && dueInput.value < selectedStart) {
+            dueInput.value = "";
+        }
+    });
+
+});
+</script>
+<script>
+document.querySelectorAll(".delete-form").forEach(form => {
+    form.addEventListener("submit", function (e) {
+        e.preventDefault(); // stop default submit
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "This task will be permanently deleted!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Yes, delete it",
+            cancelButtonText: "Cancel",
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                // Optional loading state
+                Swal.fire({
+                    title: "Deleting...",
+                    text: "Please wait",
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                form.submit(); // submit after confirm
+            }
+        });
+    });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("status");
+
+    if (status === "success") {
+        Swal.fire({
+            icon: "success",
+            title: "Task Assigned!",
+            text: "Task assigned successfully 🎉",
+            confirmButtonColor: "#292C47"
+        });
+    
+        // remove param so it won't repeat
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    if (status === "error") {
+        Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "Something went wrong",
+            confirmButtonColor: "#292C47"
+        });
+
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}

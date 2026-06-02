@@ -1,0 +1,131 @@
+{% load static %}
+
+<div class="users-panel">
+    <div class="chat-users-header">
+        <h5>Messages</h5>
+        <div class="chat-users-header-actions">
+            <button class="icon-btn" title="New Group" onclick="openGroupModal()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+        </svg>
+        <input type="text" placeholder="Search conversations..." id="search-users">
+    </div>
+
+    <div class="users-list">
+        <div class="chat-filter-buttons">
+            <a href="{% url 'chat_home' %}?filter=all" class="filter-btn {% if selected_filter == 'all' or not selected_filter %}active{% endif %}" data-filter-link>
+                <span>All</span>
+                <span class="filter-unread-badge" data-filter-unread="all" {% if not filter_unread_counts.all %}style="display:none;"{% endif %}>{{ filter_unread_counts.all|default:0 }}</span>
+            </a>
+            <a href="{% url 'chat_home' %}?filter=personal" class="filter-btn {% if selected_filter == 'personal' %}active{% endif %}" data-filter-link>
+                <span>Personal</span>
+                <span class="filter-unread-badge" data-filter-unread="personal" {% if not filter_unread_counts.personal %}style="display:none;"{% endif %}>{{ filter_unread_counts.personal|default:0 }}</span>
+            </a>
+            <a href="{% url 'chat_home' %}?filter=groups" class="filter-btn {% if selected_filter == 'groups' %}active{% endif %}" data-filter-link>
+                <span>Groups</span>
+                <span class="filter-unread-badge" data-filter-unread="groups" {% if not filter_unread_counts.groups %}style="display:none;"{% endif %}>{{ filter_unread_counts.groups|default:0 }}</span>
+            </a>
+        </div>
+
+        <div class="section-divider">
+            <span>Groups</span>
+        </div>
+
+        <div id="groupsListContainer">
+            {% if selected_filter != "personal" %}
+            {% for g in groups %}
+            <div class="user-item {% if room_key == g.room_key %}active{% endif %} {% if g.is_pinned %}is-pinned{% endif %}" data-type="group" data-room-key="{{ g.room_key }}" data-is-pinned="{% if g.is_pinned %}1{% else %}0{% endif %}">
+                <a href="{{ g.chat_url }}" class="user-link" data-chat-link>
+                    <div class="user-avatar group-avatar">
+                        {% if g.icon_url %}
+                        <img src="{{ g.icon_url }}" alt="{{ g.name }}" onerror="this.onerror=null;this.src='{% static 'images/default.jpg' %}';">
+                        {% else %}
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" />
+                        </svg>
+                        {% endif %}
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">
+                            <span class="user-name-text">{{ g.name }}</span>
+                            {% if g.is_pinned %}
+                            <span class="chat-pin-icon" title="Pinned chat" aria-label="Pinned chat">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9 4h6" />
+                                    <path d="M10 4v5l-2 3h8l-2-3V4" />
+                                    <path d="M12 12v8" />
+                                </svg>
+                            </span>
+                            {% endif %}
+                        </div>
+                        <div class="user-status">{{ g.last_message_preview|default:"Group Chat" }}</div>
+                    </div>
+                    <div class="user-meta">
+                        <div class="last-time">{% if g.last_message_at %}{{ g.last_message_at|date:"H:i" }}{% endif %}</div>
+                        <span class="unread-badge chat-unread-badge" data-unread-group="{{ g.room_key }}" {% if not g.unread_count %}style="display:none;"{% endif %}>{{ g.unread_count|default:0 }}</span>
+                    </div>
+                </a>
+            </div>
+            {% empty %}
+            <p id="noGroupsPlaceholder" style="padding:10px;color:gray;">No groups yet</p>
+            {% endfor %}
+            {% endif %}
+        </div>
+
+        <div class="section-divider">
+            <span>Direct Messages</span>
+        </div>
+        <div id="directListContainer">
+        {% if selected_filter != "groups" %}
+        {% for item in direct_chats %}
+        <div class="user-item {% if chat_type == 'private' and chat_user and chat_user.id == item.employee.id %}active{% endif %} {% if item.is_pinned %}is-pinned{% endif %}" data-type="user" data-user-id="{{ item.employee.id }}" data-room-key="{{ item.room_key }}" data-is-pinned="{% if item.is_pinned %}1{% else %}0{% endif %}">
+            <a href="{{ item.chat_url }}" class="user-link" data-chat-link>
+                <div class="user-avatar">
+                    <img src="{{ item.avatar_url }}" alt="{{ item.display_name }}" onerror="this.onerror=null;this.src='{% static 'images/default.jpg' %}';">
+                    {% if not item.is_self %}
+                    <span class="online-indicator {% if item.presence_status == 'online' %}active{% elif item.presence_status == 'idle' %}idle{% else %}offline{% endif %}" data-presence-dot="{{ item.employee.id }}"></span>
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">
+                        <span class="user-name-text">{{ item.display_name }}</span>
+                        {% if item.is_pinned %}
+                        <span class="chat-pin-icon" title="Pinned chat" aria-label="Pinned chat">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 4h6" />
+                                <path d="M10 4v5l-2 3h8l-2-3V4" />
+                                <path d="M12 12v8" />
+                            </svg>
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="user-status">
+                        {% if item.last_message_preview %}
+                        {{ item.last_message_preview }}
+                        {% elif item.is_self %}
+                        Saved messages
+                        {% else %}
+                        No messages yet
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="user-meta">
+                    <div class="last-time">{% if item.last_message_at %}{{ item.last_message_at|date:"H:i" }}{% endif %}</div>
+                    <span class="unread-badge chat-unread-badge" data-unread-private="{{ item.employee.id }}" {% if not item.unread_count %}style="display:none;"{% endif %}>{{ item.unread_count|default:0 }}</span>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+        {% endif %}
+        </div>
+    </div>
+</div>

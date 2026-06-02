@@ -1,0 +1,390 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+{% block title %} {{ title }} {% endblock %}
+
+{% block content %}
+<div class="container-fluid pt-0 pb-4 px-3 px-md-4"
+     style="min-height: 100vh;"> 
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="mb-1 fw-bold" style="color: #09254C;">
+                {{ title }}
+            </h4>
+            <p class="mb-0 text-muted ">   
+                <i class="bi bi-calendar-event"></i> {{ date }}
+            </p>
+        </div>
+
+        <div class="badge bg-primary px-4 py-2 fs-6">
+            Total : {{ employees|length }} Employees
+        </div>
+    </div>
+
+    {% if employees %}
+    <div class="modern-list">
+
+        <!-- Desktop Header -->
+        <div class="list-header">
+            <div class="row-item">
+                <div class="col col-code">EMP CODE</div>
+                <div class="col col-name">NAME</div>
+                <div class="col col-email">EMAIL</div>
+                <div class="col col-dept">ROLE</div>
+                <div class="col col-mobile">MOBILE</div>
+                <div class="col col-intime text-center">IN TIME</div>
+            </div>
+        </div>
+
+        <!-- Employee Rows -->
+        {% for emp in employees %}
+        <div class="list-row">
+            <div class="row-item">
+
+                <div class="col col-code">
+                    <span class="emp-code">{{ emp.employee_code }}</span>
+                </div>
+
+                <div class="col col-name fw-bold" style="color:#0042f8;">
+                    {{ emp.first_name }} {{ emp.last_name }}
+                </div>
+
+                <div class="col col-email text-muted">
+                    {{ emp.email }}
+                </div>
+
+                <div class="col col-dept">
+                    <span class="role-badge 
+                    {% if emp.role|lower == 'trainee' %}
+                        trainee-badge
+                    {% elif emp.role|lower == 'employee' %}
+                        employee-badge
+                    {% elif emp.role|lower == 'tele_caller' or emp.role|lower == 'tele caller' %}
+                        telecaller-badge
+                    {% endif %}
+                    ">
+                        {{ emp.role }}
+                    </span>
+                </div>
+
+                <div class="col col-mobile">
+                    {{ emp.mobile_number }}
+                </div>
+
+                <div class="col col-intime text-center">
+                    <span>{{ emp.intime }}</span>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+        <p class="text-muted fs-4">No records found.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* Desktop Table */
+.modern-list {
+    background: white;
+    border-radius: 16px;
+    overflow-x: auto;
+    box-shadow: 0 8px 25px rgba(9, 37, 76, 0.1);
+    border: 1px solid #f0e0e0;
+}
+
+.list-header {
+    background: #1a2244;
+    color: white;
+    font-weight: 600;
+    min-width: 1100px;
+}
+
+.list-row {
+    border-bottom: 1px solid #f0e0e0;
+    min-width: 1100px;
+    transition: 0.2s ease;
+}
+
+.list-row:hover {
+    background: #fff8f8;
+}
+
+.row-item {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    gap: 14px;
+}
+
+.col {
+    flex: 1;
+    min-width: 120px;
+}
+
+.col-code { flex: 0 0 110px; }
+.col-name { flex: 1 1 220px; }
+.col-email { flex: 1 1 280px; }
+.col-dept { flex: 1 1 180px; }
+.col-mobile { flex: 0 0 150px; }
+.col-intime { flex: 0 0 140px; }
+
+.emp-code {
+    background: #292C47;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.role-badge {
+    background: #eef2ff;
+    color: #1e3a8a;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.col-intime span {
+    background: #e8eeff;
+    color: #0c0c8d;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+.role-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+/* Default */
+.role-badge {
+    background: #eef2ff;
+    color: #1e3a8a;
+}
+
+/* Trainee */
+.trainee-badge {
+    background: #edd2f2;
+    color: #2b031e;
+}
+
+/* Employee */
+.employee-badge {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+/* Tele Caller */
+.telecaller-badge {
+    background: #fef3c7;
+    color: #b45309;
+}
+/* -------- Mobile Compact Card -------- */
+@media (max-width: 768px) {
+
+    .list-header {
+        display: none;
+    }
+
+    .modern-list {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+    }
+
+    .list-row {
+        min-width: auto;
+        background: white;
+        border: none;
+        border-radius: 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        padding: 14px;
+    }
+
+    .row-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "code role"
+            "name name"
+            "email email"
+            "time time";
+        gap: 8px;
+        padding: 0;
+        align-items: center;
+    }
+
+    .col-code {
+        grid-area: code;
+    }
+
+    .col-dept {
+        grid-area: role;
+        text-align: right;
+    }
+
+    .col-name {
+        grid-area: name;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #0042f8;
+        margin-top: 4px;
+    }
+
+    .col-email {
+        grid-area: email;
+        font-size: 0.82rem;
+        color: #6b7280;
+        margin-top: -2px;
+    }
+
+    /* remove bullet */
+    .col-email::before {
+        content: "";
+    }
+
+    .col-mobile {
+        display: none;
+    }
+
+    .col-intime {
+        grid-area: time;
+        margin-top: 6px;
+    }
+
+    .col-intime span {
+        display: block;
+        width: 100%;
+        text-align: center;
+        background: #eef4ff;
+        padding: 11px;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        font-weight: 700;
+    }
+
+    .col-intime span::before {
+        content: "INTIME ";
+        font-weight: 700;
+        color: #0c0c8d;
+        margin-right: 6px;
+    }
+
+    .container-fluid > .d-flex {
+        align-items: flex-start !important;
+    }
+}
+
+
+/* ---------------- DARK MODE ---------------- */
+@media (prefers-color-scheme: dark) {
+
+
+    /* Header */
+    h4 {
+        color: #01172c !important;
+    }
+
+    .text-muted {
+        color: #484a4e !important;
+    }
+
+    /* Main Table */
+    .modern-list {
+        background: #111827;
+        border: 1px solid #374151;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+    }
+
+    .list-header {
+        background: #0f172a;
+        color: #f8fafc;
+    }
+
+    .list-row {
+        background: #111827;
+        border-bottom: 1px solid #374151;
+    }
+
+    .list-row:hover {
+        background: #1e293b;
+    }
+
+    /* Text */
+    .col-name {
+        color: #60a5fa !important;
+    }
+
+    .col-email {
+        color: #9ca3af !important;
+    }
+
+    .col-mobile {
+        color: #d1d5db;
+    }
+
+    /* Employee Code */
+    .emp-code {
+        background: #312e81;
+        color: white;
+    }
+
+    /* Intime */
+    .col-intime span {
+        background: #1e3a8a;
+        color: #dbeafe;
+    }
+
+    .col-intime span::before {
+        color: #bfdbfe;
+    }
+
+    /* Role Colors */
+    .trainee-badge {
+        background: #4c1d95;
+        color: #e9d5ff;
+    }
+
+    .employee-badge {
+        background: #14532d;
+        color: #bbf7d0;
+    }
+
+    .telecaller-badge {
+        background: #78350f;
+        color: #fde68a;
+    }
+
+    /* Mobile cards */
+    @media (max-width: 768px) {
+        .list-row {
+            background: #1f2937;
+            border: 1px solid #374151;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+        }
+
+        .col-email {
+            color: #94a3b8 !important;
+        }
+
+        .col-intime span {
+            background: #1e40af;
+            color: #eff6ff;
+        }
+    }
+}
+</style>
+{% endblock %}

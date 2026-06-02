@@ -1,0 +1,1263 @@
+{% extends 'sidebar.html' %}
+{% block title %}Tasks Overview{% endblock %}
+{% block content %}
+{% load static %}   
+<link rel="stylesheet" href="{% static 'css/task.css' %}?v=16">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+     
+<style>
+.table-responsive {
+    overflow: visible !important;
+}    
+   
+.dropdown-menu {
+    z-index: 99999 !important;
+    position: absolute !important;
+}
+
+.actions,
+.card-menu {
+    overflow: visible !important;
+}
+</style>               
+<div class="header-controls">
+    <div class="header-left">
+        
+        <form method="get" action="{% url 'task_list' %}" class="search-container position-relative">
+            <i class="fas fa-search search-icon"></i>
+            <input 
+                type="text" 
+                name="search" 
+                id="searchInput" 
+                class="form-control search-input"
+                placeholder="Search tasks, employee, project..."
+                value="{{ search_query }}"
+            >
+        </form>
+    
+        <!-- Project Dropdown -->
+        <form method="get" action="{% url 'task_list' %}">
+            <select name="project" onchange="this.form.submit()" class="drop">
+                <option value="">-- Select Projects --</option>
+                {% for project in projects %}
+                    <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project %}selected{% endif %}>
+                        {{ project.project_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+    </div>       
+    
+    <!-- RIGHT SIDE -->
+    <div class="header-right">
+
+        <!-- Add Task -->
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+            + Add Task
+        </button>
+
+        <!-- Calendar -->
+        <form method="get" action="{% url 'task_list' %}" id="calendarForm" class="calendar-wrapper">
+            <input type="month" name="month" id="calendarinput" value="{{ selected_month }}">
+            <img src="{% static 'img/calendar.png' %}" class="calendar-icon" id="calendarIcon">
+        </form>
+
+    </div>
+
+</div>     
+    
+<!--========table overview========--> 
+<div class="table-responsive-wrapper">
+    <div class="table-responsive">
+        <table id="taskTable" class="table table-hover table-bordered text-center align-middle main-task-table">
+            <thead class="table-header">
+                <tr>
+                    <th>SL.NO</th>
+                    <th>TASK</th>
+                    <th>ASSIGNED EMPLOYEE</th>
+                    <th>ST.DATE</th>
+                    <th>DUE DATE</th>
+                    <th>PRIORITY</th>
+                    <th>EMPLOYEE REVIEW</th>
+                    <th>ACTIONS</th>
+                </tr>
+            </thead>   
+
+            <tbody id="taskTableBody">
+                {% for task in tasks %}   
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>
+                        {{ task.task_title }}
+                        {% if task.is_reassigned %}
+                            <span style="color:#fd4b05; font-weight:600;">(Reassigned)</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: #030d5e; font-weight: bold;">{{ task.employee.first_name }} {{ task.employee.last_name }}</td>
+                    <td>{{ task.start_date|date:'d-m-Y' }}</td>
+                    <td>
+                        <div class="due-date-box" id="dueBox{{ task.id }}">
+                            <span class="due-date-text 
+                                {% if task.is_due_updated %}text-primary fw-bold{% endif %}">
+                                
+                                {% if task.is_due_updated %}
+                                    🔄
+                                {% endif %}
+                                
+                                {{ task.due_date|date:'d-m-Y' }}
+                            </span>
+                            {% if task.is_due_updated %}
+                                <small class="due-updated-text show">
+                                    (Updated)
+                                </small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="
+                            {% if task.priority == 'Low' %}priority-low
+                            {% elif task.priority == 'Medium' %}priority-medium
+                            {% elif task.priority == 'High' %}priority-high
+                            {% endif %}
+                        ">
+                            {{ task.priority }}
+                        </span>
+                    </td>     
+                    <td>
+
+                        <div class="review-wrapper">
+
+                            <span class="
+                                employee-review
+                                {% if task.employee_review == 'Not Started' %}review-notstarted
+                                {% elif task.employee_review == 'Inprogress' %}review-inprogress
+                                {% elif task.employee_review == 'Completed' %}review-completed
+                                {% endif %}
+                            ">
+                                {{ task.employee_review }}
+
+                                {% if task.is_overdue %}
+                                    <span style="color:#dc3545; font-weight:600;">• Late</span>
+                                {% endif %}
+                            </span>
+
+                            {% if task.pending_employee_remarks > 0 %}
+                                <div class="pending-remark-badge">
+                                    🔴 Employee Remark - {{ task.pending_employee_remarks }}
+                                </div>
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+
+                    <td class="actions" style="width: 8%;">
+                        <div class="dropdown">
+                            
+                            <!-- 3 DOT BUTTON -->
+                            <button class="btn btn-sm dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                data-bs-boundary="viewport"
+                                data-bs-auto-close="outside"
+                                aria-haspopup="true"
+                                aria-expanded="false">
+                                
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+
+                            <!-- DROPDOWN MENU -->
+                            <ul class="dropdown-menu dropdown-menu-end">
+
+                                <li>
+                                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editTaskModal{{ task.id }}">
+                                        <i class="bi bi-arrow-repeat text-bold text-primary me-2"></i> Reassign Task
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#taskModal{{ task.id }}">
+                                        <i class="bi bi-chat-left-text text-success me-2"></i> Remarks
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item text-danger delete-btn" href="{% url 'delete_task' task.id %}">
+                                        <i class="bi bi-trash3 text-danger me-2"></i> Delete Task
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr> 
+                
+                {% endfor %}
+                <tr id="noTasksRow" style="display: none;">
+                    <td colspan="11" style="text-align:center;">No tasks found</td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+</div>
+  
+
+<!---Mobile setup-->
+<div class="task-cards-container">
+    {% for task in tasks %}
+    <div class="task-card">
+
+        <!-- DATE TAG -->
+        <div class="card-date-tag">
+            {{ task.start_date|date:'M d'|upper }}
+        </div>
+
+        <!-- 3 DOT MENU (TOP RIGHT) -->
+        <div class="card-menu dropdown" style="text-align: right; margin: 0%;">
+            <button type="button" class="btn btn-sm dropdown-toggle"
+                data-bs-toggle="dropdown"
+                data-bs-display="static"
+                data-bs-boundary="viewport"
+                data-bs-auto-close="outside"
+                aria-haspopup="true"
+                aria-expanded="false">
+                <i class="fas fa-ellipsis-v"></i>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#editTaskModal{{ task.id }}">
+                        👁 Reassign Task
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#taskModal{{ task.id }}">
+                        📝 Remarks
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item text-danger delete-btn" href="{% url 'delete_task' task.id %}">
+                        🗑 Delete Task
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="card-body-custom">
+
+            <div class="row-item">
+                <span class="label">Assigned to</span>
+                <span class="value">{{ task.employee.first_name }}</span>
+            </div>
+
+            <div class="row-item">
+                <span class="label">Task</span>
+                <span class="value">{{ task.task_title }}</span>
+            </div>
+
+            <div class="row-item">
+                <span class="label">Deadline</span>
+                <span class="value">{{ task.due_date|date:'d-m-Y' }}</span>
+            </div>
+
+            <div class="row-item">
+                <span class="label">Priority</span>
+                <span class="value priority-text
+                    {% if task.priority == 'Low' %}low
+                    {% elif task.priority == 'Medium' %}medium
+                    {% elif task.priority == 'High' %}high
+                    {% endif %}">
+                    {{ task.priority }}
+                </span>
+            </div>
+
+            <div class="row-item">
+                <span class="label">Review</span>
+                <span class="value review-text
+                    {% if task.employee_review == 'Not Started' %}notstarted
+                    {% elif task.employee_review == 'Inprogress' %}inprogress
+                    {% elif task.employee_review == 'Completed' %}completed
+                    {% endif %}">
+                    
+                    {{ task.employee_review }}
+                    
+                    {% if task.is_overdue %}
+                        • Late
+                    {% endif %}
+                    
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+<!-- MOBILE NO TASKS -->
+<div id="noMobileTasks"
+     style="display:none; text-align:center; padding:20px; font-weight:600; color:#031f38; background-color:#ffff">
+    No tasks found
+</div>
+<div id="taskPagination" class="d-flex justify-content-center mt-3"></div>
+
+<!-- ===============Remarks/updates modal ==========================-->
+{% for task in tasks %}
+<div class="modal fade" id="taskModal{{ task.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+   
+            <!-- HEADER -->   
+            <div class="modal-header custom-header d-flex flex-column align-items-start">
+                
+                <h5 class="modal-title mb-1">
+                    {{ task.employee.first_name }} - Work Update for "{{task.task_title}}"
+                </h5>
+
+                <span class="project-pill">
+                    {{ task.project.project_name }}
+                </span>
+
+                <button type="button" class="btn-close btn-close-white position-absolute end-0 top-3 m-3" data-bs-dismiss="modal"></button>
+
+            </div>
+ 
+            <!-- BODY -->
+            <div class="modal-body">
+
+                <form method="POST" action="{% url 'add_remark' task.id %}" class="remark-form">
+                    {% csrf_token %}
+
+                    <div class="table-responsive">
+                        <table class="table text-center align-middle no-border-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 120px;">Date</th>
+                                    <th>Employee Remark</th>
+                                    <th>Admin Remark</th>
+                                </tr>
+                            </thead>
+    
+                            <tbody  id="remarkTable{{ task.id }}">
+
+                                {% for row in task.remark_rows %}
+                                <tr>
+                                    
+                                    <td>
+                                        <input type="hidden" name="row_id[]" value="{{ row.id }}">
+                                        <input type="date" name="date[]" class="form-control" value="{{ row.date|default:'' }}" min="{{ row.start_date }}">
+                                    </td>
+
+                                    <td>
+                                        <input type="text" name="employee_remark[]" class="form-control"
+                                            value="{{ row.employee_remark }}" readonly>
+                                    </td>
+                                    
+                                    <td>
+                                        <input type="text" name="admin_remark[]" class="form-control"
+                                            value="{{ row.admin_remark }}"
+                                            {% if row.admin_remark %}readonly{% endif %}
+                                            placeholder="Add your remark">
+                                    </td>
+                                    
+                                </tr>
+                                {% endfor %}
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- ADD ROW -->
+                    <div class="text-start mt-2">
+                        <button type="button" class="btn btn-sm btn-primary" onclick="addRow({{ task.id }})">
+                            + Add Row
+                        </button>
+                    </div>
+
+                    <!--  IMPORTANT SAVE BUTTON -->
+                    <div class="text-end mt-3">
+                        <button type="submit" class="btn btn-success save-remark-btn">
+                            Save Remarks
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+  
+
+<!-- =============== Edit Task Modal =====================-->
+<div class="modal fade" id="editTaskModal{{ task.id }}" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content p-4">
+            <!-- Header -->
+            <div class="modal-header custom-header d-flex justify-content-between align-items-center">
+
+                <div>
+                    <h5 class="modal-title mb-1">
+                        View and Edit Task Details
+                    </h5>
+
+                    {% if task.is_overdue %}
+                        <span class="overdue-badge">⚠ Overdue Task</span>
+                    {% endif %}
+                </div>
+
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+
+            </div>
+
+            <form method="POST"
+                  action="{% url 'edit_task' task.id %}"
+                  class="editTaskForm">
+
+                {% csrf_token %}
+                
+                <div class="modal-body">
+
+                    <!-- Row -->
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-purple">
+                                <i class="bi bi-person"></i>
+                            </span>
+                            Employee
+                        </div>
+                        <div class="task-value" style="color: #030d5e; font-weight: bold;">
+                            {{ task.employee.first_name }} {{ task.employee.last_name }}
+                        </div>
+                    </div>
+
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-blue">
+                                <i class="bi bi-list-task"></i>
+                            </span>
+                            Task Title
+                        </div>
+                        <div class="task-value">
+                            <div class="task-title-text">
+                                {{ task.task_title }}
+                            </div>
+
+                            <input type="text"
+                                name="task_title"
+                                class="form-control edit-input task-title-input d-none"
+                                value="{{ task.task_title }}">
+                        </div>
+                    </div>   
+
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-green">
+                                <i class="bi bi-folder"></i>
+                            </span>
+                            Project
+                        </div>
+                        <div class="task-value">{{ task.project.project_name }}</div>
+                    </div>  
+
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-pink">
+                                <i class="bi bi-star"></i>
+                            </span>
+                            Priority
+                        </div>
+                        <div class="task-value">
+                            <span class="
+                                {% if task.priority == 'Low' %}prioritylow
+                                {% elif task.priority == 'Medium' %}prioritymedium
+                                {% elif task.priority == 'High' %}priorityhigh
+                                {% endif %}
+                            ">
+                                {{ task.priority }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-yellow">
+                                <i class="bi bi-calendar-event"></i>
+                            </span>
+                            Start Date
+                        </div>
+                        <div class="task-value">
+                            {{ task.start_date|date:'F d, Y' }}
+                        </div>
+                    </div>
+
+                    <!-- Editable Row -->
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-cyan">
+                                <i class="bi bi-calendar-check"></i>
+                            </span>
+                            Due Date
+                        </div>
+                        <div class="task-value">
+
+                            <input type="date"
+                            id="editdue{{ task.id }}"
+                            name="due_date"
+                            class="form-control edit-input edit-due-date due-input"
+                            data-start="{{ task.start_date|date:'Y-m-d' }}"
+                            value="{{ task.due_date|date:'Y-m-d' }}"
+                            {% if task.employee_review == "Completed" %}disabled{% endif %}>
+                        </div>
+                        
+                    </div>
+                    {% if task.is_due_updated %}
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-indigo">
+                                <i class="bi bi-clock-history"></i>
+                            </span>
+                            Due Date History
+                        </div>
+                        <div class="task-value">
+                            
+                            <div class="due-history">
+                                <span class="old-date">
+                                    {{ task.previous_due_date|date:'d M Y' }}
+                                </span>
+
+                                <span class="arrow"> → </span>
+
+                                <span class="new-date">
+                                    {{ task.due_date|date:'d M Y' }}
+                                </span>
+                            </div>
+
+                            <small class="text-muted">
+                                (Updated by admin)
+                            </small>
+
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if task.completed_at %}
+                    <div class="task-row">
+                        <div class="task-label">
+                            <span class="label-icon icon-gray">
+                                <i class="bi bi-check-circle"></i>
+                            </span>
+                            Completed On
+                        </div>
+                        <div class="task-value">
+                            <span style="color:#198754; font-weight:600;">
+                                ✔ {{ task.completed_at|date:"d M Y, h:i A" }}
+                            </span>
+                        </div>
+                    </div>   
+                    {% endif %}
+                    {% if task.employee_review == "Completed" %}
+                        <small style="font-weight: 600; 
+                            color: {% if task.is_overdue %}#dc3545{% else %}#065c1a{% endif %};">
+                            
+                            {% if task.is_overdue %}
+                                🔴 Completed after due date
+                            {% else %}
+                                🟢 Task completed — due date locked
+                            {% endif %}
+                            
+                        </small>
+                    {% endif %}
+
+                    <!-- Hidden fields -->
+                    <input type="hidden" name="project" value="{{ task.project.id }}">
+                    <input type="hidden" name="employee" value="{{ task.employee.id }}">
+                    <input type="hidden" name="priority" value="{{ task.priority }}">
+                    <input type="hidden" name="start_date" value="{{ task.start_date|date:'Y-m-d' }}">
+
+                </div>
+ 
+                <!-- Footer -->
+                <div class="modal-footer border-0 d-flex justify-content-between">
+
+                    <!-- REASSIGN BUTTON -->
+                    <button type="button"
+                            class="btn reassign-btn"
+                            onclick="enableReassign(this)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-arrow-repeat" viewBox="0 0 16 16">
+                            <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41m-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9"/>
+                            <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5 5 0 0 0 8 3M3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9z"/>
+                        </svg> Reassign Task
+                    </button>
+
+                    <!-- NORMAL SAVE -->
+                    <button type="submit"
+                            class="save-btn"
+                            {% if task.employee_review == "Completed" %}style="display:none;"{% endif %}>
+                        Save Changes
+                    </button>
+
+                </div>
+
+    
+
+            <input type="hidden" name="mode" value="edit">
+            </form>
+            
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- ================= ADD TASK MODAL ================= -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content add_task">
+
+            <div class="modal-header custom-header">
+                <h4 class="modal-title text-center w-100">TASK ASSIGNMENT</h4>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>  
+
+            <div class="modal-body" style="background-color: rgba(174, 193, 202, 0.916);">
+                <form id="addTaskForm" method="POST" action="{% url 'add_task' %}">
+                    {% csrf_token %}
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Employee</label>
+                            <select name="employee" class="form-control" required>
+                                <option value="">-- Select Employee --</option>
+                                {% for emp in employees %}
+                                <option value="{{ emp.id }}">{{ emp.first_name }} {{ emp.last_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Project</label>
+                            <select name="project" class="form-control" required>
+                                <option value="">-- Select Project --</option>
+                                {% for project in projects %}
+                                <option value="{{ project.id }}">{{ project.project_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Task Title</label>
+                            <input type="text" name="task_title" class="form-control" placeholder="Task Title" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" name="start_date" id="id_start_date" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" name="due_date" id="id_due_date" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-control" required>
+                                <option value="">-- Select Priority --</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">Remarks</label>
+                            <textarea name="remarks" class="form-control" placeholder="Add some text here..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-12 text-center mt-3">
+                        <button type="submit" class="submit-btn">Submit Task</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const calendarIcon = document.getElementById("calendarIcon");
+    const calendarInput = document.getElementById("calendarinput");
+
+    // open the month picker when clicking icon
+    calendarIcon.addEventListener("click", function() {
+        if (calendarInput.showPicker) {
+            calendarInput.showPicker(); 
+        } else {
+            calendarInput.click();   
+        }
+    });
+
+    // auto-submit form on change
+    calendarInput.addEventListener("change", function() {
+        document.getElementById("calendarForm").submit();
+    });
+});
+
+//Task deletion 
+document.addEventListener("DOMContentLoaded", function() {
+    const deleteLinks = document.querySelectorAll(".delete-btn");
+    deleteLinks.forEach(link => {
+        link.addEventListener("click", function(event) {
+            event.preventDefault();
+            const deleteUrl = this.getAttribute("href");
+
+            Swal.fire({
+                title: "Are you sure?",
+                text: "This task will be permanently deleted!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#6c757d",
+                confirmButtonText: "Yes, delete it",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+
+                if (result.isConfirmed) {
+
+                    Swal.fire({
+                        title: "Deleted!",
+                        text: "Task has been deleted successfully.",
+                        icon: "success",
+                        timer: 1200,
+                        showConfirmButton: false
+                    });
+
+                    // Redirect after short delay
+                    setTimeout(() => {
+                        window.location.href = deleteUrl;
+                    }, 1200);
+                }
+            });
+        });
+    });
+});
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("addTaskForm");
+    if (!form) return;
+    const btn = form.querySelector("button[type='submit']");
+
+    //  RESET BUTTON (fix stuck loader)
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = "Submit Task";
+        btn.style.backgroundColor = "";
+        btn.style.borderColor = "";
+        btn.style.cursor = "pointer";
+    }
+
+    form.classList.remove("form-lock");
+    let submitted = false;
+    form.addEventListener("submit", function (e) {
+        if (submitted) {
+            e.preventDefault(); // prevent double submit
+            return;
+        }
+        submitted = true;
+        const btn = form.querySelector("button[type='submit']");
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = `
+                <span class="spinner-border spinner-border-sm me-2"
+                      role="status" aria-hidden="true"></span>
+                Please wait...
+            `;
+            btn.style.backgroundColor = "#6c757d"; // grey
+            btn.style.borderColor = "#6c757d";
+            btn.style.cursor = "not-allowed";
+        }
+        //  LOCK FULL FORM (NO EDIT BUT NO REQUEST BREAK)
+        form.classList.add("form-lock");
+
+        //  Prevent closing modal while submitting
+        const modalEl = document.getElementById("addTaskModal");
+        if (modalEl) {
+            modalEl.setAttribute("data-bs-backdrop", "static");
+            modalEl.setAttribute("data-bs-keyboard", "false");
+        }
+    });
+
+});
+
+
+// ===== EDIT TASK - SAVE CHANGES LOADER =====
+document.addEventListener("DOMContentLoaded", function () {
+    const editForms = document.querySelectorAll(".editTaskForm");
+    editForms.forEach(form => {
+        let submitted = false;
+        form.addEventListener("submit", function (e) {
+
+            if (submitted) {
+                e.preventDefault();
+                return;
+            }
+
+            submitted = true;
+
+            const btn = form.querySelector(".save-btn");
+
+            if (btn) {
+                btn.disabled = true;
+
+                btn.innerHTML = `
+                    <span class="spinner-border spinner-border-sm me-2"
+                        role="status"></span>
+                    Updating Task...
+                `;
+
+                btn.style.backgroundColor = "#6c757d"; // grey
+                btn.style.borderColor = "#6c757d";
+                btn.style.cursor = "not-allowed";
+            }
+            form.classList.add("form-lock");
+
+            // Lock modal (optional but good)
+            const modal = form.closest(".modal");
+            if (modal) {
+                modal.setAttribute("data-bs-backdrop", "static");
+                modal.setAttribute("data-bs-keyboard", "false");
+            }
+
+        });
+
+    });
+
+});
+// ===== SAVE REMARKS LOADER =====
+document.addEventListener("DOMContentLoaded", function () {
+
+    const remarkForms = document.querySelectorAll(".remark-form");
+
+    remarkForms.forEach(form => {
+
+        let submitted = false;
+
+        form.addEventListener("submit", function (e) {
+
+            sessionStorage.setItem("remarksUpdated", "true");
+
+            // Prevent double submit
+            if (submitted) {
+                e.preventDefault();
+                return;
+            }
+
+            submitted = true;
+
+            const btn = form.querySelector(".save-remark-btn");
+
+            if (btn) {
+                btn.disabled = true;
+
+                btn.innerHTML = `
+                    <span class="spinner-border spinner-border-sm me-2"
+                          role="status"></span>
+                    Updating Remarks...
+                `;
+
+                btn.style.backgroundColor = "#6c757d";
+                btn.style.borderColor = "#6c757d";
+                btn.style.cursor = "not-allowed";
+            }
+
+            // Lock form (optional but recommended)
+            form.classList.add("form-lock");
+
+            // Lock modal (same like edit)
+            const modal = form.closest(".modal");
+            if (modal) {
+                modal.setAttribute("data-bs-backdrop", "static");
+                modal.setAttribute("data-bs-keyboard", "false");
+            }
+
+        });
+
+    });
+
+});
+// ===== SHOW TOAST AFTER EDIT TASK SAVE =====
+document.addEventListener("DOMContentLoaded", function () {
+
+    const editForms = document.querySelectorAll(".editTaskForm");
+
+    editForms.forEach(form => {
+
+        form.addEventListener("submit", function () {
+
+            // Store flag before redirect
+            sessionStorage.setItem("taskUpdated", "true");
+             const taskId = form.closest(".modal").id.replace("editTaskModal", "");
+            sessionStorage.setItem("updatedTaskId", taskId);
+
+        });
+
+    });
+
+    // After page reload → show toast
+    if (sessionStorage.getItem("taskUpdated")) {
+
+        Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: "success",
+            title: "Task updated successfully",
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true,
+
+            //  FIX HERE
+            customClass: {
+                popup: 'swal-toast-fix'
+            }
+        });
+        // REMOVE FLAG AFTER SHOWING TOAST
+        sessionStorage.removeItem("taskUpdated");
+        sessionStorage.removeItem("updatedTaskId");
+
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    // ===== SHOW TOAST AFTER REMARK SAVE =====
+    if (sessionStorage.getItem("remarksUpdated")) {
+
+        Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: "success",
+            title: "Remarks updated successfully",
+            showConfirmButton: false,
+            timer: 2000,
+            timerProgressBar: true,
+            customClass: {
+                popup: 'swal-toast-fix'
+            }
+        });
+
+        sessionStorage.removeItem("remarksUpdated");
+
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    const updatedId = sessionStorage.getItem("updatedTaskId");
+   
+// Fix toast position above navbar
+const style = document.createElement('style');
+style.innerHTML = `
+    .swal-toast-fix {
+        margin-top: 70px !important; /* adjust based on navbar height */
+        z-index: 9999 !important;
+    }
+`;
+document.head.appendChild(style);
+});
+
+// =========TASK ASSIGNED SUCCESS TOAST=========
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    // TASK ASSIGNED SUCCESS (center popup)
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (urlParams.get("task_added") === "1") {
+
+        Swal.fire({
+            position: "center",
+            icon: "success",
+            title: "Task Assigned Successfully 🎉",
+            text: "New task has been assigned.",
+            showConfirmButton: false,
+            timer: 1800
+        });
+
+        // remove query from URL after showing
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+});
+</script>
+
+
+
+<script>
+//---======================ADD MODAL - START DATE , DUE DATES PAST DATES FIXES=============-----
+document.addEventListener("DOMContentLoaded", function () {
+
+    const startInput = document.getElementById("id_start_date");
+    const dueInput = document.getElementById("id_due_date");
+
+    //  Get today's date in YYYY-MM-DD format
+    const today = new Date().toISOString().split("T")[0];
+
+    // Disable past dates
+    startInput.min = today;
+    dueInput.min = today;
+
+    //  When start date changes
+    startInput.addEventListener("change", function () {
+        const selectedStart = startInput.value;
+
+        // Due date should not be before start date
+        dueInput.min = selectedStart;
+
+        // Auto reset if invalid
+        if (dueInput.value && dueInput.value < selectedStart) {
+            dueInput.value = "";
+        }
+    });
+
+});
+//---==============EDIT DUE DATE FIX JS=========------------//
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dueInputs = document.querySelectorAll(".edit-due-date");
+
+    dueInputs.forEach(input => {
+
+        const startDate = input.dataset.start;
+
+        if (startDate) {
+            // Disable dates before start date
+            input.min = startDate;
+
+            //  If already invalid → auto-fix
+            if (input.value && input.value < startDate) {
+                input.value = startDate;
+            }
+        }
+
+    });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const rowsPerPage = 10;
+    let currentPage = 1;
+
+    const tableBody = document.querySelector("#taskTable tbody");
+    const allRows = Array.from(document.querySelectorAll("#taskTable tbody tr:not(#noTasksRow)"));
+    const allCards = Array.from(document.querySelectorAll(".task-card"));
+
+    const searchInput = document.getElementById("searchInput");
+    const pagination = document.getElementById("taskPagination");
+
+    let filteredIndexes = allRows.map((_, i) => i); // index mapping
+
+    function filterData() {
+        const query = searchInput.value.toLowerCase();
+
+        filteredIndexes = allRows
+            .map((row, i) => ({
+                index: i,
+                text: row.innerText.toLowerCase()
+            }))
+            .filter(item => item.text.includes(query))
+            .map(item => item.index);
+
+        currentPage = 1;
+        render();
+    }
+
+    function render() {
+
+        const cardContainer = document.querySelector(".task-cards-container");
+        allRows.forEach(row => row.style.display = "none");
+        allCards.forEach(card => card.style.display = "none");
+
+        const start = (currentPage - 1) * rowsPerPage;
+        const pageIndexes = filteredIndexes.slice(start, start + rowsPerPage);
+
+        const noTasksRow = document.getElementById("noTasksRow");
+        const noMobileTasks = document.getElementById("noMobileTasks");
+
+        if (pageIndexes.length === 0) {
+
+            allRows.forEach(row => row.style.display = "none");
+            allCards.forEach(card => card.style.display = "none");
+
+            // Desktop
+            if (window.innerWidth > 768) {
+                noTasksRow.style.display = "table-row";
+                noMobileTasks.style.display = "none";
+            }
+
+            // Mobile
+            else {
+                noTasksRow.style.display = "none";
+                noMobileTasks.style.display = "block";
+            }
+
+            pagination.innerHTML = "";
+            return;
+
+        } else {
+
+            noTasksRow.style.display = "none";
+            noMobileTasks.style.display = "none";
+        }
+        pageIndexes.forEach(i => {
+            allRows[i].style.display = "";
+            allCards[i].style.display = "";
+        });
+        
+                        
+
+        renderPagination();
+    }
+
+
+
+
+    function renderPagination() {
+
+        pagination.innerHTML = "";
+
+        const totalPages = Math.ceil(filteredIndexes.length / rowsPerPage);
+        if (totalPages <= 1) return;
+
+        if (currentPage > 1) {
+            pagination.innerHTML += `
+                <button class="btn btn-sm btn-light me-1"
+                    onclick="changePage(${currentPage - 1})">Prev</button>`;
+        }
+
+        for (let i = 1; i <= totalPages; i++) {
+            pagination.innerHTML += `
+                <button class="btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-light'} me-1"
+                    onclick="changePage(${i})">${i}</button>`;
+        }
+
+        if (currentPage < totalPages) {
+            pagination.innerHTML += `
+                <button class="btn btn-sm btn-light"
+                    onclick="changePage(${currentPage + 1})">Next</button>`;
+        }
+    }
+
+    window.changePage = function (page) {
+        currentPage = page;
+        render();
+    };
+
+    if (searchInput) {
+        searchInput.addEventListener("keyup", filterData);
+    }
+
+    render();
+});
+</script>
+<script>
+function addRow(taskId) {
+
+    const table = document.getElementById("remarkTable" + taskId);
+
+    // Get start date from first row
+    const firstDateInput = table.querySelector('input[type="date"]');
+    const minDate = firstDateInput ? firstDateInput.min : "";
+
+    const today = new Date().toISOString().split("T")[0];
+    const defaultDate = (today < minDate) ? minDate : today;
+
+    const newRow = `
+        <tr>
+            <td>
+                <input type="hidden" name="row_id[]" value="">
+                <input type="date" name="date[]" class="form-control"
+                       min="${minDate}" value="${defaultDate}">
+            </td>
+
+            <td>
+                <input type="text" name="employee_remark[]" class="form-control" readonly>
+            </td>
+
+            <td>
+                <input type="text" name="admin_remark[]" class="form-control" placeholder="Enter admin remark">
+            </td>
+        </tr>
+    `;
+
+    table.insertAdjacentHTML('beforeend', newRow);
+}
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+    const today = new Date().toISOString().split("T")[0];
+
+    document.querySelectorAll('input[type="date"][name="date[]"]').forEach(input => {
+
+        // If empty → set today
+        if (!input.value) {
+            input.value = today;
+        }
+
+        // If today < start_date → set start_date instead
+        if (input.min && input.value < input.min) {
+            input.value = input.min;
+        }
+    });
+     
+});
+
+</script>
+<script>
+function enableReassign(btn) {
+
+    const form = btn.closest("form");
+
+    //  SET MODE
+    form.querySelector('input[name="mode"]').value = "reassign";
+
+    //  ENABLE DUE DATE
+    const dueInput = form.querySelector(".due-input");
+    if (dueInput) {
+        dueInput.disabled = false;
+    }
+
+    //  SHOW SAVE BUTTON
+    const saveBtn = form.querySelector(".save-btn");
+    if (saveBtn) {
+        saveBtn.style.display = "inline-block";
+        saveBtn.innerText = "Assign Task";
+    }
+
+    // Optional: enable title edit
+    const textDiv = form.querySelector(".task-title-text");
+    const input = form.querySelector(".task-title-input");
+
+    textDiv.classList.add("d-none");
+    input.classList.remove("d-none");
+    input.classList.add("active-edit");
+    input.focus();
+
+    // UI changes
+    btn.disabled = true;
+    btn.innerText = "Reassign Mode Enabled";
+
+    //  IMPORTANT: change action
+    form.action = "{% url 'add_task' %}";
+}
+
+
+</script>
+
+{% endblock %}
+

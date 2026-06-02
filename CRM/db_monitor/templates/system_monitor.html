@@ -1,0 +1,1223 @@
+{% extends "sidebar.html" %}
+{% load static %}
+
+{% block title %}System Monitor | CRM{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   SYSTEM MONITOR  –  sm-* namespace
+   Extends db-monitor patterns. DO NOT touch dbm-* rules.
+═══════════════════════════════════════════════════════════════ */
+:root {
+  --sm-bg:           #f2f5fb;
+  --sm-card:         #ffffff;
+  --sm-border:       #e4eaf4;
+  --sm-text-h:       #111827;
+  --sm-text-body:    #374151;
+  --sm-text-sub:     #6b7a99;
+  --sm-text-muted:   #9eabbe;
+
+  --sm-blue:         #3b82f6;
+  --sm-cyan:         #06b6d4;
+  --sm-green:        #10b981;
+  --sm-yellow:       #f59e0b;
+  --sm-red:          #ef4444;
+  --sm-purple:       #8b5cf6;
+  --sm-orange:       #f97316;
+
+  --sm-shadow-xs:    0 1px 3px rgba(15,23,42,0.06);
+  --sm-shadow-sm:    0 2px 8px rgba(15,23,42,0.08), 0 1px 3px rgba(15,23,42,0.04);
+  --sm-shadow-md:    0 6px 20px rgba(15,23,42,0.10), 0 2px 6px rgba(15,23,42,0.05);
+
+  --sm-r:  12px;
+  --sm-rs: 8px;
+}
+
+/* ── Layout wrapper ─────────────────────────────────────────── */
+.sm-wrap {
+  padding: 1.75rem 1.75rem 2.5rem;
+  max-width: 1600px;
+  margin: 0 auto;
+  background: var(--sm-bg);
+  min-height: 100vh;
+}
+
+/* ── Page Header ────────────────────────────────────────────── */
+.sm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sm-header-left {}
+
+.sm-page-title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--sm-text-h);
+  margin: 0;
+  letter-spacing: -0.025em;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.sm-page-title .sm-title-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--sm-blue), var(--sm-cyan));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.sm-page-subtitle {
+  font-size: 0.78rem;
+  color: var(--sm-text-sub);
+  margin: 0.25rem 0 0 0;
+  padding-left: 2.75rem;
+}
+
+.sm-header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.sm-last-upd {
+  font-size: 0.75rem;
+  color: var(--sm-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.25rem;
+}
+
+/* ── Button styles ──────────────────────────────────────────── */
+.sm-btn {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--sm-rs);
+  border: 1px solid var(--sm-border);
+  background: var(--sm-card);
+  color: var(--sm-text-body);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  box-shadow: var(--sm-shadow-xs);
+  line-height: 1;
+}
+
+.sm-btn:hover {
+  background: var(--sm-blue);
+  color: #fff;
+  border-color: var(--sm-blue);
+  box-shadow: 0 3px 10px rgba(59,130,246,0.3);
+}
+
+.sm-btn-toggle {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.42rem 0.9rem;
+  border-radius: var(--sm-rs);
+  border: 1px solid rgba(59,130,246,0.35);
+  background: rgba(59,130,246,0.07);
+  color: var(--sm-blue);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all 0.15s;
+  line-height: 1;
+}
+
+.sm-btn-toggle:hover         { background: rgba(59,130,246,0.14); }
+.sm-btn-toggle.sm-paused     { border-color: var(--sm-border); background: var(--sm-card); color: var(--sm-text-muted); }
+.sm-btn-toggle.sm-paused:hover { background: #f8fafd; }
+
+/* ── Alert Banner ───────────────────────────────────────────── */
+.sm-alert-wrap {
+  border-radius: var(--sm-r);
+  margin-bottom: 1.25rem;
+  display: none;
+  overflow: hidden;
+}
+
+.sm-alert-wrap.sm-visible { display: block; }
+
+.sm-alert-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--sm-r);
+}
+
+.sm-alert-inner.lvl-red    { background: rgba(239,68,68,0.06);   border-color: rgba(239,68,68,0.22); }
+.sm-alert-inner.lvl-yellow { background: rgba(245,158,11,0.06);  border-color: rgba(245,158,11,0.22); }
+.sm-alert-inner.lvl-green  { background: rgba(16,185,129,0.06);  border-color: rgba(16,185,129,0.22); }
+
+.sm-alert-ico {
+  font-size: 1.05rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.lvl-red    .sm-alert-ico { color: var(--sm-red); }
+.lvl-yellow .sm-alert-ico { color: var(--sm-yellow); }
+.lvl-green  .sm-alert-ico { color: var(--sm-green); }
+
+.sm-alert-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.lvl-red    .sm-alert-title { color: #b91c1c; }
+.lvl-yellow .sm-alert-title { color: #92400e; }
+.lvl-green  .sm-alert-title { color: #065f46; }
+
+.sm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.sm-chip {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.2rem 0.55rem;
+  border-radius: 99px;
+}
+
+.lvl-red    .sm-chip { background: rgba(239,68,68,0.1);   color: #b91c1c; }
+.lvl-yellow .sm-chip { background: rgba(245,158,11,0.1);  color: #92400e; }
+.lvl-green  .sm-chip { background: rgba(16,185,129,0.1);  color: #065f46; }
+
+/* ── Metric Cards ───────────────────────────────────────────── */
+.sm-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.sm-card {
+  background: var(--sm-card);
+  border-radius: var(--sm-r);
+  border: 1px solid var(--sm-border);
+  box-shadow: var(--sm-shadow-sm);
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+
+.sm-card:hover {
+  box-shadow: var(--sm-shadow-md);
+  transform: translateY(-1px);
+}
+
+/* Top accent stripe */
+.sm-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  border-radius: var(--sm-r) var(--sm-r) 0 0;
+}
+
+.sm-card.ac-blue::before   { background: linear-gradient(90deg, var(--sm-blue), var(--sm-cyan)); }
+.sm-card.ac-red::before    { background: linear-gradient(90deg, var(--sm-red), var(--sm-orange)); }
+.sm-card.ac-green::before  { background: linear-gradient(90deg, var(--sm-green), #34d399); }
+.sm-card.ac-yellow::before { background: linear-gradient(90deg, var(--sm-yellow), #fcd34d); }
+.sm-card.ac-purple::before { background: linear-gradient(90deg, var(--sm-purple), #a78bfa); }
+
+.sm-metric-card {
+  padding: 1.15rem 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.sm-card-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--sm-rs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.ico-blue   { background: rgba(59,130,246,0.09);  color: var(--sm-blue); }
+.ico-red    { background: rgba(239,68,68,0.09);   color: var(--sm-red); }
+.ico-green  { background: rgba(16,185,129,0.09);  color: var(--sm-green); }
+.ico-yellow { background: rgba(245,158,11,0.09);  color: var(--sm-yellow); }
+.ico-purple { background: rgba(139,92,246,0.09);  color: var(--sm-purple); }
+
+.sm-card-body { min-width: 0; }
+
+.sm-metric-val {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--sm-text-h);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  transition: color 0.25s;
+}
+
+.sm-metric-val.val-red    { color: var(--sm-red); }
+.sm-metric-val.val-yellow { color: var(--sm-yellow); }
+
+.sm-metric-lbl {
+  font-size: 0.72rem;
+  color: var(--sm-text-sub);
+  font-weight: 500;
+  margin-top: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Chart cards ────────────────────────────────────────────── */
+.sm-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 340px;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.sm-chart-card {
+  padding: 1.15rem 1.15rem 1rem;
+}
+
+.sm-card-hdr {
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--sm-text-h);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  letter-spacing: 0.005em;
+}
+
+.sm-card-hdr i { color: var(--sm-blue); font-size: 0.9rem; }
+
+.sm-chart-area {
+  position: relative;
+  height: 190px;
+}
+
+.sm-chart-area.sm-donut { height: 200px; }
+
+/* ── Tables ─────────────────────────────────────────────────── */
+.sm-tables-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.sm-tbl-card { padding: 0; overflow: hidden; }
+
+.sm-tbl-hdr {
+  padding: 0.95rem 1.15rem;
+  border-bottom: 1px solid var(--sm-border);
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--sm-text-h);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.sm-tbl-hdr i { color: var(--sm-blue); }
+
+.sm-tbl-wrap { overflow-x: auto; }
+
+.sm-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+}
+
+.sm-tbl thead th {
+  padding: 0.55rem 1rem;
+  text-align: left;
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--sm-text-muted);
+  background: #f7f9fd;
+  border-bottom: 1px solid var(--sm-border);
+  white-space: nowrap;
+}
+
+.sm-tbl tbody tr {
+  border-bottom: 1px solid #f0f3f9;
+  transition: background 0.1s;
+}
+
+.sm-tbl tbody tr:last-child { border-bottom: none; }
+.sm-tbl tbody tr:hover      { background: #f7f9fd; }
+
+.sm-tbl td {
+  padding: 0.65rem 1rem;
+  color: var(--sm-text-body);
+  vertical-align: middle;
+}
+
+.sm-empty-row {
+  text-align: center;
+  color: var(--sm-text-muted);
+  padding: 2rem 1rem !important;
+  font-size: 0.78rem;
+}
+
+/* ── Badges ─────────────────────────────────────────────────── */
+.sm-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 99px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sm-b-get    { background: rgba(59,130,246,0.09); color: var(--sm-blue); }
+.sm-b-post   { background: rgba(16,185,129,0.09); color: var(--sm-green); }
+.sm-b-put    { background: rgba(245,158,11,0.09); color: #92400e; }
+.sm-b-delete { background: rgba(239,68,68,0.09);  color: var(--sm-red); }
+.sm-b-other  { background: rgba(139,92,246,0.09); color: var(--sm-purple); }
+.sm-b-count  { background: rgba(59,130,246,0.09); color: var(--sm-blue); }
+
+/* ── Time colouring ─────────────────────────────────────────── */
+.sm-t-red    { color: var(--sm-red);    font-weight: 700; }
+.sm-t-yellow { color: var(--sm-yellow); font-weight: 600; }
+.sm-t-ok     { color: var(--sm-green);  font-weight: 500; }
+
+/* ── Expandable error row ───────────────────────────────────── */
+.sm-expand-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.71rem;
+  color: var(--sm-blue);
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.sm-expand-btn:hover { opacity: 0.65; }
+
+.sm-detail-row { background: #f7f9fd; }
+
+.sm-detail-cell {
+  padding: 0.8rem 1.25rem !important;
+  font-size: 0.75rem;
+  color: var(--sm-text-sub);
+  border-top: 1px dashed var(--sm-border);
+}
+
+.sm-detail-pre {
+  background: #edf1f8;
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.71rem;
+  color: var(--sm-text-body);
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin-top: 0.4rem;
+  max-height: 120px;
+  overflow-y: auto;
+  line-height: 1.5;
+}
+
+/* ── Path truncation in tables ──────────────────────────────── */
+.sm-path-cell {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sm-err-cell {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Refresh icon spin ──────────────────────────────────────── */
+@keyframes sm-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.sm-spinning { animation: sm-spin 0.55s linear; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width: 1280px) {
+  .sm-cards-grid  { grid-template-columns: repeat(3, 1fr); }
+  .sm-charts-grid { grid-template-columns: 1fr 1fr; }
+  .sm-charts-grid .sm-chart-card:last-child { grid-column: span 2; }
+}
+
+@media (max-width: 960px) {
+  .sm-tables-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .sm-wrap        { padding: 1rem; }
+  .sm-cards-grid  { grid-template-columns: repeat(2, 1fr); }
+  .sm-charts-grid { grid-template-columns: 1fr; }
+  .sm-charts-grid .sm-chart-card:last-child { grid-column: span 1; }
+}
+
+@media (max-width: 400px) {
+  .sm-cards-grid  { grid-template-columns: 1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sm-wrap">
+
+  <!-- ══════════════════════════════
+       PAGE HEADER
+  ══════════════════════════════ -->
+  <div class="sm-header">
+    <div class="sm-header-left">
+      <h4 class="sm-page-title">
+        <span class="sm-title-icon"><i class="bi bi-activity"></i></span>
+        System Monitor
+      </h4>
+      <p class="sm-page-subtitle">REST polling · auto-refreshes every 8 s · pauses when tab hidden</p>
+    </div>
+
+    <div class="sm-header-right">
+      <span class="sm-last-upd" id="smLastUpd">
+        <i class="bi bi-clock"></i>
+        <span id="smLastUpdText">Fetching…</span>
+      </span>
+
+      <button class="sm-btn-toggle" id="smToggleBtn" onclick="smToggle()">
+        <i class="bi bi-pause-fill"  id="smToggleIco"></i>
+        <span                        id="smToggleTxt">Pause</span>
+      </button>
+
+      <button class="sm-btn" id="smRefreshBtn" onclick="smManualRefresh()">
+        <i class="bi bi-arrow-clockwise" id="smRefreshIco"></i>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       ALERT BANNER
+  ══════════════════════════════ -->
+  <div class="sm-alert-wrap" id="smAlertWrap">
+    <div class="sm-alert-inner" id="smAlertInner">
+      <i class="bi sm-alert-ico"    id="smAlertIco"></i>
+      <div>
+        <div class="sm-alert-title" id="smAlertTitle"></div>
+        <div class="sm-chips"       id="smAlertChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       METRIC CARDS (5)
+  ══════════════════════════════ -->
+  <div class="sm-cards-grid">
+
+    <div class="sm-card ac-red sm-metric-card">
+      <div class="sm-card-ico ico-red">
+        <i class="bi bi-exclamation-octagon-fill"></i>
+      </div>
+      <div class="sm-card-body">
+        <div class="sm-metric-val" id="smValErrors">—</div>
+        <div class="sm-metric-lbl">Total Errors</div>
+      </div>
+    </div>
+
+    <div class="sm-card ac-blue sm-metric-card">
+      <div class="sm-card-ico ico-blue">
+        <i class="bi bi-speedometer2"></i>
+      </div>
+      <div class="sm-card-body">
+        <div class="sm-metric-val" id="smValAvgTime">—</div>
+        <div class="sm-metric-lbl">Avg API Response</div>
+      </div>
+    </div>
+
+    <div class="sm-card ac-green sm-metric-card">
+      <div class="sm-card-ico ico-green">
+        <i class="bi bi-lightning-charge-fill"></i>
+      </div>
+      <div class="sm-card-body">
+        <div class="sm-metric-val" id="smValRedisHit">—</div>
+        <div class="sm-metric-lbl">Redis Hit Rate</div>
+      </div>
+    </div>
+
+    <div class="sm-card ac-yellow sm-metric-card">
+      <div class="sm-card-ico ico-yellow">
+        <i class="bi bi-hdd-fill"></i>
+      </div>
+      <div class="sm-card-body">
+        <div class="sm-metric-val" id="smValDisk">—</div>
+        <div class="sm-metric-lbl">Disk Usage</div>
+      </div>
+    </div>
+
+    <div class="sm-card ac-purple sm-metric-card">
+      <div class="sm-card-ico ico-purple">
+        <i class="bi bi-stack"></i>
+      </div>
+      <div class="sm-card-body">
+        <div class="sm-metric-val" id="smValCelery">—</div>
+        <div class="sm-metric-lbl">Celery Queue</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════
+       CHARTS (3)
+  ══════════════════════════════ -->
+  <div class="sm-charts-grid">
+
+    <div class="sm-card sm-chart-card">
+      <div class="sm-card-hdr">
+        <i class="bi bi-graph-up-arrow"></i>
+        API Response Time
+      </div>
+      <div class="sm-chart-area">
+        <canvas id="smChartApiPerf"></canvas>
+      </div>
+    </div>
+
+    <div class="sm-card sm-chart-card">
+      <div class="sm-card-hdr">
+        <i class="bi bi-bar-chart-fill"></i>
+        Error Frequency
+      </div>
+      <div class="sm-chart-area">
+        <canvas id="smChartErrors"></canvas>
+      </div>
+    </div>
+
+    <div class="sm-card sm-chart-card">
+      <div class="sm-card-hdr">
+        <i class="bi bi-hdd-stack-fill"></i>
+        Disk Usage
+      </div>
+      <div class="sm-chart-area sm-donut">
+        <canvas id="smChartDisk"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════
+       TABLES
+  ══════════════════════════════ -->
+  <div class="sm-tables-grid">
+
+    <!-- Slow APIs -->
+    <div class="sm-card sm-tbl-card">
+      <div class="sm-tbl-hdr">
+        <i class="bi bi-clock-history"></i>
+        Slow API Endpoints
+        <span style="margin-left:auto;font-size:0.7rem;color:var(--sm-text-muted);font-weight:400;">sorted by avg · slowest first</span>
+      </div>
+      <div class="sm-tbl-wrap">
+        <table class="sm-tbl">
+          <thead>
+            <tr>
+              <th>Endpoint</th>
+              <th>Avg (s)</th>
+              <th>Max (s)</th>
+              <th>Count</th>
+            </tr>
+          </thead>
+          <tbody id="smSlowBody">
+            <tr><td colspan="4" class="sm-empty-row">
+              <i class="bi bi-hourglass me-1"></i>Fetching…
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Errors -->
+    <div class="sm-card sm-tbl-card">
+      <div class="sm-tbl-hdr">
+        <i class="bi bi-bug-fill"></i>
+        Recent Errors
+        <span style="margin-left:auto;font-size:0.7rem;color:var(--sm-text-muted);font-weight:400;">latest first · max 12</span>
+      </div>
+      <div class="sm-tbl-wrap">
+        <table class="sm-tbl">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Path</th>
+              <th>Error</th>
+              <th>Time</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="smErrBody">
+            <tr><td colspan="5" class="sm-empty-row">
+              <i class="bi bi-hourglass me-1"></i>Fetching…
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /sm-wrap -->
+{% endblock %}
+
+
+{% block page_js %}
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SYSTEM MONITOR  –  self-contained IIFE
+   REST polling · no WebSocket · safe DOM diffing · no flickering
+═══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  /* ── Config ───────────────────────────────────────────────── */
+  const API_URL      = '/system-monitor/api/';
+  const POLL_MS      = 8000;
+  const MAX_ROWS     = 12;
+  const MAX_PTS      = 20;
+
+  /* ── State ────────────────────────────────────────────────── */
+  let autoRefresh  = true;
+  let pollTimer    = null;
+  let tickTimer    = null;
+  let secAgo       = 0;
+
+  /* Diff signatures (avoid unnecessary DOM writes) */
+  let _sigSlow = '';
+  let _sigErr  = '';
+
+  /* Shared time-axis labels for line + bar charts */
+  const sharedLabels = [];
+  const bufApiPerf   = [];
+  const bufErrCnt    = [];
+
+  /* ── Utility ──────────────────────────────────────────────── */
+  function esc(v) {
+    return String(v ?? '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  function safe(v, fb = '—') {
+    return v !== null && v !== undefined ? v : fb;
+  }
+
+  /* Only write to DOM if value actually changed */
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el && el.textContent !== String(val)) el.textContent = String(val);
+  }
+
+  function nowLabel() {
+    return new Date().toLocaleTimeString('en-IN', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    });
+  }
+
+  function fmtTs(ts) {
+    return ts ? new Date(ts * 1000).toLocaleTimeString('en-IN') : '—';
+  }
+
+  /* Method badge CSS class */
+  function methodCls(m) {
+    const map = { GET:'get', POST:'post', PUT:'put', PATCH:'put', DELETE:'delete' };
+    return map[(m || '').toUpperCase()] || 'other';
+  }
+
+  /* Colour-coded timing span */
+  function timeCls(n) {
+    n = Number(n);
+    if (n >= 1)   return `<span class="sm-t-red">${n.toFixed(3)}s</span>`;
+    if (n >= 0.5) return `<span class="sm-t-yellow">${n.toFixed(3)}s</span>`;
+    return `<span class="sm-t-ok">${n.toFixed(3)}s</span>`;
+  }
+
+  /* ── Chart base options ───────────────────────────────────── */
+  const baseScale = {
+    ticks: { color: '#9eabbe', font: { size: 10 } },
+    grid:  { color: 'rgba(0,0,0,0.04)' },
+    border: { display: false }
+  };
+
+  const lineOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: { duration: 350 },
+    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+    scales: {
+      x: { ...baseScale },
+      y: { ...baseScale, beginAtZero: true }
+    }
+  };
+
+  /* ── Chart: API Performance (line) ───────────────────────── */
+  const ctxApiPerf = document.getElementById('smChartApiPerf').getContext('2d');
+  const chartApiPerf = new Chart(ctxApiPerf, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Avg Time (s)',
+        data: [],
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.07)',
+        borderWidth: 2,
+        tension: 0.42,
+        fill: true,
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: '#3b82f6'
+      }]
+    },
+    options: { ...lineOpts }
+  });
+
+  /* ── Chart: Error Frequency (bar) ────────────────────────── */
+  const ctxErrors = document.getElementById('smChartErrors').getContext('2d');
+  const chartErrors = new Chart(ctxErrors, {
+    type: 'bar',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Errors',
+        data: [],
+        backgroundColor: 'rgba(239,68,68,0.18)',
+        borderColor: '#ef4444',
+        borderWidth: 1.5,
+        borderRadius: 4,
+        borderSkipped: false
+      }]
+    },
+    options: {
+      ...lineOpts,
+      plugins: {
+        legend: { display: false },
+        tooltip: { mode: 'index', intersect: false }
+      }
+    }
+  });
+
+  /* ── Chart: Disk Usage (doughnut) ────────────────────────── */
+  const ctxDisk = document.getElementById('smChartDisk').getContext('2d');
+  const chartDisk = new Chart(ctxDisk, {
+    type: 'doughnut',
+    data: {
+      labels: ['Used', 'Free'],
+      datasets: [{
+        data: [0, 100],
+        backgroundColor: [
+          'rgba(245,158,11,0.78)',
+          'rgba(228,234,244,0.55)'
+        ],
+        borderColor: ['#f59e0b', '#e4eaf4'],
+        borderWidth: 2,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '72%',
+      animation: { duration: 400 },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: {
+            font: { size: 10 },
+            color: '#9eabbe',
+            boxWidth: 10,
+            padding: 14
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.label}: ${ctx.parsed.toFixed(1)}%`
+          }
+        }
+      }
+    }
+  });
+
+  /* ── Alert logic ──────────────────────────────────────────── */
+  function evalAlerts(data) {
+    const msgs  = [];
+    let level   = 'green';
+
+    const diskPct   = data?.disk?.percent ?? 0;
+    const errCount  = (data?.errors  ?? []).length;
+    const avgTimes  = (data?.api_stats ?? []).map(s => Number(s.avg_time) || 0);
+    const maxAvg    = avgTimes.length ? Math.max(...avgTimes) : 0;
+
+    /* --- RED thresholds (checked first) --- */
+    if (diskPct > 85) {
+      msgs.push(`Disk critical: ${diskPct.toFixed(1)}%`);
+      level = 'red';
+    }
+    if (errCount > 5) {
+      msgs.push(`${errCount} errors detected`);
+      level = 'red';
+    }
+    if (maxAvg > 1) {
+      msgs.push(`API max avg ${maxAvg.toFixed(3)}s > 1s`);
+      level = 'red';
+    }
+
+    /* --- YELLOW thresholds (only when not already red) --- */
+    if (level !== 'red') {
+      if (diskPct > 70) {
+        msgs.push(`Disk elevated: ${diskPct.toFixed(1)}%`);
+        level = 'yellow';
+      }
+      if (maxAvg > 0.5) {
+        msgs.push(`API max avg ${maxAvg.toFixed(3)}s > 0.5s`);
+        level = 'yellow';
+      }
+    }
+
+    /* --- GREEN --- */
+    if (msgs.length === 0) msgs.push('All systems operating normally');
+
+    return { level, msgs };
+  }
+
+  function renderAlert(data) {
+    const wrap   = document.getElementById('smAlertWrap');
+    const inner  = document.getElementById('smAlertInner');
+    const ico    = document.getElementById('smAlertIco');
+    const title  = document.getElementById('smAlertTitle');
+    const chips  = document.getElementById('smAlertChips');
+
+    const { level, msgs } = evalAlerts(data);
+
+    const iconMap  = {
+      red:    'bi-exclamation-triangle-fill',
+      yellow: 'bi-exclamation-circle-fill',
+      green:  'bi-check-circle-fill'
+    };
+    const titleMap = {
+      red:    '🔴 Critical Alerts',
+      yellow: '🟡 Warnings',
+      green:  '🟢 All Systems Normal'
+    };
+
+    wrap.classList.add('sm-visible');
+    inner.className  = `sm-alert-inner lvl-${level}`;
+    ico.className    = `bi ${iconMap[level]} sm-alert-ico`;
+    title.textContent = titleMap[level];
+
+    const html = msgs.map(m => `<span class="sm-chip">${esc(m)}</span>`).join('');
+    if (chips.innerHTML !== html) chips.innerHTML = html;
+  }
+
+  /* ── Metric Cards ─────────────────────────────────────────── */
+  function renderMetrics(data) {
+    const errCount = (data?.errors   ?? []).length;
+    const avgTimes = (data?.api_stats ?? []).map(s => Number(s.avg_time) || 0);
+    const overallAvg = avgTimes.length
+      ? avgTimes.reduce((a, b) => a + b, 0) / avgTimes.length
+      : null;
+    const hitRate  = data?.redis?.hit_rate  ?? null;
+    const diskPct  = data?.disk?.percent    ?? null;
+    const qLen     = data?.celery?.queue_length ?? null;
+
+    setText('smValErrors',  String(errCount));
+    setText('smValAvgTime', overallAvg !== null ? `${overallAvg.toFixed(3)}s` : '—');
+    setText('smValRedisHit',hitRate    !== null ? `${hitRate.toFixed(1)}%`    : '—');
+    setText('smValDisk',    diskPct    !== null ? `${diskPct.toFixed(1)}%`    : '—');
+    setText('smValCelery',  qLen       !== null ? String(qLen)                 : '—');
+
+    /* Contextual colouring */
+    _setValColour('smValErrors',
+      errCount > 5  ? 'val-red' :
+      errCount > 0  ? 'val-yellow' : null
+    );
+    _setValColour('smValDisk',
+      diskPct > 85  ? 'val-red' :
+      diskPct > 70  ? 'val-yellow' : null
+    );
+    _setValColour('smValAvgTime',
+      overallAvg > 1    ? 'val-red' :
+      overallAvg > 0.5  ? 'val-yellow' : null
+    );
+  }
+
+  function _setValColour(id, cls) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('val-red', 'val-yellow');
+    if (cls) el.classList.add(cls);
+  }
+
+  /* ── Charts update ────────────────────────────────────────── */
+  function renderCharts(data) {
+    const label    = nowLabel();
+    const avgTimes = (data?.api_stats ?? []).map(s => Number(s.avg_time) || 0);
+    const avg      = avgTimes.length
+      ? parseFloat((avgTimes.reduce((a,b) => a+b, 0) / avgTimes.length).toFixed(3))
+      : 0;
+    const errCount = (data?.errors ?? []).length;
+    const diskPct  = data?.disk?.percent ?? 0;
+
+    /* Push to shared label buffer */
+    sharedLabels.push(label);
+    bufApiPerf.push(avg);
+    bufErrCnt.push(errCount);
+
+    if (sharedLabels.length > MAX_PTS) {
+      sharedLabels.shift();
+      bufApiPerf.shift();
+      bufErrCnt.shift();
+    }
+
+    /* Line chart */
+    chartApiPerf.data.labels            = [...sharedLabels];
+    chartApiPerf.data.datasets[0].data  = [...bufApiPerf];
+    chartApiPerf.update('none');
+
+    /* Bar chart */
+    chartErrors.data.labels             = [...sharedLabels];
+    chartErrors.data.datasets[0].data   = [...bufErrCnt];
+    chartErrors.update('none');
+
+    /* Doughnut */
+    const freeP = Math.max(0, 100 - diskPct);
+    chartDisk.data.datasets[0].data = [
+      parseFloat(diskPct.toFixed(1)),
+      parseFloat(freeP.toFixed(1))
+    ];
+    /* Red disk gradient if critical */
+    chartDisk.data.datasets[0].backgroundColor[0] =
+      diskPct > 85 ? 'rgba(239,68,68,0.78)' :
+      diskPct > 70 ? 'rgba(245,158,11,0.78)' :
+                     'rgba(16,185,129,0.78)';
+    chartDisk.data.datasets[0].borderColor[0] =
+      diskPct > 85 ? '#ef4444' :
+      diskPct > 70 ? '#f59e0b' : '#10b981';
+    chartDisk.update('none');
+  }
+
+  /* ── Slow APIs Table ──────────────────────────────────────── */
+  function renderSlowApis(data) {
+    const tbody = document.getElementById('smSlowBody');
+    if (!tbody) return;
+
+    const rows = [...(data?.api_stats ?? [])]
+      .sort((a, b) => (Number(b.avg_time) || 0) - (Number(a.avg_time) || 0))
+      .slice(0, MAX_ROWS);
+
+    const sig = JSON.stringify(rows.map(r => [r.path, r.avg_time, r.max_time, r.count]));
+    if (sig === _sigSlow) return;
+    _sigSlow = sig;
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="sm-empty-row">
+        <i class="bi bi-check-circle me-1"></i>No API stats recorded yet
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td class="sm-path-cell" title="${esc(r.path)}">${esc(safe(r.path,'—'))}</td>
+        <td>${timeCls(r.avg_time)}</td>
+        <td>${timeCls(r.max_time)}</td>
+        <td><span class="sm-badge sm-b-count">${esc(safe(r.count,'0'))}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  /* ── Errors Table ─────────────────────────────────────────── */
+  function renderErrors(data) {
+    const tbody = document.getElementById('smErrBody');
+    if (!tbody) return;
+
+    const rows = (data?.errors ?? []).slice(0, MAX_ROWS);
+    const sig  = JSON.stringify(rows.map(r => [r.path, r.method, r.error, r.timestamp]));
+    if (sig === _sigErr) return;
+    _sigErr = sig;
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="sm-empty-row">
+        <i class="bi bi-check-circle me-1"></i>No errors recorded
+      </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td>
+          <span class="sm-badge sm-b-${methodCls(r.method)}">${esc(r.method ?? 'GET')}</span>
+        </td>
+        <td class="sm-path-cell" title="${esc(r.path)}">${esc(safe(r.path,'—'))}</td>
+        <td class="sm-err-cell"  title="${esc(r.error)}">${esc(safe(r.error,'—'))}</td>
+        <td style="white-space:nowrap;font-size:0.73rem;">${fmtTs(r.timestamp)}</td>
+        <td>
+          <button class="sm-expand-btn" id="smExpBtn${i}" onclick="smExpandRow(${i})">
+            <i class="bi bi-chevron-down"></i> View
+          </button>
+        </td>
+      </tr>
+      <tr class="sm-detail-row" id="smExpRow${i}" style="display:none;">
+        <td colspan="5" class="sm-detail-cell">
+          <strong style="font-size:0.72rem;color:var(--sm-text-h);">Error detail</strong>
+          <div class="sm-detail-pre">${esc(JSON.stringify(r, null, 2))}</div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  /* Exposed globally so onclick handlers work */
+  window.smExpandRow = function(idx) {
+    const row = document.getElementById(`smExpRow${idx}`);
+    const btn = document.getElementById(`smExpBtn${idx}`);
+    if (!row) return;
+    const open = row.style.display === 'table-row';
+    row.style.display = open ? 'none' : 'table-row';
+    if (btn) btn.innerHTML = open
+      ? '<i class="bi bi-chevron-down"></i> View'
+      : '<i class="bi bi-chevron-up"></i> Hide';
+  };
+
+  /* ── "X seconds ago" ticker ───────────────────────────────── */
+  function resetTicker() {
+    if (tickTimer) clearInterval(tickTimer);
+    secAgo = 0;
+    const txt = document.getElementById('smLastUpdText');
+    if (txt) txt.textContent = 'Just updated';
+    tickTimer = setInterval(() => {
+      secAgo++;
+      const el = document.getElementById('smLastUpdText');
+      if (el) el.textContent = secAgo < 6 ? 'Just updated' : `${secAgo}s ago`;
+    }, 1000);
+  }
+
+  /* ── Master render ────────────────────────────────────────── */
+  function renderAll(data) {
+    renderAlert(data);
+    renderMetrics(data);
+    renderCharts(data);
+    renderSlowApis(data);
+    renderErrors(data);
+    resetTicker();
+  }
+
+  /* ── Fetch ────────────────────────────────────────────────── */
+  function fetchData() {
+    const ico = document.getElementById('smRefreshIco');
+    if (ico) ico.classList.add('sm-spinning');
+
+    return fetch(API_URL, { credentials: 'same-origin' })
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => {
+        renderAll(data);
+      })
+      .catch(err => {
+        console.warn('[system-monitor] fetch failed:', err);
+        const el = document.getElementById('smLastUpdText');
+        if (el) el.textContent = 'Fetch failed – retrying…';
+      })
+      .finally(() => {
+        /* Remove spin class after animation completes */
+        if (ico) setTimeout(() => ico.classList.remove('sm-spinning'), 560);
+      });
+  }
+
+  /* ── Scheduler ────────────────────────────────────────────── */
+  function scheduleNext() {
+    if (pollTimer) clearTimeout(pollTimer);
+    if (autoRefresh) {
+      pollTimer = setTimeout(() => fetchData().finally(scheduleNext), POLL_MS);
+    }
+  }
+
+  /* ── Toggle auto-refresh ──────────────────────────────────── */
+  window.smToggle = function () {
+    autoRefresh = !autoRefresh;
+    const btn = document.getElementById('smToggleBtn');
+    const ico = document.getElementById('smToggleIco');
+    const txt = document.getElementById('smToggleTxt');
+
+    if (autoRefresh) {
+      btn.classList.remove('sm-paused');
+      if (ico) ico.className = 'bi bi-pause-fill';
+      if (txt) txt.textContent = 'Pause';
+      fetchData().finally(scheduleNext);
+    } else {
+      btn.classList.add('sm-paused');
+      if (ico) ico.className = 'bi bi-play-fill';
+      if (txt) txt.textContent = 'Resume';
+      if (pollTimer) clearTimeout(pollTimer);
+    }
+  };
+
+  /* ── Manual refresh ───────────────────────────────────────── */
+  window.smManualRefresh = function () {
+    if (pollTimer) clearTimeout(pollTimer);
+    fetchData().finally(() => { if (autoRefresh) scheduleNext(); });
+  };
+
+  /* ── Pause when tab hidden, resume when visible ───────────── */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (pollTimer) clearTimeout(pollTimer);
+    } else if (autoRefresh) {
+      fetchData().finally(scheduleNext);
+    }
+  });
+
+  /* ── Boot ─────────────────────────────────────────────────── */
+  fetchData().finally(scheduleNext);
+
+})();
+</script>
+{% endblock %}

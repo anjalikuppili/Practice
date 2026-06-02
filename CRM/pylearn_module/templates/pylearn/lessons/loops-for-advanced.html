@@ -1,0 +1,288 @@
+<div class="pylearn-lesson-content">
+
+  <!-- HERO -->
+  <div class="pylearn-lesson-hero">
+    <h1 class="pylearn-lesson-title">for Loops: Going Deeper</h1>
+    <p class="pylearn-lesson-subtitle">
+      Learn how nested loops work, how execution order flows,
+      and how to predict output when loops run inside loops.
+    </p>
+    <div class="pylearn-meta-bar">
+      <span class="pylearn-meta-tag">Beginner–Intermediate</span>
+      <span class="pylearn-meta-tag">~20 min</span>
+      <span class="pylearn-meta-tag">4 Challenges</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: What is a nested loop -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">What Is a Nested Loop</h2>
+
+    <p class="pylearn-body-text">
+      A nested loop is a loop placed inside the body of another loop.
+      The outer loop controls how many times the whole cycle repeats.
+      The inner loop runs completely — from start to finish — on every
+      single iteration of the outer loop.
+    </p>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> Think of a clock: the minute hand (inner loop) completes a full
+        revolution for every single tick of the hour hand (outer loop).
+        For every 1 outer step, the inner loop runs all its steps.
+      </p>
+    </div>
+
+    <h3 class="pylearn-subsection-title">Outer vs Inner Loop</h3>
+
+    <p class="pylearn-body-text">
+      The outer loop is written first. It controls the big cycle.
+      The inner loop is indented inside the outer loop's body. It is the
+      loop that runs fully before the outer loop moves to its next step.
+      Every variable in the outer loop is still available to the inner loop.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(3):        # ← outer loop (runs 3 times)
+    for j in range(2):    # ← inner loop (runs 2 times PER outer step)
+        print(i, j)       # ← body: runs 3 × 2 = 6 times total
+
+# Total executions of print: 3 × 2 = 6</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>⚠️ Warning:</strong> The total number of times the inner body executes is always
+        outer_count × inner_count. <code>range(3)</code> outer + <code>range(2)</code> inner = 6 total runs.
+        This multiplies quickly: <code>range(10)</code> × <code>range(10)</code> = 100 executions.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- SECTION 2: Step-by-step execution trace -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Step-by-Step Execution Trace</h2>
+
+    <h3 class="pylearn-subsection-title">Reading Execution Order</h3>
+
+    <p class="pylearn-body-text">
+      To predict what a nested loop prints, trace it step by step.
+      Start at the outer loop's first value. Run the entire inner loop.
+      Then move the outer loop forward one step. Run the entire inner loop
+      again. Repeat until the outer loop is exhausted.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(2):
+    for j in range(2):
+        print(i, j)
+
+# Outer i=0:
+#   Inner j=0 → prints: 0 0
+#   Inner j=1 → prints: 0 1
+# Outer i=1:
+#   Inner j=0 → prints: 1 0
+#   Inner j=1 → prints: 1 1
+#
+# Full output (one pair per line):
+# 0 0
+# 0 1
+# 1 0
+# 1 1</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      Notice the pattern: the left number (<code>i</code>) stays the same while the
+      right number (<code>j</code>) counts through all its values. Then <code>i</code> increases
+      by 1 and <code>j</code> resets back to 0 and runs again.
+    </p>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> The inner variable always resets to its start value when the
+        outer loop advances. <code>j</code> does not remember where it left off —
+        each outer iteration gives <code>j</code> a fresh run from 0.
+      </p>
+    </div>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(2):
+    for j in range(2):
+        print(j)
+
+# Outer i=0: prints 0, then 1
+# Outer i=1: prints 0, then 1  ← j resets!
+#
+# Output (space-separated): 0 1 0 1</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      Even though <code>i</code> changes between the two outer iterations, <code>j</code> always
+      resets. The output of <code>j</code> is identical both times: 0 then 1.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(3):
+    for j in range(1):
+        print(i)
+
+# Inner loop runs once per outer step (range(1) = just 0)
+# Outer i=0: prints 0
+# Outer i=1: prints 1
+# Outer i=2: prints 2
+#
+# Output: 0 1 2</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>⚠️ Warning:</strong> <code>range(1)</code> produces only one value: 0. So the inner loop runs exactly
+        once per outer iteration. The result looks identical to a single
+        <code>for</code> loop — but there are still two loops present.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- SECTION 3: Summary table -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Summary Table</h2>
+
+    <p class="pylearn-body-text">
+      Use this table to calculate how many times a nested loop body runs:
+    </p>
+
+    <table class="pylearn-table">
+      <thead>
+        <tr>
+          <th>Outer range</th>
+          <th>Inner range</th>
+          <th>Total body executions</th>
+          <th>Output lines</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>range(2)</code></td>
+          <td><code>range(2)</code></td>
+          <td>4</td>
+          <td>4 lines (0 0 / 0 1 / 1 0 / 1 1)</td>
+        </tr>
+        <tr>
+          <td><code>range(2)</code></td>
+          <td><code>range(3)</code></td>
+          <td>6</td>
+          <td>6 lines</td>
+        </tr>
+        <tr>
+          <td><code>range(3)</code></td>
+          <td><code>range(1)</code></td>
+          <td>3</td>
+          <td>3 lines (prints i once each)</td>
+        </tr>
+        <tr>
+          <td><code>range(1)</code></td>
+          <td><code>range(4)</code></td>
+          <td>4</td>
+          <td>4 lines (i stays 0)</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- CHALLENGES -->
+  <section class="pylearn-lesson-section">
+
+    <h2 class="pylearn-section-title">Practice Challenges</h2>
+    <p class="pylearn-body-text">
+      Four challenges to test your understanding of nested loops.
+      Complete all four to mark this lesson complete.
+    </p>
+
+    <!-- Challenge 1: MCQ — no code block, no input, no button -->
+    <div class="pylearn-card" data-quiz
+         data-hints="Hint 1: The outer loop runs 3 times. The inner loop runs 4 times per outer step.|Hint 2: Multiply: 3 outer iterations × 4 inner iterations = ?|Hint 3: 3 × 4 = 12. The inner body runs 12 times in total.">
+      <p class="pylearn-body-text">
+        <strong>Challenge 1:</strong> In the loop below, how many times does the INNER loop body execute
+        in total?
+      </p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python">for i in range(3):
+    for j in range(4):
+        print(j)  # ← how many times does this line run?</code></pre>
+      </div>
+      <div class="pylearn-options">
+        <button class="pylearn-quiz__option" data-answer="wrong">A) 3</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">B) 4</button>
+        <button class="pylearn-quiz__option" data-answer="correct">C) 12</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">D) 7</button>
+      </div>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 2: output prediction — inner j only -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(2):
+    for j in range(2):
+        print(j)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="0,1"
+         data-patterns="0101|0 1 0 1|0,1,0,1"
+         data-hints="Hint 1: The inner loop runs fully for each outer step. What does j print each time?|Hint 2: j goes 0, 1 in the first outer step. Then it resets and goes 0, 1 again.|Hint 3: Type: 0 1 0 1">
+      <p class="pylearn-body-text">
+        <strong>Challenge 2:</strong> What does this loop print? Type all output values as a single
+        space-separated line (e.g. 0 1 0 1).
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 0 1 ...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 3: output prediction — i and j pairs -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(2):
+    for j in range(2):
+        print(i, j)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="0,1"
+         data-patterns="00011011|0 0 0 1 1 0 1 1|0,0,0,1,1,0,1,1"
+         data-hints="Hint 1: Trace it: outer i=0, then inner j goes 0 then 1. What pairs do you get?|Hint 2: i=0 → (0,0) then (0,1). Then i=1 → (1,0) then (1,1).|Hint 3: Type: 0 0 0 1 1 0 1 1">
+      <p class="pylearn-body-text">
+        <strong>Challenge 3:</strong> What does this loop print? Each <code>print(i, j)</code> outputs two numbers
+        separated by a space. Type ALL output values in order on one line,
+        space-separated (e.g. 0 0 0 1 1 0 1 1).
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 0 0 0 1 ...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 4: output prediction — range(1) inner loop -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(3):
+    for j in range(1):
+        print(i)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="0,1,2"
+         data-patterns="012|0 1 2|0,1,2"
+         data-hints="Hint 1: range(1) only produces one value: 0. So the inner loop runs once per outer step.|Hint 2: The inner loop runs once each time, printing i. What is i on each outer step?|Hint 3: i goes 0, 1, 2. Each prints once. Type: 0 1 2">
+      <p class="pylearn-body-text">
+        <strong>Challenge 4:</strong> What does this loop print? Type all output values on one line,
+        space-separated.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 0 1 2">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+  </section>
+
+</div>

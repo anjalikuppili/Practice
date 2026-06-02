@@ -1,0 +1,523 @@
+{% extends 'sidebar.html' %}
+{% block title %}Leave Management | CRM{% endblock %}
+{% block content %}
+{% load static %}
+
+<link rel="stylesheet" href="{% static 'css/leavedetails.css' %}?v=6">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+       
+<style>
+    /* Precision overrides for layout polish */
+    .leave-search-form {
+        gap: 12px;
+        max-width: 500px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+    }
+
+    .leave-search-field {
+        position: relative;
+        flex-grow: 1;
+    }
+
+    .leave-search-field .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1rem !important; /* Fixed huge icon */
+        color: var(--primary-light);
+        pointer-events: none;
+        z-index: 5;
+    }
+
+    .leave-search-field .form-control {
+        border-radius: 12px;
+        height: 44px !important;
+        font-size: 0.9rem !important;
+        padding-left: 40px !important;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        background-color: white;
+    }
+
+    .leave-search-field .form-control:focus {
+        border-color: var(--primary-light);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }  
+
+    .leave-search-btn {
+        border-radius: 12px;
+        padding: 0 20px;
+        font-weight: 700;
+        height: 44px !important;
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        color: white !important;
+        border: none;
+        box-shadow: 0 4px 12px rgba(29, 24, 103, 0.15);
+        transition: var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .leave-search-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 15px rgba(29, 24, 103, 0.25);
+    }
+
+    .leave-search-btn i {
+        font-size: 0.9rem;
+    }
+
+    /* Tab Count Polish */
+    .nav-tabs .badge {
+        font-size: 0.7rem !important;
+        padding: 0.25rem 0.5rem !important;
+        border-radius: 6px !important;
+        margin-left: 0.5rem !important;
+        background-color: rgba(0, 0, 0, 0.05) !important;
+        color: inherit !important;
+        border: 1px solid rgba(0, 0, 0, 0.05) !important;
+        font-weight: 700 !important;
+        transition: var(--transition);
+    }
+
+    .nav-link.active .badge {
+        background-color: var(--primary) !important;
+        color: white !important;
+        border-color: var(--primary) !important;
+    }
+    @media (prefers-color-scheme: dark) {
+        h2,
+        p{
+            color:#e2e3e4 !important;
+        }
+        .nav-link.active .badge {
+            background-color: white !important;
+            color: rgb(0, 0, 0) !important;
+            border-color: var(--primary) !important;
+        }
+        .nav-tabs .badge {
+            background-color: rgba(235, 232, 232, 0.1) !important;
+            color: inherit !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+         }
+        
+
+    }
+</style>
+
+<div class="page-container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h2 class="mb-1" style="font-size: 1.5rem;">Leave Requests</h2>
+            <p class="text-muted small mb-0">Operational dashboard for time-off management</p>
+        </div>
+        
+        <form method="get" action="{{ request.path }}" class="leave-search-form" id="leaveSearchForm">
+            {% for item in extra_query_items %}
+            <input type="hidden" name="{{ item.key }}" value="{{ item.value }}">
+            {% endfor %}
+            <div class="leave-search-field">
+                <i class="bi bi-search search-icon"></i>
+                <input type="text" id="searchInput" name="search" class="form-control"
+                    placeholder="Find by name, code or type..." value="{{ search }}" autocomplete="off"
+                    aria-label="Search leave requests">
+            </div>
+            <button type="submit" class="leave-search-btn">
+                <i class="bi bi-funnel-fill"></i>
+                <span>Filter</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-tabs mb-4" id="leaveTabs">
+        <li class="nav-item">
+            <a class="nav-link{% if status == 'all' %} active{% endif %}"
+               href="{{ request.path }}?status=all{% if search %}&search={{ search|urlencode }}{% endif %}"
+               data-status="all"
+               data-ajax="true">
+                All Requests <span class="badge" id="count-all">{{ counts.all }}</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link{% if status == 'approved' %} active{% endif %}"
+               href="{{ request.path }}?status=approved{% if search %}&search={{ search|urlencode }}{% endif %}"
+               data-status="approved"
+               data-ajax="true">
+                Approved <span class="badge" id="count-approved">{{ counts.approved }}</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link{% if status == 'rejected' %} active{% endif %}"
+               href="{{ request.path }}?status=rejected{% if search %}&search={{ search|urlencode }}{% endif %}"
+               data-status="rejected"
+               data-ajax="true">
+                Rejected <span class="badge" id="count-rejected">{{ counts.rejected }}</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link{% if status == 'pending' %} active{% endif %}"
+               href="{{ request.path }}?status=pending{% if search %}&search={{ search|urlencode }}{% endif %}"
+               data-status="pending"
+               data-ajax="true">
+                Pending <span class="badge" id="count-pending">{{ counts.pending }}</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Data Grid Container -->
+    <div id="leaveTableContainer" class="table-container-modern">
+        {% include 'partials/leave_table.html' %}
+    </div>
+</div>
+
+<!-- VIEW DETAILS MODAL -->
+<div class="modal fade" id="viewLeaveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-light py-3 px-4">
+                <h6 class="modal-title mb-0 fw-bold text-uppercase tracking-wider" style="color: var(--primary);">Application Details</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 0.8rem;"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="detail-section mb-4">
+                    <label class="text-muted small fw-bold text-uppercase mb-3 d-block tracking-widest" style="font-size: 0.65rem;">Employee Information</label>
+                    <div class="d-flex flex-column gap-2">
+                        <p class="d-flex justify-content-between mb-0 py-1 border-bottom border-light">
+                            <span class="text-muted small">Name</span>
+                            <span class="fw-bold" id="v-emp"></span>
+                        </p>
+                        <p class="d-flex justify-content-between mb-0 py-1 border-bottom border-light">
+                            <span class="text-muted small">Employee Code</span>
+                            <span class="fw-bold" id="v-code"></span>
+                        </p>
+                        <p class="d-flex justify-content-between mb-0 py-1 border-bottom border-light">
+                            <span class="text-muted small">Department</span>
+                            <span id="v-dept" class="fw-medium"></span>
+                        </p>
+                        <p class="d-flex justify-content-between mb-0 py-1">
+                            <span class="text-muted small">Designation</span>
+                            <span id="v-desig" class="fw-medium"></span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="detail-section mb-4">
+                    <label class="text-muted small fw-bold text-uppercase mb-3 d-block tracking-widest" style="font-size: 0.65rem;">Leave Specifics</label>
+                    <div class="d-flex flex-column gap-2">
+                        <p class="d-flex justify-content-between mb-0 py-1 border-bottom border-light">
+                            <span class="text-muted small">Type</span>
+                            <span id="v-leave-type" class="fw-bold text-primary"></span>
+                        </p>
+                        <p class="d-flex justify-content-between mb-0 py-1 border-bottom border-light">
+                            <span class="text-muted small">Period</span>
+                            <span id="v-leave-period" class="fw-medium"></span>
+                        </p>
+                        <p class="d-flex justify-content-between mb-0 py-1">
+                            <span class="text-muted small">Total Duration</span>
+                            <span id="v-total-days" class="fw-bold"></span>
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="detail-section mb-4">
+                    <label class="text-muted small fw-bold text-uppercase mb-2 d-block tracking-widest" style="font-size: 0.65rem;">Reason for Absence</label>
+                    <div id="v-reason" class="p-3 bg-light rounded-3 small border-0 text-dark" style="line-height: 1.6; background-color: #f8fafc !important;"></div>
+                </div>
+
+                <div id="v-document-row" class="detail-section d-none">
+                    <label class="text-muted small fw-bold text-uppercase mb-2 d-block tracking-widest" style="font-size: 0.65rem;">Supporting Evidence</label>
+                    <a id="v-document" href="#" target="_blank" class="btn btn-outline-primary btn-sm w-100 py-2 rounded-3 fw-bold" style="font-size: 0.75rem;">
+                        <i class="bi bi-file-earmark-arrow-down me-2"></i> Download Attachment
+                    </a>
+                </div>
+            </div>
+            
+            <div class="modal-footer border-0 p-4 pt-0">
+                <button type="button" class="btn btn-secondary w-100 py-2 rounded-3 fw-bold" data-bs-dismiss="modal" style="font-size: 0.8rem; background-color: #64748b; border: 0;">Close Panel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// --- Modal Logic ---
+function openViewModal(name, code, dept, desig, reason, documentUrl, leaveType, leavePeriod, totalDays) {
+    document.getElementById("v-emp").textContent = name || "-";
+    document.getElementById("v-code").textContent = code || "-";
+    document.getElementById("v-dept").textContent = dept || "-";
+    document.getElementById("v-desig").textContent = desig || "-";
+    document.getElementById("v-reason").textContent = reason || "-";
+
+    const leaveTypeEl = document.getElementById("v-leave-type");
+    const leavePeriodEl = document.getElementById("v-leave-period");
+    const totalDaysEl = document.getElementById("v-total-days");
+
+    if (leaveTypeEl) leaveTypeEl.textContent = leaveType || "-";
+    if (leavePeriodEl) leavePeriodEl.textContent = leavePeriod || "-";
+    if (totalDaysEl) {
+        if (totalDays && totalDays !== "-") {
+            const n = Number(totalDays);
+            totalDaysEl.textContent = isNaN(n) ? totalDays : (n + " day" + (n === 1 ? "" : "s"));
+        } else {
+            totalDaysEl.textContent = "-";
+        }
+    }
+
+    const documentRow = document.getElementById("v-document-row");
+    const documentLink = document.getElementById("v-document");
+
+    if (documentUrl) {
+        documentLink.href = documentUrl;
+        documentRow.classList.remove("d-none");
+    } else {
+        documentLink.removeAttribute("href");
+        documentRow.classList.add("d-none");
+    }
+
+    new bootstrap.Modal(document.getElementById("viewLeaveModal")).show();
+}
+
+// --- Utility Functions ---
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const leavePageUserRole = "{{ request.user.role|lower }}";
+
+function getLeaveStatusValue(row) {
+    if (leavePageUserRole === "admin") {
+        return (row.dataset.admin || "").toLowerCase();
+    }
+    return (row.dataset.status || "").toLowerCase();
+}
+
+function toggleLeaveEmptyState(visibleRowCount) {
+    const emptyRow = document.getElementById("noLeaveResultsRow");
+    if (!emptyRow) return;
+    emptyRow.style.display = visibleRowCount === 0 ? "" : "none";
+}
+
+function filterRowsForCurrentTab() {
+    const activeTab = document.querySelector("#leaveTabs .nav-link.active");
+    const activeStatus = (activeTab?.dataset.status || "all").toLowerCase();
+    const rows = document.querySelectorAll("#leaveTableBody tr[data-leave-id]");
+
+    let visibleRowCount = 0;
+    let counts = { all: 0, approved: 0, rejected: 0, pending: 0 };
+
+    rows.forEach(row => {
+        const statusValue = getLeaveStatusValue(row);
+        counts.all++;
+
+        if (statusValue.includes("approved")) counts.approved++;
+        else if (statusValue.includes("rejected")) counts.rejected++;
+        else counts.pending++;
+
+        const shouldShow = activeStatus === "all" || statusValue.includes(activeStatus);
+        row.style.display = shouldShow ? "" : "none";
+        if (shouldShow) visibleRowCount++;
+    });
+
+    toggleLeaveEmptyState(visibleRowCount);
+    setBadge("count-all", counts.all);
+    setBadge("count-approved", counts.approved);
+    setBadge("count-rejected", counts.rejected);
+    setBadge("count-pending", counts.pending);
+}
+
+function setBadge(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.textContent != value) {
+        el.textContent = value;
+    }
+}
+
+// --- Tab Navigation ---
+document.querySelectorAll("#leaveTabs .nav-link").forEach(tab => {
+    tab.addEventListener("click", function(e) {
+        e.preventDefault();
+        document.querySelectorAll("#leaveTabs .nav-link").forEach(t => t.classList.remove("active"));
+        this.classList.add("active");
+        filterRowsForCurrentTab();
+    });
+});
+
+filterRowsForCurrentTab();
+
+// --- Action Logic ---
+function cancelLeave(leaveId) {
+    Swal.fire({
+        title: "Cancel Leave?",
+        text: "This leave request will be cancelled.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#d33",
+        confirmButtonText: "Yes, Cancel",
+        cancelButtonText: "No, Keep it"
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        fetch(`/leave/${leaveId}/cancel/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCookie("csrftoken") }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                Swal.fire("Cancelled!", "Leave has been cancelled.", "success")
+                .then(() => {
+                    if (typeof fetchLeaveContent === "function") {
+                        fetchLeaveContent(window.location.href, "replace");
+                    } else {
+                        window.location.reload();
+                    }
+                });
+            } else {
+                Swal.fire("Error", data.error || "Failed", "error");
+            }
+        })
+        .catch(() => Swal.fire("Error", "Server error", "error"));
+    });
+}
+
+// --- AJAX Navigation Core ---
+(function () {
+    if (window.leaveAjaxNavigationInitialized) return;
+    window.leaveAjaxNavigationInitialized = true;
+
+    const searchForm = document.getElementById("leaveSearchForm");
+    const searchInput = document.getElementById("searchInput");
+    let debounceTimer = null;
+    let activeController = null;
+
+    function setLoadingState(isLoading) {
+        document.body.style.cursor = isLoading ? "wait" : "";
+    }
+    function showSkeleton() {
+        const sk = document.getElementById("leaveSkeleton");
+        const real = document.getElementById("leaveRealContent");
+        if (sk) sk.style.display = "block";
+        if (real) real.style.display = "none";
+    }
+    function showRealContent() {
+        const sk = document.getElementById("leaveSkeleton");
+        const real = document.getElementById("leaveRealContent");
+        if (sk) sk.style.display = "none";
+        if (real) real.style.display = "block";
+    }
+
+    window.fetchLeaveContent = function fetchLeaveContent(urlLike, historyMode) {
+        const url = new URL(urlLike, window.location.origin);
+        if (activeController) activeController.abort();
+        activeController = new AbortController();
+
+        showSkeleton();
+        setLoadingState(true);
+
+        return fetch(url.toString(), {
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            signal: activeController.signal
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Navigation failed");
+            return res.text();
+        })
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, "text/html");
+            
+            const newTable = doc.querySelector("#leaveTableContainer");
+            const currentTable = document.querySelector("#leaveTableContainer");
+            if (newTable && currentTable) currentTable.innerHTML = newTable.innerHTML;
+
+            const status = (url.searchParams.get("status") || "all").toLowerCase();
+            document.querySelectorAll("#leaveTabs .nav-link").forEach(tab => {
+                const tabStatus = (tab.dataset.status || "all").toLowerCase();
+                tab.classList.toggle("active", tabStatus === status);
+            });
+
+            if (searchInput) searchInput.value = url.searchParams.get("search") || "";
+            
+            showRealContent();
+            if (typeof filterRowsForCurrentTab === "function") filterRowsForCurrentTab();
+
+            if (historyMode === "push") window.history.pushState({}, "", url.toString());
+            else if (historyMode === "replace") window.history.replaceState({}, "", url.toString());
+        })
+        .catch(error => {
+            if (error.name !== "AbortError") {
+                console.error("Navigation failed", error);
+                showRealContent();
+            }
+        })
+        .finally(() => setLoadingState(false));
+    };
+
+    document.addEventListener("click", function (e) {
+        const link = e.target.closest("a");
+        if (!link || !link.href) return;
+        if (link.matches(".page-link") || link.dataset.ajax === "true") {
+            e.preventDefault();
+            fetchLeaveContent(link.href, "push");
+        }
+    });
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function () {
+            window.clearTimeout(debounceTimer);
+            debounceTimer = window.setTimeout(() => {
+                const url = new URL(window.location.href);
+                const query = searchInput.value.trim();
+                if (query) url.searchParams.set("search", query);
+                else url.searchParams.delete("search");
+                url.searchParams.delete("page");
+                fetchLeaveContent(url, "replace");
+            }, 400);
+        });
+    }
+
+    if (searchForm) {
+        searchForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const url = new URL(window.location.href);
+            const query = searchInput ? searchInput.value.trim() : "";
+            if (query) url.searchParams.set("search", query);
+            else url.searchParams.delete("search");
+            url.searchParams.delete("page");
+            fetchLeaveContent(url, "push");
+        });
+    }
+
+    window.addEventListener("popstate", () => fetchLeaveContent(window.location.href));
+    showRealContent();
+})();
+</script>
+
+{% endblock %}

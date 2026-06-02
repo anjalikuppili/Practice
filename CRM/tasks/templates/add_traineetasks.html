@@ -1,0 +1,1527 @@
+{% extends 'sidebar.html' %}
+{% block title %}Trainee Tasks{% endblock %}
+{% block content %}
+{% load static %}
+      
+<style>
+    
+.date-flag {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 11px;      
+  font-weight: 600;
+  color: #fff;
+  text-transform: uppercase;
+  line-height: 1.2;
+
+  /* Inner V cut on right */
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 8px) 50%,
+    100% 100%,
+    0 100%
+  );
+}
+
+.date-flag.green {
+  background-color: #2ea44f;
+  color: white;
+}
+
+.date-flag.red {
+  background-color: #dc3545;
+}
+.search-box {
+    position: relative;
+    width: 320px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 6px 12px 6px 34px;  
+    border-radius: 25px;
+    border: 1.5px solid #021f3e;
+    outline: none;
+    background: #ffffff;
+    font-size: 13px;  
+    height: 34px;     
+}
+
+.search-input:focus {
+    border-color: #6774e9;
+    box-shadow: 0 0 0 2px rgba(41,44,71,0.15);
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #555;
+    font-size: 14px;
+}
+
+.table-header th{
+    background-color: #292C47;
+    color: white;
+}
+
+.task-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+
+/* Mobile */
+@media (max-width: 768px) {
+    .task-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+
+    .right-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+} 
+
+/* Right side alignment */
+.right-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#calendarinput {
+    height: 34px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #07203b;
+    font-size: 13px;
+}
+
+
+.td-review
+{
+    font-size: 20px;
+}
+.td-priority{
+    font-size: 15px;
+}
+
+  
+#taskTable {
+    table-layout: auto;
+    width: 100%;
+}
+#taskTable th,
+#taskTable td {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    vertical-align: middle;
+}
+
+#taskTable th {
+    min-width: 120px;
+}
+
+   
+
+
+
+@media (min-width: 426px) {
+
+    #taskTable th,
+    #taskTable td {
+        white-space: normal;
+        overflow: visible;
+    }
+
+    .td-action,
+    #taskTable th:last-child {
+        min-width: 80px;
+        width: 80px;
+    }
+
+    .table-responsive {
+        overflow: visible !important;
+    }
+}
+.td-action {
+    overflow: visible !important;
+}
+
+.dropdown {
+    position: relative;
+}
+.dropdown-menu {
+    position: absolute !important;
+    z-index: 99999 !important;
+}
+
+.td-task span{
+    display:inline-block;
+    margin:0;
+    padding:0;
+    line-height:1.35;
+    white-space:normal;
+    word-break:break-word;
+}
+/* Remove extra spacing in task column */
+#taskTable td,
+#taskTable th{
+    padding: 10px 12px !important;
+    vertical-align: middle !important;
+}
+
+.td-task{
+    max-width:200px;
+    white-space:normal !important;
+    word-break:break-word;
+    line-height:1.2 !important;
+    text-align:center !important;
+}
+
+.td-task span{
+    display:block;
+    margin:0 !important;
+    padding:0 !important;
+    line-height:1.2 !important;
+}
+
+/* remove paragraph-like spacing bootstrap adds */
+#taskTable td span{
+    margin-top:0 !important;
+    margin-bottom:0 !important;
+}
+
+.text-warning{color: orange !important;}
+/* ================= MOBILE CARD DESIGN ================= */
+@media (max-width: 425px) {
+
+    #taskTable thead {
+        display: none;
+    }
+
+    #taskTable,
+    #taskTable tbody,
+    #taskTable tr {
+        display: block;
+        width: 100%;
+    }
+    .td-review .badge {
+        font-size: 14px !important;   /* increase as you like */
+        padding:0px;            /* optional: makes it look better */
+    }
+
+    #taskTable tr {
+        background: #fff;
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 15px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        border: 1px solid #e5e7eb;
+        position: relative;
+    }
+
+    #taskTable td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: none;
+        padding: 6px 0;
+        font-size: 14px;
+    }
+
+    /* LABEL */
+    #taskTable td::before {
+        font-weight: 600;
+        color: #6c757d;
+    }
+
+    /* Assign labels */
+    .td-name::before { content: "Name"; }
+    .td-task::before { content: "Task"; }
+    .td-deadline::before { content: "Deadline"; }
+    .td-priority::before { content: "Priority"; }
+    .td-review::before { content: "Review"; }
+
+    /* START stays top badge */
+    .td-start {
+        justify-content: flex-start;
+        margin-bottom: 8px;
+    }
+
+    /* ACTION (top right) */
+    .td-action {
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        display: block;
+    }
+
+    .td-action::before {
+        display: none;
+    }
+}
+
+/* Priority Badges */
+.priority-badge{
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 600;
+    min-width: 85px;
+    text-align: center;
+    letter-spacing: 0.4px;
+}
+
+/* High */
+.priority-high{
+    background: rgba(220, 53, 69, 0.12);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.25);
+}
+
+/* Medium */
+.priority-medium{
+    background: rgba(255, 193, 7, 0.14);
+    color: #b7791f;
+    border: 1px solid rgba(255, 193, 7, 0.25);
+}
+
+/* Low */
+.priority-low{
+    background: rgba(25, 135, 84, 0.12);
+    color: #198754;
+    border: 1px solid rgba(25, 135, 84, 0.25);
+}
+
+/* Mobile */
+@media (max-width:425px){
+    .priority-badge{
+        font-size: 11px;
+        padding: 4px 12px;
+        min-width: 75px;
+    }
+}
+/* Offcanvas above sidebar/navbar */
+#remarksDrawer {
+    z-index: 99999 !important;
+}
+
+.offcanvas-backdrop {
+    z-index: 99998 !important;
+}
+/* Action Dot Button */
+.action-btn{
+    width: 30px;
+    height: 30px;
+    border-radius: 11px;
+    border: 1.5px solid #4b5c7a;
+    background: #f4f6fb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .25s ease;
+}
+
+.action-btn i{
+    font-size: 15px;
+    color: #1f2b5c;
+}
+
+.action-btn:hover{
+    background: #eef2ff;
+    transform: scale(1.03);
+}
+
+/* Popup Menu */
+.action-menu{
+    min-width: 230px;
+    border-radius: 18px;
+    border: 1px solid #9abdff;
+    padding: 3px 0;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.14);
+    background: #f6f8fc;
+    overflow: hidden;
+}
+
+/* Items */
+.action-menu .dropdown-item{
+    padding: 8px 8px;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #222;
+    transition: .2s ease;
+}
+
+.action-menu .dropdown-item i{
+    font-size: 20px;
+}
+
+/* Hover */
+.action-menu .dropdown-item:hover{
+    background: #eaf0ff;
+}
+
+/* Delete */
+.delete-item{
+    color: #eb0303 !important;
+}
+
+.delete-item:hover{
+    background: #f0afb3 !important;
+}
+
+/* Mobile */
+@media(max-width:425px){
+    .action-btn{
+        width: 42px;
+        height: 42px;
+    }
+
+    .action-menu{
+        min-width: 210px;
+    }
+}
+    
+.mini-icon{
+    width:28px;
+    height:28px;
+    border-radius:8px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    margin-right:8px;
+    font-size:14px;
+    vertical-align:middle;
+}
+
+.purple{background:#f3e8ff;color:#9333ea;}
+.blue{background:#dbeafe;color:#2563eb;}
+.green{background:#dcfce7;color:#16a34a;}
+.pink{background:#ffe4e6;color:#e11d48;}
+.orange{background:#ffedd5;color:#ea580c;}
+.cyan{background:#cffafe;color:#0891b2;}
+.indigo{background:#e0e7ff;color:#4f46e5;}
+.gray{background:#f1f5f9;color:#475569;}
+.completedstatus{
+    background-color: #15803d !important;
+}
+.completed-highlight{
+    font-weight: 600;
+}
+
+.completed-active{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #cdf4dd !important;
+    color: #15803d !important;
+    border: 1px solid #86efac;
+    border-left: 5px solid #16a34a;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 4px 10px rgba(22,163,74,0.10);
+}
+
+
+/* ================= REMARKS PREMIUM UI ================= */
+/* ================= ULTRA PREMIUM REMARKS PANEL ================= */
+
+#remarksDrawer{
+    width: 500px !important;
+    background:
+        radial-gradient(circle at top right, rgba(99,102,241,.08), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(14,165,233,.08), transparent 35%),
+        #f8fbff;
+    border-left: 1px solid rgba(255,255,255,.35);
+    backdrop-filter: blur(24px);
+}
+
+/* Header */
+#remarksDrawer .offcanvas-header{
+    background: rgba(17,24,39,.92);
+    backdrop-filter: blur(18px);
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+#remarksDrawer h5{
+    font-weight: 700;
+    letter-spacing: .4px;
+    font-size: 18px;
+}
+
+/* Premium Tabs */
+#remarksDrawer .nav-tabs{
+    border: none;
+    background: rgba(255,255,255,.75);
+    padding: 7px;
+    border-radius: 18px;
+    box-shadow:
+        0 10px 35px rgba(15,23,42,.06),
+        inset 0 1px 0 rgba(255,255,255,.7);
+}
+
+#remarksDrawer .nav-link{
+    border: none !important;
+    border-radius: 14px;
+    padding: 11px 18px;
+    font-weight: 600;
+    color: #64748b;
+    transition: all .35s ease;
+}
+
+#remarksDrawer .nav-link.active{
+    background: linear-gradient(135deg,#292C47,#4f46e5);
+    color: white;
+    box-shadow: 0 8px 22px rgba(79,70,229,.25);
+}
+
+/* Chat Timeline */
+.remarks-chat{
+    position: relative;
+    max-height: 540px;
+    overflow-y: auto;
+    padding: 12px 8px 12px 28px;
+}
+
+.remarks-chat::before{
+    content:"";
+    position:absolute;
+    left:34px;
+    top:0;
+    bottom:0;
+    width:3px;
+    background: linear-gradient(to bottom,#6366f1,#cbd5e1);
+    border-radius: 20px;
+    opacity:.25;
+}
+
+/* Bubble */
+.remark-row{
+    display:flex;
+    gap:16px;
+    margin-bottom:24px;
+    position:relative;
+    animation: slideUp .4s ease;
+}
+
+.remark-avatar{
+    width:52px;
+    height:52px;
+    border-radius:18px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:20px;
+    color:white;
+    z-index:2;
+    box-shadow: 0 10px 24px rgba(0,0,0,.14);
+}
+
+.avatar-admin{
+    background: linear-gradient(135deg,#4f46e5,#7c3aed);
+}
+
+.avatar-trainee{
+    background: linear-gradient(135deg,#10b981,#06b6d4);
+}
+
+.remark-card{
+    flex:1;
+    background: rgba(255,255,255,.85);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.5);
+    border-radius: 22px;
+    padding: 16px 18px;
+    box-shadow:
+        0 15px 35px rgba(15,23,42,.07),
+        inset 0 1px 0 rgba(255,255,255,.8);
+    position:relative;
+}
+
+.remark-card::before{
+    content:"";
+    position:absolute;
+    left:-8px;
+    top:22px;
+    width:16px;
+    height:16px;
+    background:white;
+    transform:rotate(45deg);
+}
+
+.remark-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+}
+
+.remark-role{
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    padding:5px 12px;
+    border-radius:30px;
+}
+
+.role-admin{
+    background:#eef2ff;
+    color:#4338ca;
+}
+
+.role-trainee{
+    background:#ecfeff;
+    color:#0891b2;
+}
+
+.remark-time{
+    font-size:12px;
+    color:#94a3b8;
+}
+
+.remark-text{
+    font-size:14px;
+    line-height:1.7;
+    color:#1e293b;
+    font-weight:500;
+}
+
+/* Composer */
+.remark-composer{
+    margin-top:18px;
+    background:white;
+    border-radius:22px;
+    padding:14px;
+    box-shadow:0 10px 30px rgba(15,23,42,.08);
+}
+
+#adminRemarkInput{
+    border:none;
+    background:#f8fafc;
+    border-radius:18px;
+    padding:16px;
+    min-height:110px;
+    resize:none;
+}
+
+#adminRemarkInput:focus{
+    box-shadow:0 0 0 4px rgba(79,70,229,.12);
+}
+
+.send-remark-btn{
+    border:none;
+    border-radius:16px;
+    padding:14px;
+    background: linear-gradient(135deg,#292C47,#4f46e5);
+    font-weight:700;
+    box-shadow:0 12px 26px rgba(79,70,229,.28);
+    transition:.3s;
+}
+
+.send-remark-btn:hover{
+    transform:translateY(-2px);
+}
+
+/* Empty */
+.empty-remarks{
+    text-align:center;
+    padding:80px 20px;
+}
+
+.empty-remarks i{
+    font-size:58px;
+    color:#cbd5e1;
+}
+
+.empty-remarks h6{
+    margin-top:18px;
+    font-weight:700;
+    color:#334155;
+}
+
+.empty-remarks p{
+    color:#94a3b8;
+}
+
+@keyframes slideUp{
+    from{
+        opacity:0;
+        transform:translateY(18px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+</style>
+       
+<div class="d-flex justify-content-start mb-2">
+    <h5>TRAINEE TASKS</h5>
+</div>
+  
+<p class="text-muted small mb-3">
+Monitor task performance,  task delivery, and workload distribution 
+</p>
+    
+ 
+{% if request.user.role|lower in "admin manager" %}
+<!-- Add Task Button -->
+<div class="task-toolbar mb-3">
+
+    <!-- LEFT: Search -->
+    <div class="search-box">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" id="searchInput"
+            class="form-control search-input"
+            placeholder="Search tasks...">
+    </div>
+
+    <!-- RIGHT: Calendar + Button -->
+    <div class="right-controls d-flex align-items-center gap-2">
+
+        <form method="get"
+              action="{% url 'add_trainee_task' %}"
+              id="calendarForm"
+              class="calendar-box">
+
+            <input type="month"
+                   name="month"
+                   id="calendarinput"
+                   value="{{ selected_month }}">
+        </form>
+
+        <button type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#addTaskModal">
+            Add Task
+        </button>
+
+    </div>
+
+</div> 
+{% endif %} 
+
+<!--Table Overview-->
+<div class="table-responsive-wrapper">
+    <div class="table-responsive">
+        <table id="taskTable" class="table table-hover table-bordered text-center align-middle" style="font-size: 14px;">
+            <thead class="table-header">
+                <tr>
+                    <th>START</th>
+                    {% if request.user.role|lower in "admin manager" %}
+                    <th>NAME</th>
+                    {% endif %}
+                    <th>TASK </th>
+                    <th>DEADLINE</th>
+                    <th>PRIORITY</th>
+                    <th>TRAINEE REVIEW</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in trainee_tasks %}
+                    <tr>
+
+                        <!-- START -->
+                        <td class="td-start">
+                            <span class="date-flag 
+                                {% if task.trainee_review == 'Completed' %}green{% else %}red{% endif %}">
+                                {{ task.start_date|date:"M d" }}
+                            </span>
+                        </td>
+
+                        {% if request.user.role|lower in "admin manager" %}
+                        <td class="td-name">
+                            <span>{{ task.trainee }}</span>
+                        </td>
+                        {% endif %}
+
+                        <td class="td-task">
+                            <span>{{ task.task_title }}</span>
+                        </td>
+
+                        <td class="td-deadline">
+                            <i class="bi bi-calendar3-event"></i> <span>{{ task.due_date|date:'d-m-Y' }}</span>
+                        </td>
+
+                        <td class="td-priority">
+                            <span class="priority-badge
+                                {% if task.priority == 'High' %}priority-high
+                                {% elif task.priority == 'Medium' %}priority-medium
+                                {% else %}priority-low{% endif %}">
+                                {{ task.priority }}
+                            </span>
+                        </td>
+
+                        <td class="td-review">
+                            <span class="badge
+                                {% if task.trainee_review == 'Completed' %}text-success
+                                {% elif task.trainee_review == 'Inprogress' %}text-warning
+                                {% else %}text-danger{% endif %}">
+                                {{ task.trainee_review }}
+                            </span>
+                        </td>
+
+                        <!-- ACTION -->
+                        <td class="td-action">
+                            <div class="action-dropdown">
+
+                                <button class="action-btn"
+                                        type="button"
+                                        data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+
+                                <ul class="dropdown-menu dropdown-menu-end action-menu">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#taskViewModal"
+                                        onclick="viewTaskDetails(
+                                                '{{ task.trainee|escapejs }}',
+                                                '{{ task.task_module|escapejs}}',
+                                                '{{ task.task_title|escapejs }}',
+                                                '{{ task.project|default:"No project task assigned"|escapejs }}',
+                                                '{{ task.priority|escapejs }}',
+                                                '{{ task.start_date|default:"-"|escapejs }}',
+                                                '{{ task.due_date|default:"-"|escapejs }}',
+                                                '{{ task.remarks|default:"No remarks"|escapejs }}',
+                                                {% if task.file_upload %}
+                                                    '{{ task.file_upload.url }}'
+                                                {% else %}
+                                                    ''
+                                                {% endif %},
+                                                '{% if task.completed_at %}{{ task.completed_at|date:"d-m-Y h:i A" }}{% else %}Not Specified{% endif %}'
+                                        )">
+                                            <i class="bi bi-arrow-repeat"></i> View Task
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                        href="#"
+                                        data-bs-toggle="offcanvas"
+                                        data-bs-target="#remarksDrawer"
+                                        onclick="loadRemarks('{{ task.id }}')">
+                                            <i class="bi bi-chat-left-text"></i> Remarks
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <form method="POST"
+                                            action="{% url 'delete_trainee_task' task.id %}"
+                                            class="delete-form m-0">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    class="dropdown-item delete-item">
+                                                <i class="bi bi-trash"></i> Delete Task
+                                            </button>
+                                        </form>
+                                    </li>
+
+                                </ul>
+                            </div>
+                        </td>
+
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="100%" style="color: rgb(5, 5, 58); font-weight: bold;">No trainee tasks available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+        <div id="pagination" class="d-flex justify-content-center mt-3"></div>
+    </div>
+</div>
+ 
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header" style="background-color: #292C47; color: white;">
+                <h5 class="modal-title">Add Trainee Task</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <div class="modal-body" style="background-color: #ddeaef;">
+ 
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Trainee</label>
+                            <select name="trainee" class="form-select" required>
+                                <option value="">--Select Trainee--</option>
+                                {% for emp in employees %}
+                                    <option value="{{ emp.id }}">{{ emp }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                       
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Project (Optional)</label>
+                            <select name="project" class="form-control">
+                                <option value="">--Select Project--</option>
+                                {% for project in projects %}
+                                    <option value="{{ project.id }}">{{ project.project_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div> 
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Task Module</label>
+                            <input name="task_module" class="form-control" placeholder="Enter Module" required>
+                        </div>
+                        <!-- Task Title -->
+                        <div  class="col-md-6 mb-3">
+                            <label class="form-label">Task Title</label>
+                            <input type="text" name="task_title" class="form-control" placeholder="Enter New Task " required>
+                        </div>
+                    </div>
+
+                    <!-- Trainee -->
+                    <div class="row">
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Upload File</label>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="file" name="upload_file" id="inputFile" class="form-control">
+
+                                <!-- Remove Button -->
+                                <button type="button" id="fileRemoveBtn" class="btn btn-danger btn-sm d-none">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+
+                            <!-- File Name Preview -->
+                            <small id="fileName" class="text-muted d-block mt-1"></small>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select" required>
+                                <option value="">--Select Priority--</option>
+                                <option value="Low">Low</option>
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                    </div>
+ 
+                    <!-- Dates -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" name="start_date" id="dateStart" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" name="due_date" id="dateDue" class="form-control" required>
+                        </div>
+                    </div>
+
+
+                    
+
+                    <div class="mb-3">
+                        <label class="form-label">Remarks</label>
+                        <textarea name="remarks" class="form-control" rows="3" placeholder="Add Remarks Here.."></textarea>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    
+                    <button type="submit" id="submitBtn" class="btn btn-primary w-100 d-flex justify-content-center align-items-center gap-2">
+                        <span id="btnSpinner" class="spinner-border spinner-border-sm d-none"></span>
+                        <span id="btnText">Save Task</span>
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!--View-->
+<div class="modal fade" id="taskViewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+   
+    <div class="modal-content">
+
+      <div class="modal-header" style="background:#292C47;color:white;">
+        <h5 class="modal-title">Assigned Task Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>   
+
+      <div class="modal-body">
+        <table class="table table-sm">
+            
+            <tr>
+                <th><span class="mini-icon purple"><i class="bi bi-person"></i></span> Trainee</th>
+                <td id="vTrainee"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon blue"><i class="bi bi-grid"></i></span> Task Module</th>
+                <td id="vTaskModule"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon green"><i class="bi bi-list-task"></i></span> Task Title</th>
+                <td id="vTaskTitle"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon pink"><i class="bi bi-folder"></i></span> Project</th>
+                <td id="vProject"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon orange"><i class="bi bi-star"></i></span> Priority</th>
+                <td id="vPriority"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon cyan"><i class="bi bi-calendar-event"></i></span> Start Date</th>
+                <td id="vStart"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon indigo"><i class="bi bi-calendar-check"></i></span> Due Date</th>
+                <td id="vDue"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon gray"><i class="bi bi-chat-left-text"></i></span> Remarks</th>
+                <td id="vRemarks"></td>
+            </tr>
+
+            <tr>
+                <th><span class="mini-icon blue"><i class="bi bi-paperclip"></i></span> Attachment</th>
+                <td id="vFile"></td>
+            </tr>
+            <tr>
+                <th >
+                    <span class="mini-icon green">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </span>
+                    Completed
+                </th>
+                <td id="vCompletedAt" class="completed-highlight"></td>
+            </tr>
+
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="remarksDrawer" style="width:450px;">
+
+    <div class="offcanvas-header" style="background:#292C47;color:white;">
+        <h5>Task Remarks</h5>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#traineeTab">
+                    Trainee Remarks
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#adminTab">
+                    Admin Remarks
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- Trainee -->
+            <div class="tab-pane fade show active" id="traineeTab">
+                <div id="traineeRemarksList" class="remarks-chat"></div>
+            </div>
+
+            <!-- Admin -->
+            <div class="tab-pane fade" id="adminTab">
+
+                <div id="adminRemarksList" class="remarks-chat"></div>
+
+                {% if request.user.role|lower == "admin" %}
+                <textarea id="adminRemarkInput"
+                          class="form-control mt-3"
+                          rows="3"
+                          placeholder="Add remark..."></textarea>
+
+                <button class="btn send-remark-btn text-white mt-3 w-100"
+                        onclick="sendRemark('admin')">
+                    <i class="bi bi-send-fill me-2"></i> Send Remark
+                </button>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+function viewTaskDetails(trainee, module, title, project, priority, start, due, remarks,fileUrl, completedAt) {
+    document.getElementById("vTrainee").innerText = trainee;
+    document.getElementById("vTaskModule").innerText = module;
+    document.getElementById("vTaskTitle").innerText = title;
+    document.getElementById("vProject").innerText = project;
+    document.getElementById("vPriority").innerText = priority;
+    document.getElementById("vStart").innerText = start;
+    document.getElementById("vDue").innerText = due;
+    document.getElementById("vRemarks").innerText = remarks;
+
+    const fileCell = document.getElementById("vFile");
+
+    if (fileUrl) {
+        fileCell.innerHTML = `
+            <a href="${fileUrl}" target="_blank" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-paperclip"></i> View / Download
+            </a>`;
+    } else {
+        fileCell.innerHTML = `<span class="text-muted">No File Uploaded</span>`;
+    }
+
+    const completedCell = document.getElementById("vCompletedAt");
+
+    if(completedAt && completedAt !== "Not Completed"){
+        completedCell.innerHTML = `
+            <i class="bi bi-check-circle-fill"></i>
+            Completed on ${completedAt}
+        `;
+        completedCell.classList.add("completed-active");
+    } else {
+        completedCell.innerHTML = `<span class="text-muted">Not Completed</span>`;
+        completedCell.classList.remove("completed-active");
+    }
+}
+
+
+
+
+
+
+</script>     
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const calendarInput = document.getElementById("calendarinput");
+
+    calendarInput.addEventListener("change", function() {
+        document.getElementById("calendarForm").submit();
+    });
+
+    // OPEN PICKER ON CLICK
+    document.querySelector(".calendar-box").addEventListener("click", function () {
+        calendarInput.showPicker();
+    });
+    document.querySelector(".calendar-icon").addEventListener("click", function () {
+        document.getElementById("calendarinput").showPicker();
+    });
+});
+</script>
+<script>
+document.querySelectorAll(".delete-form").forEach(form => {
+    form.addEventListener("submit", function (e) {
+        e.preventDefault(); // stop normal submit
+
+        Swal.fire({
+            title: "Are you sure?",
+            text: "This task will be permanently deleted!",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#6c757d",
+            confirmButtonText: "Yes, delete it",
+            cancelButtonText: "Cancel",
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+
+                // Optional loading state
+                Swal.fire({
+                    title: "Deleting...",
+                    text: "Please wait",
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                form.submit(); // submit after confirm
+            }
+        });
+    });
+});
+</script>
+<script>
+//------------------FILE REMOVAL HANDLING-----------------
+const inputFile = document.getElementById("inputFile");
+const fileName = document.getElementById("fileName");
+const removeBtn = document.getElementById("fileRemoveBtn");
+
+// When file is selected
+inputFile.addEventListener("change", function () {
+    if (inputFile.files.length > 0) {
+        fileName.innerText = inputFile.files[0].name;
+        removeBtn.classList.remove("d-none");
+    } else {
+        fileName.innerText = "";
+        removeBtn.classList.add("d-none");
+    }
+});
+
+// Remove file
+removeBtn.addEventListener("click", function () {
+    inputFile.value = "";  // clear file
+    fileName.innerText = "";
+    removeBtn.classList.add("d-none");
+});
+</script>
+<script>
+//---------------------------------------- SAFE PAGINATION + SEARCH --------------
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const table = document.getElementById("taskTable");
+    if (!table) return; //  safety
+
+    const rowsPerPage = 10;
+    let currentPage = 1;
+
+    const tbody = table.querySelector("tbody");
+    const allRows = Array.from(tbody.querySelectorAll("tr"));
+    const searchInput = document.getElementById("searchInput");
+
+    let filteredRows = [...allRows];
+
+    //  FILTER FUNCTION
+    function filterTable() {
+        if (!searchInput) return;
+
+        const query = searchInput.value.toLowerCase();
+
+        filteredRows = allRows.filter(row =>
+            row.innerText.toLowerCase().includes(query)
+        );
+
+        currentPage = 1;
+        renderTable();
+    }
+
+    //  RENDER TABLE
+    function renderTable() {
+        tbody.innerHTML = "";
+
+        const start = (currentPage - 1) * rowsPerPage;
+        const paginatedRows = filteredRows.slice(start, start + rowsPerPage);
+
+        if (paginatedRows.length === 0) {
+
+            const colCount = document.querySelectorAll("#taskTable thead th").length;
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="${colCount}" style="text-align:center; color:blue; font-weight:bold;">
+                        No tasks found
+                    </td>
+                </tr>
+            `;
+        } else {
+            paginatedRows.forEach(row => {
+                tbody.appendChild(row);
+            });
+        }
+
+        renderPagination();
+    }
+
+    //  PAGINATION BUTTONS
+    function renderPagination() {
+        const container = document.getElementById("pagination");
+        if (!container) return;
+
+        container.innerHTML = "";
+
+        const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+        if (totalPages <= 1) return;
+
+        // Prev
+        if (currentPage > 1) {
+            container.innerHTML += `
+                <button class="btn btn-sm btn-light me-1"
+                    onclick="changePage(${currentPage - 1})">Prev</button>`;
+        }
+
+        // Numbers
+        for (let i = 1; i <= totalPages; i++) {
+            container.innerHTML += `
+                <button class="btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-light'} me-1"
+                    onclick="changePage(${i})">${i}</button>`;
+        }
+
+        // Next
+        if (currentPage < totalPages) {
+            container.innerHTML += `
+                <button class="btn btn-sm btn-light"
+                    onclick="changePage(${currentPage + 1})">Next</button>`;
+        }
+    } 
+
+    //  GLOBAL PAGE CHANGE (IMPORTANT)
+    window.changePage = function(page) {
+        currentPage = page;
+        renderTable();
+    };
+
+    //  SEARCH EVENT (SAFE)
+    if (searchInput) {
+        searchInput.addEventListener("keyup", filterTable);
+    }
+
+    //  INIT
+    renderTable();
+
+});
+
+//---------------------------------------- END --------------
+</script>
+
+<script>
+//-----------------------------START DATE , DUE DATES PAST DATES FIXES-------------------
+document.addEventListener("DOMContentLoaded", function () {
+
+    const startInput = document.getElementById("dateStart");
+    const dueInput = document.getElementById("dateDue");
+
+    //  Get today's date in YYYY-MM-DD format
+    const today = new Date().toISOString().split("T")[0];
+
+    // Disable past dates
+    startInput.min = today;
+    dueInput.min = today;
+
+    //  When start date changes
+    startInput.addEventListener("change", function () {
+        const selectedStart = startInput.value;
+
+        // Due date should not be before start date
+        dueInput.min = selectedStart;
+
+        // Auto reset if invalid
+        if (dueInput.value && dueInput.value < selectedStart) {
+            dueInput.value = "";
+        }
+    });
+   
+});    
+</script>
+<script>
+document.querySelector("#addTaskModal form").addEventListener("submit", function () {
+
+    const btn = document.getElementById("submitBtn");
+    const spinner = document.getElementById("btnSpinner");
+    const text = document.getElementById("btnText");
+
+    // prevent double click
+    btn.disabled = true;
+
+    // change UI
+    spinner.classList.remove("d-none");
+    text.innerText = "Please wait...";
+
+    // store flag for success alert after reload
+});
+</script>     
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("status");
+
+    if (status === "success") {
+        Swal.fire({
+            icon: "success",
+            title: "Task Added!",
+            text: "Task has been assigned successfully 🎉",
+            confirmButtonColor: "#292C47"
+        });
+    }
+
+    if (status === "error") {
+        Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "Something went wrong",
+            confirmButtonColor: "#292C47"
+        });
+    }   
+    if (status === "title_error") {
+        Swal.fire({
+            icon: "warning",
+            title: "Task Title Too Long",
+            text: "Maximum 255 characters allowed",
+            confirmButtonColor: "#292C47"
+        });
+    }
+
+    //  REMOVE status from URL after showing toast
+    if (status) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+});
+
+</script>
+<script>
+let currentTaskId = null;
+function loadRemarks(taskId){
+    currentTaskId = taskId;
+
+    fetch(`/task/${taskId}/remarks/`)
+    .then(res => res.json())
+    .then(data => {
+
+        const renderRemark = (r, role) => `
+            <div class="remark-row">
+                <div class="remark-avatar avatar-${role}">
+                    <i class="bi ${role === 'admin' ? 'bi-shield-check' : 'bi-person-fill'}"></i>
+                </div>
+
+                <div class="remark-card">
+                    <div class="remark-meta">
+                        <span class="remark-role role-${role}">
+                            ${role}
+                        </span>
+                        <span class="remark-time">${r.time}</span>
+                    </div>
+
+                    <div class="remark-text">${r.message}</div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById("traineeRemarksList").innerHTML =
+            data.remarks.trainee.length
+            ? data.remarks.trainee.map(r => renderRemark(r,"trainee")).join("")
+            : `
+                <div class="empty-remarks">
+                    <i class="bi bi-chat-square-dots"></i>
+                    <h6>No Trainee Updates</h6>
+                    <p>No remarks submitted yet</p>
+                </div>
+            `;
+
+        document.getElementById("adminRemarksList").innerHTML =
+            data.remarks.admin.length
+            ? data.remarks.admin.map(r => renderRemark(r,"admin")).join("")
+            : `
+                <div class="empty-remarks">
+                    <i class="bi bi-chat-left-heart"></i>
+                    <h6>No Admin Remarks</h6>
+                    <p>Start collaboration by sending a remark</p>
+                </div>
+            `;
+    });
+}
+function sendRemark(role){
+
+    const message = document.getElementById("adminRemarkInput").value;
+
+    fetch(`/task/${currentTaskId}/send-remark/`,{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json",
+            "X-CSRFToken":"{{ csrf_token }}"
+        },
+        body:JSON.stringify({
+            message:message,
+            role:role
+        })
+    })
+    .then(res=>res.json())
+    .then(()=>{
+        const msg = document.getElementById("adminRemarkInput").value;
+
+        document.getElementById("adminRemarksList").innerHTML += `
+            <div class="remark-bubble">
+                <div class="remark-avatar avatar-admin">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="remark-content">
+                    <div class="remark-time">Just now</div>
+                    <div class="remark-text">${msg}</div>
+                </div>
+            </div>
+        `;
+        document.getElementById("adminRemarkInput").value="";
+        
+    });
+}
+
+
+
+
+
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+{% endblock %}

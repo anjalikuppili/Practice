@@ -1,0 +1,372 @@
+<style>
+  /* Lesson Specific Utility Classes to avoid inline styles */
+  .dt-section { margin-top: 2rem; }
+  .dt-bad-code { border-left: 4px solid var(--pylearn-danger); margin: 1.5rem 0; }
+  .dt-good-code { margin: 1.5rem 0; }
+  .dt-fix-code { border-left: 4px solid var(--pylearn-success); margin: 1.5rem 0; }
+  
+  .dt-step-card { margin-top: 1.5rem; padding: 1.5rem; border-left: 4px solid var(--pylearn-accent); position: relative; transition: opacity 0.3s ease; }
+  .dt-step-card.is-locked { opacity: 0.5; pointer-events: none; }
+  
+  .dt-options-group { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
+  .dt-mcq-btn { justify-content: flex-start; text-align: left; font-family: var(--pylearn-font-mono); }
+  
+  .dt-input-group { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+  .dt-input { flex: 1; min-width: 250px; font-family: var(--pylearn-font-mono); padding: 0.85rem; border-radius: var(--pylearn-radius); border: 1px solid var(--pylearn-border); background: var(--pylearn-bg-raised); color: inherit; font-size: 1rem; transition: border-color 0.3s ease; }
+  .dt-check-btn { padding: 0.85rem 1.5rem; }
+  
+  .dt-feedback { display: none; margin-top: 1rem; }
+  
+  /* State Classes */
+  .is-correct { border-color: var(--pylearn-success) !important; }
+  .is-wrong { border-color: var(--pylearn-warning) !important; }
+</style>
+
+<div class="pylearn-lesson-content">
+  <p class="pylearn-lesson__intro">
+    Sometimes data isn't in the format we need. Today, we'll learn <strong>Type Conversion</strong> — how to convert one data type into another.
+  </p>
+
+  <section class="pylearn-lesson-section">
+    <h2>1. The Basics of Conversion</h2>
+    <p>
+      If you have a number wrapped in quotes (like <code>"25"</code>), Python treats it as text. You can use built-in functions to convert it into a usable number.
+    </p>
+  </section>
+
+  <section class="pylearn-lesson-section dt-section">
+    <h2>2. Basic Conversion Functions</h2>
+    <p>Here are the most common functions to cast variables to different types:</p>
+    <div class="pylearn-code-block dt-good-code">
+      <pre><code>int("25")      <span class="pylearn-tok-comment"># String &rarr; Integer</span>
+float("10.5")  <span class="pylearn-tok-comment"># String &rarr; Float</span>
+str(100)       <span class="pylearn-tok-comment"># Integer &rarr; String</span></code></pre>
+    </div>
+  </section>
+
+  <section class="pylearn-lesson-section dt-section">
+    <h2>3. Why This Matters (Important)</h2>
+    <p>If you fetch user input from a form or file, it almost always comes back as a <strong>String</strong>.</p>
+    <div class="pylearn-code-block dt-bad-code">
+      <pre><code>age = "25"
+age + 5  <span class="pylearn-tok-comment"># ❌ ERROR! Cannot add string and int</span></code></pre>
+    </div>
+    <p>We must convert it <em>before</em> performing any math operations:</p>
+    <div class="pylearn-code-block dt-fix-code">
+      <pre><code>int(age) + 5  <span class="pylearn-tok-comment"># ✅ Returns 30</span></code></pre>
+    </div>
+  </section>
+
+  <section class="pylearn-lesson-section dt-section">
+    <h2>4. Wrong Cases (Critical)</h2>
+    <p>Conversion functions are smart, but they aren't magic. You can only convert values that logically make sense.</p>
+    <div class="pylearn-code-block dt-bad-code">
+      <pre><code>int("abc")   <span class="pylearn-tok-comment"># ❌ ValueError: invalid literal</span>
+float("ten") <span class="pylearn-tok-comment"># ❌ ValueError: could not convert string</span></code></pre>
+    </div>
+    <div class="pylearn-callout pylearn-callout--danger">
+      <span class="pylearn-callout__icon">⚠️</span>
+      <p><strong>Explanation:</strong> Trying to convert letters into numbers will immediately <strong>crash</strong> your program.</p>
+    </div>
+  </section>
+
+  <section class="pylearn-lesson-section dt-section">
+    <h2>5. Real-World Examples</h2>
+    <div class="pylearn-code-block dt-good-code">
+      <pre><code>price = "199.99"
+total = float(price)
+
+user_id = 101
+user_id_str = str(user_id)</code></pre>
+    </div>
+  </section>
+
+  <hr class="pylearn-divider">
+
+  <section class="pylearn-lesson-section pylearn-interactive-section">
+    <h2>Time to Practice! 🎮</h2>
+    <p>Complete each step to unlock the next.</p>
+
+    <!-- STEP 1 -->
+    <div id="step-1" class="pylearn-card dt-step-card">
+      <h3>Step 1: Identify Correct Conversion</h3>
+      <p>How do you convert the text <code>"50"</code> into an integer number?</p>
+      <div class="dt-options-group">
+        <button class="pylearn-btn pylearn-btn--outline dt-mcq-btn step1-opt" data-correct="true" data-reason="Exactly! int() successfully converts numerical strings into integers.">int("50")</button>
+        <button class="pylearn-btn pylearn-btn--outline dt-mcq-btn step1-opt" data-correct="false" data-reason="This keeps the number as a string, it does not convert it to an int.">str(50)</button>
+        <button class="pylearn-btn pylearn-btn--outline dt-mcq-btn step1-opt" data-correct="false" data-reason="This converts a boolean to a float (1.0).">float(True)</button>
+      </div>
+      <div id="step1-feedback" class="dt-feedback pylearn-callout"></div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="step-2" class="pylearn-card dt-step-card is-locked">
+      <h3>Step 2: Bug Detection</h3>
+      <div class="pylearn-code-block dt-good-code">
+        <pre><code>age = "30"
+result = age + 10</code></pre>
+      </div>
+      <p>Why will this code crash?</p>
+      <div class="dt-options-group">
+        <button class="pylearn-btn pylearn-btn--outline dt-mcq-btn step2-opt" data-correct="true" data-reason="Correct! You cannot mathematically add a string ('30') and an integer (10) directly.">Trying to add a string to an integer</button>
+        <button class="pylearn-btn pylearn-btn--outline dt-mcq-btn step2-opt" data-correct="false" data-reason="The quotes are actually valid syntax for creating a string.">Missing quotes around 10</button>
+        <button class="pylearn-btn pylearn-btn--outline dt-mcq-btn step2-opt" data-correct="false" data-reason="The '+' operator is perfectly fine, the data types are wrong.">Wrong math operator used</button>
+      </div>
+      <div id="step2-feedback" class="dt-feedback pylearn-callout"></div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="step-3" class="pylearn-card dt-step-card is-locked">
+      <h3>Step 3: Fix the Bug</h3>
+      <p>Given <code>age = "30"</code>, how do you convert <code>age</code> into a number so it can be added safely?</p>
+      <div class="dt-input-group">
+        <input type="text" id="step3-input" class="dt-input" placeholder="Type your code here..." autocomplete="off" spellcheck="false">
+        <button id="step3-check-btn" class="pylearn-btn pylearn-btn--outline dt-check-btn">Check Answer</button>
+      </div>
+      <div id="step3-feedback" class="dt-feedback pylearn-callout"></div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div id="step-4" class="pylearn-card dt-step-card is-locked">
+      <h3>Step 4: Write Code</h3>
+      <p>Given the string <code>price = "99.5"</code>, write the code to convert it to a float.</p>
+      <div class="dt-input-group">
+        <input type="text" id="step4-input" class="dt-input" placeholder="Type your code here..." autocomplete="off" spellcheck="false">
+        <button id="step4-check-btn" class="pylearn-btn pylearn-btn--outline dt-check-btn">Check Answer</button>
+      </div>
+      <div id="step4-feedback" class="dt-feedback pylearn-callout"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  (function initTypeConversionLesson() {
+    const markBtn = document.getElementById("mark-complete-btn");
+    const SESSION_KEY = "pylearn_type_conversion_progress";
+    
+    // Load state from session storage
+    let states = { step1: false, step2: false, step3: false, step4: false };
+    try {
+      const saved = sessionStorage.getItem(SESSION_KEY);
+      if (saved) states = JSON.parse(saved);
+    } catch (e) { console.warn("Failed to load session state", e); }
+
+    function saveState() {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(states));
+    }
+
+    // Lock mark complete initially
+    function updateMarkCompleteStatus() {
+        if (!markBtn) return;
+        if (states.step4) {
+            markBtn.disabled = false;
+            markBtn.removeAttribute("title");
+            markBtn.classList.remove("is-locked");
+        } else {
+            markBtn.disabled = true;
+            markBtn.title = "Complete all exercises to continue";
+            markBtn.classList.add("is-locked");
+        }
+    }
+    updateMarkCompleteStatus();
+
+    // Standardized feedback utilizing existing CSS components cleanly
+    function showFeedback(el, isSuccess, message) {
+      el.style.display = "flex";
+      el.className = "pylearn-callout dt-feedback " + (isSuccess ? "pylearn-callout--tip" : "pylearn-callout--warning");
+      const icon = isSuccess ? "🎉" : "💡";
+      el.innerHTML = `<span class="pylearn-callout__icon">${icon}</span><p><strong>${isSuccess ? 'Correct!' : 'Try Again.'}</strong> ${message}</p>`;
+    }
+
+    function unlockStep(stepNum, shouldScroll = true) {
+      const stepEl = document.getElementById("step-" + stepNum);
+      if (stepEl) {
+        stepEl.classList.remove("is-locked");
+        if (shouldScroll) {
+            setTimeout(() => stepEl.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+        }
+      }
+    }
+
+    // Restore UI based on saved states
+    function restoreUI() {
+        if (states.step1) {
+            const correctOpt = document.querySelector("#step-1 .step1-opt[data-correct='true']");
+            if(correctOpt) correctOpt.classList.add("is-correct");
+            showFeedback(document.getElementById("step1-feedback"), true, "Completed.");
+            unlockStep(2, false);
+        }
+        if (states.step2) {
+            const correctOpt = document.querySelector("#step-2 .step2-opt[data-correct='true']");
+            if(correctOpt) correctOpt.classList.add("is-correct");
+            showFeedback(document.getElementById("step2-feedback"), true, "Completed.");
+            unlockStep(3, false);
+        }
+        if (states.step3) {
+            const input = document.getElementById("step3-input");
+            if(input) {
+                input.value = "int(age)";
+                input.disabled = true;
+                input.classList.add("is-correct");
+            }
+            const btn = document.getElementById("step3-check-btn");
+            if(btn) btn.disabled = true;
+            showFeedback(document.getElementById("step3-feedback"), true, "Completed.");
+            unlockStep(4, false);
+        }
+        if (states.step4) {
+            const input = document.getElementById("step4-input");
+            if(input) {
+                input.value = "float(price)";
+                input.disabled = true;
+                input.classList.add("is-correct");
+            }
+            const btn = document.getElementById("step4-check-btn");
+            if(btn) btn.disabled = true;
+            showFeedback(document.getElementById("step4-feedback"), true, "Great job! Click 'Mark complete & continue &rarr;' below to advance.");
+        }
+    }
+    restoreUI();
+
+    // --- STEP 1 ---
+    const step1Opts = document.querySelectorAll(".step1-opt");
+    const step1Feedback = document.getElementById("step1-feedback");
+    
+    step1Opts.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (states.step1) return;
+        step1Opts.forEach(b => { b.classList.remove("is-wrong"); b.classList.remove("is-correct"); });
+        
+        const isCorrect = btn.dataset.correct === "true";
+        if (isCorrect) {
+          btn.classList.add("is-correct");
+          showFeedback(step1Feedback, true, btn.dataset.reason);
+          states.step1 = true;
+          saveState();
+          unlockStep(2);
+        } else {
+          btn.classList.add("is-wrong");
+          showFeedback(step1Feedback, false, btn.dataset.reason);
+        }
+      });
+    });
+
+    // --- STEP 2 ---
+    const step2Opts = document.querySelectorAll(".step2-opt");
+    const step2Feedback = document.getElementById("step2-feedback");
+    
+    step2Opts.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (states.step2 || !states.step1) return;
+        step2Opts.forEach(b => { b.classList.remove("is-wrong"); b.classList.remove("is-correct"); });
+        
+        const isCorrect = btn.dataset.correct === "true";
+        if (isCorrect) {
+          btn.classList.add("is-correct");
+          showFeedback(step2Feedback, true, btn.dataset.reason);
+          states.step2 = true;
+          saveState();
+          unlockStep(3);
+        } else {
+          btn.classList.add("is-wrong");
+          showFeedback(step2Feedback, false, btn.dataset.reason);
+        }
+      });
+    });
+
+    // --- STEP 3 ---
+    const step3Input = document.getElementById("step3-input");
+    const step3CheckBtn = document.getElementById("step3-check-btn");
+    const step3Feedback = document.getElementById("step3-feedback");
+
+    if (step3CheckBtn) {
+      step3CheckBtn.addEventListener("click", () => {
+        if (states.step3 || !states.step2) return;
+        const val = step3Input.value.trim().replace(/\s/g, "");
+        
+        step3Input.classList.remove("is-wrong", "is-correct");
+
+        if (val === "int(age)") {
+          showFeedback(step3Feedback, true, "You effectively wrapped the variable in the int() function!");
+          step3Input.classList.add("is-correct");
+          states.step3 = true;
+          saveState();
+          step3Input.disabled = true;
+          step3CheckBtn.disabled = true;
+          unlockStep(4);
+        } else {
+          step3Input.classList.add("is-wrong");
+          if (!val.includes("int")) {
+            showFeedback(step3Feedback, false, "Hint: Use the <code>int()</code> function.");
+          } else if (val.includes('"') || val.includes("'")) {
+            showFeedback(step3Feedback, false, "Hint: Don't use quotes around the variable name!");
+          } else {
+            showFeedback(step3Feedback, false, "Hint: Wrap the variable name inside <code>int()</code>.");
+          }
+        }
+      });
+
+      step3Input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); step3CheckBtn.click(); }
+      });
+      step3Input.addEventListener("input", () => {
+        if (!states.step3) {
+            step3Feedback.style.display = "none";
+            step3Input.classList.remove("is-wrong", "is-correct");
+        }
+      });
+    }
+
+    // --- STEP 4 ---
+    const step4Input = document.getElementById("step4-input");
+    const step4CheckBtn = document.getElementById("step4-check-btn");
+    const step4Feedback = document.getElementById("step4-feedback");
+
+    if (step4CheckBtn) {
+      step4CheckBtn.addEventListener("click", () => {
+        if (states.step4 || !states.step3) return;
+        // Normalization: trim and remove arbitrary spaces
+        const val = step4Input.value.trim().replace(/\s/g, "");
+        
+        step4Input.classList.remove("is-wrong", "is-correct");
+
+        if (val === "float(price)") {
+          showFeedback(step4Feedback, true, "Great job! Click 'Mark complete & continue &rarr;' below to advance.");
+          step4Input.classList.add("is-correct");
+          states.step4 = true;
+          saveState();
+          step4Input.disabled = true;
+          step4CheckBtn.disabled = true;
+
+          updateMarkCompleteStatus();
+          
+          if (markBtn) {
+            if (typeof markBtn.animate === "function") {
+              markBtn.animate([
+                { transform: "scale(1)" },
+                { transform: "scale(1.05)", backgroundColor: "var(--pylearn-success)" },
+                { transform: "scale(1)" }
+              ], { duration: 600, easing: "ease-in-out" });
+            }
+            setTimeout(() => markBtn.scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+          }
+        } else {
+          step4Input.classList.add("is-wrong");
+          if (!val.includes("float")) showFeedback(step4Feedback, false, "Hint: Use the 'float()' function.");
+          else if (val.includes("99.5")) showFeedback(step4Feedback, false, "Hint: Use the variable name 'price' instead of its hardcoded value.");
+          else showFeedback(step4Feedback, false, "Hint: Wrap 'price' exactly like this: float(price)");
+        }
+      });
+
+      step4Input.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); step4CheckBtn.click(); }
+      });
+      step4Input.addEventListener("input", () => {
+        if (!states.step4) {
+            step4Feedback.style.display = "none";
+            step4Input.classList.remove("is-wrong", "is-correct");
+        }
+      });
+    }
+  })();
+</script>

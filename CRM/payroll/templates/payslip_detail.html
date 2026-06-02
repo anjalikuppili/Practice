@@ -1,0 +1,355 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+{% block title %}Payslip Detail{% endblock %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'css/payslip.css' %}?v=9">
+
+<div id="payslip-content">
+    <div class="payslip-container">
+        <!-- Header -->
+        <div class="payslip-header">
+            <div>
+                <h2 class="company-name">NITHISH SOFTWARE SOLUTIONS</h2>
+                <p class="pay-period">
+                    {% if month_filter %}
+                    Pay Period: {{ month_filter }}
+                    {% else %}
+                    {{ payslip.pay_period }}
+                    {% endif %}
+                </p>
+            </div>
+
+            <a href="{{ next_url }}" class="cancel-btn">
+                <i class="fas fa-times"></i> Close
+            </a>
+        </div>
+
+        <!-- Employee Information -->
+        <h3 class="section-title">Employee Information</h3>
+        <div class="info-grid">
+            <div>
+                <div class="info-item"><span class="info-label">Employee ID</span><span class="info-value">{{ employee.employee_code }}</span></div>
+                <div class="info-item"><span class="info-label">Employee Name</span><span class="info-value">{{ employee.first_name }} {{ employee.last_name }}</span></div>
+                <div class="info-item"><span class="info-label">Designation</span><span class="info-value">{{ employee.designation_name }}</span></div>
+                <div class="info-item"><span class="info-label">Department</span><span class="info-value">{{ employee.department }}</span></div>
+                <div class="info-item"><span class="info-label">Date of Joining</span><span class="info-value">{{ employee.join_date|date:'d-m-Y' }}</span></div>
+            </div>
+            <div>
+                <div class="info-item"><span class="info-label">Bank Name</span><span class="info-value">{{ employee.bank_name }}</span></div>
+                <div class="info-item"><span class="info-label">Account Number</span><span class="info-value">{{ employee.account_number }}</span></div>
+                <div class="info-item"><span class="info-label">ESI Number</span><span class="info-value">{{ employee.esi_number }}</span></div>
+                <div class="info-item"><span class="info-label">IFSC Code</span><span class="info-value">{{ employee.ifsc_code }}</span></div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <h3 class="section-title">Summary</h3>
+        <div class="summary-section">
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <div class="summary-label">Basic Salary</div>
+                    <div class="summary-value" data-summary-field="basic">{{ payslip.basic }}</div>
+                </div>
+
+                <div class="summary-card summary-card-net">
+                    <div class="summary-label">Net Salary</div>
+                    <div class="summary-value" data-summary-field="net_salary">{{ net_salary }}</div>
+                </div>
+
+                <div class="summary-card summary-card-deductions" tabindex="0" aria-expanded="false">
+                    <button type="button" class="summary-deduction-toggle" aria-label="Toggle deduction breakdown">
+                        <span>
+                            <span class="summary-label">Total Deductions</span>
+                            <span class="summary-value" data-summary-field="total_deductions">{{ total_deductions }}</span>
+                        </span>
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                    <div class="summary-deduction-breakdown">
+                        <div class="summary-breakdown-row">
+                            <span>Attendance deduction</span>
+                            <strong data-summary-field="attendance_deductions">{{ attendance_deductions }}</strong>
+                        </div>
+                        <div class="summary-breakdown-row">
+                            <span>Early logout deduction</span>
+                            <strong data-summary-field="early_logout_deductions">{{ early_logout_deductions }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary-motivation">{{ motivation_line }}</div>
+        </div>
+
+        <form id="payslipEditForm" method="post" action="{% url 'payslip_detail' employee_id=employee_id %}?month={{ month }}">
+            {% csrf_token %}
+            <input type="hidden" name="pay_period" value="{{ month }}">
+            <input type="hidden" name="company_name" value="{{ payslip.company_name }}">
+            <input type="hidden" name="office_address" value="{{ payslip.office_address }}">
+            <input type="hidden" name="earning_salary" value="{{ payslip.earning_salary }}">
+            <input type="hidden" name="pt" value="{{ payslip.pt }}">
+            <input type="hidden" name="other_deductions" value="{{ payslip.other_deductions }}">
+            <input type="hidden" name="early_logout_deductions" value="{{ early_logout_deductions }}">
+            <input type="hidden" name="leave_deductions" value="{{ attendance_deductions }}">
+            <input type="hidden" name="bank_name" value="{{ payslip.bank_name }}">
+            <input type="hidden" name="account_number" value="{{ payslip.account_number }}">
+            <input type="hidden" name="ifsc_code" value="{{ payslip.ifsc_code }}">
+            <input type="hidden" name="uan_number" value="{{ payslip.uan_number }}">
+            <input type="hidden" name="esi_number" value="{{ payslip.esi_number }}">
+
+            <!-- Salary Breakdown -->
+            <h3 class="section-title">Salary Breakdown</h3>
+            <div class="salary-section">
+                <div class="salary-grid">
+                    <div class="earnings">
+                        <div class="earnings-header">Fixed Earnings</div>
+                        <div class="salary-rows">
+                            <div class="salary-row"><span class="salary-label">Basic</span><span class="salary-value"><input type="text" inputmode="decimal" class="salary-input" name="basic" value="{{ payslip.basic }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">HRA</span><span class="salary-value"><input type="text" class="salary-input" name="hra" value="{{ payslip.hra }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">Conveyance Allowance</span><span class="salary-value"><input type="text" class="salary-input" name="conveyance_allowance" value="{{ payslip.conveyance_allowance }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">Medical Allowance</span><span class="salary-value"><input type="text" class="salary-input" name="medical_allowance" value="{{ payslip.medical_allowance }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">Other Allowance</span><span class="salary-value"><input type="text" class="salary-input" name="other_allowance" value="{{ payslip.other_allowance }}" readonly></span></div>
+                            <div class="salary-row total-row"><span class="salary-label">Total Earnings</span><span class="salary-value"><input type="text" class="salary-input" name="total_fixed" value="{{ payslip.total_earnings }}" style="color: #286637;" readonly></span></div>
+                        </div>
+                    </div>
+
+                    <div class="deductions">
+                        <div class="deductions-header">Deductions</div>
+                        <div class="salary-rows">
+                            <div class="salary-row"><span class="salary-label">P.F</span><span class="salary-value"><input type="text" class="salary-input" name="pf" value="{{ payslip.pf }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">ESI</span><span class="salary-value"><input type="text" class="salary-input" name="esi" value="{{ payslip.esi }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">Income Tax (I.T)</span><span class="salary-value"><input type="text" class="salary-input" name="it" value="{{ payslip.it }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">Early Logout Cuttings</span><span class="salary-value"><input type="text" class="salary-input" name="early_logout_deductions_display" value="{{ early_logout_deductions }}" readonly></span></div>
+                            <div class="salary-row"><span class="salary-label">Attendance Deductions</span><span class="salary-value"><input type="text" class="salary-input" name="attendance_deductions_display" value="{{ attendance_deductions }}" readonly></span></div>
+                            <div class="salary-row total-row"><span class="salary-label">Total Deductions</span><span class="salary-value"><input type="text" class="salary-input" name="total_deductions" value="{{ total_deductions }}" style="color: rgb(232, 11, 11)" readonly></span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="net-salary-row">
+                    Net Salary: <input type="text" class="salary-input" name="net_salary" value="{{ net_salary }}" readonly style="background:transparent; border:none; color:white; font-size:22px; width:auto;">
+                </div>
+            </div>
+
+            <div class="btn-wrapper">
+                {% if role == "admin" or role == "manager" %}
+                <button type="button" id="editBtn" class="btn-edit">
+                    <i class="fas fa-pen"></i> Edit Salary
+                </button>
+
+                <button type="button" id="saveBtn" class="btn-save d-none">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+
+                <button type="button" id="cancelBtn" class="btn-cancel d-none">
+                    Cancel
+                </button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+{% if role == "admin" or role == "manager" %}
+<script>
+    /* ======================================================
+       VARIABLES
+       ====================================================== */
+    const editBtn = document.getElementById("editBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const form = document.getElementById("payslipEditForm");
+    const inputs = document.querySelectorAll(".salary-section .salary-input");
+
+    let originalValues = {};
+
+    /* ======================================================
+       TOAST HELPER
+       ====================================================== */
+    function toast(msg, type = "success") {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.className = `toast show ${type}`;
+        setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    /* ======================================================
+       ENTER EDIT MODE
+       ====================================================== */
+    editBtn?.addEventListener("click", () => {
+        inputs.forEach(i => {
+            originalValues[i.name] = i.value;
+            i.removeAttribute("readonly");
+        });
+
+        document.querySelector(".salary-section").classList.add("editing");
+
+        editBtn.classList.add("d-none");
+        saveBtn.classList.remove("d-none");
+        cancelBtn.classList.remove("d-none");
+
+        toast("Edit mode enabled");
+    });
+
+    /* ======================================================
+       CANCEL EDIT
+       ====================================================== */
+    cancelBtn?.addEventListener("click", () => {
+        inputs.forEach(i => {
+            i.value = originalValues[i.name] || "0";
+            i.setAttribute("readonly", true);
+        });
+
+        document.querySelector(".salary-section").classList.remove("editing");
+
+        saveBtn.classList.add("d-none");
+        cancelBtn.classList.add("d-none");
+        editBtn.classList.remove("d-none");
+
+        toast("Changes discarded", "error");
+    });
+
+    /* ======================================================
+       SAVE PAYROLL
+       ====================================================== */
+    saveBtn?.addEventListener("click", () => {
+        let invalid = false;
+
+        inputs.forEach(i => {
+            const value = Number(i.value);
+            if (isNaN(value) || value < 0) {
+                i.value = "0";
+                invalid = true;
+            }
+        });
+
+        if (invalid) {
+            toast("Invalid values corrected to 0", "error");
+            return;
+        }
+
+        const formData = new FormData(form);
+
+        fetch(form.action, {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value
+            }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    inputs.forEach(i => i.setAttribute("readonly", true));
+                    document.querySelector(".salary-section").classList.remove("editing");
+
+                    saveBtn.classList.add("d-none");
+                    cancelBtn.classList.add("d-none");
+                    editBtn.classList.remove("d-none");
+
+                    toast("Payroll saved successfully");
+                } else {
+                    toast(data.message || "Save failed", "error");
+                }
+            })
+            .catch(() => toast("Server error", "error"));
+    });
+
+    /* ======================================================
+       INPUT SANITIZER
+       ====================================================== */
+    inputs.forEach(input => {
+        input.addEventListener("input", () => {
+            let v = input.value.replace(/[^0-9.]/g, "");
+            const parts = v.split(".");
+            if (parts.length > 2) v = parts[0] + "." + parts.slice(1).join("");
+            if (v.includes(".")) {
+                const [i, d] = v.split(".");
+                v = i + "." + d.slice(0, 2);
+            }
+            if (v === "" || v === ".") v = "0";
+            if (v.startsWith("0") && !v.startsWith("0.")) v = v.replace(/^0+/, "") || "0";
+            input.value = v;
+        });
+
+        input.addEventListener("wheel", e => e.preventDefault());
+    });
+</script>
+{% endif %}
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const fastMode = new URLSearchParams(window.location.search).get("mode") === "modal";
+        if (!fastMode) {
+            return;
+        }
+
+        const url = "{% url 'get_payslip_live_data' employee_id=employee_id %}" + "?month={{ month }}";
+
+        const updateField = (name, value) => {
+            const field = document.querySelector(`[name="${name}"]`);
+            if (field) {
+                field.value = value;
+            }
+        };
+
+        fetch(url, {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "error") {
+                    return;
+                }
+
+                updateField("early_logout_deductions_display", data.early_logout_deductions ?? 0);
+                updateField("attendance_deductions_display", data.attendance_deductions ?? 0);
+                updateField("total_deductions", data.total_deductions ?? 0);
+                updateField("net_salary", data.net_salary ?? 0);
+                updateField("early_logout_deductions", data.early_logout_deductions ?? 0);
+                updateField("leave_deductions", data.attendance_deductions ?? 0);
+
+                const updateSummary = (name, value) => {
+                    const field = document.querySelector(`[data-summary-field="${name}"]`);
+                    if (field) {
+                        field.textContent = value;
+                    }
+                };
+
+                updateSummary("early_logout_deductions", data.early_logout_deductions ?? 0);
+                updateSummary("attendance_deductions", data.attendance_deductions ?? 0);
+                updateSummary("total_deductions", data.total_deductions ?? 0);
+                updateSummary("net_salary", data.net_salary ?? 0);
+            })
+            .catch(() => {
+                // keep minimal defaults on failure
+            });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const deductionCard = document.querySelector(".summary-card-deductions");
+        const deductionToggle = document.querySelector(".summary-deduction-toggle");
+
+        if (!deductionCard || !deductionToggle) {
+            return;
+        }
+
+        deductionToggle.addEventListener("click", () => {
+            if (!window.matchMedia("(max-width: 768px)").matches) {
+                return;
+            }
+
+            const isOpen = deductionCard.classList.toggle("is-open");
+            deductionCard.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+    });
+</script>
+
+{% endblock %}

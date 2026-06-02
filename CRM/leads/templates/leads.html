@@ -1,0 +1,560 @@
+{% extends 'sidebar.html' %}
+{% block title %}Lead Management{% endblock %}
+{% block content_wrapper_classes %} leads-content-wrapper{% endblock %}
+{% block content %}
+{% load static %}
+{% load tz %}
+
+<link rel="stylesheet" href="{% static 'css/leads.css' %}?v=2">
+
+<div class="container-fluid mt-4">
+f
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <h3 class="mb-0">LEAD MANAGEMENT</h3>
+    </div>
+    <!-- Desktop Add Lead Button (hidden on ≤576px — replaced by FAB) -->
+    <button id="openBtn" class="btn add-lead-btn d-inline-flex">
+      + Add New Lead
+    </button>
+  </div>
+
+  <!-- ===== FILTER SECTION ===== -->
+  <div class="filter-groups mb-3">
+    <!-- Row 1: Date + Status filters.
+         Mobile: show first 3 inline; rest in "More ▾" dropdown.
+         Desktop: all inline with wrapping. -->
+    <div class="filter-primary-row d-flex gap-2 mb-2 align-items-center flex-nowrap overflow-auto pb-1">
+      <a href="#" class="btn btn-pri text-white date-filter-btn filter-today flex-shrink-0"
+        data-date-filter="today">Today</a>
+      <a href="#" class="btn btn-pri text-white date-filter-btn filter-yesterday flex-shrink-0"
+        data-date-filter="yesterday">Yesterday</a>
+      <a href="#" class="btn btn-pri text-white date-filter-btn filter-7d flex-shrink-0" data-date-filter="7">Last 7
+        days</a>
+
+      <!-- Extra filters: hidden on mobile, shown on md+ -->
+      <a href="#" class="btn btn-pri text-white date-filter-btn filter-30d flex-shrink-0 d-none d-md-inline-flex"
+        data-date-filter="30">Last 30 days</a>
+      <a href="#" class="btn btn-pri text-white status-filter filter-interested flex-shrink-0 d-none d-md-inline-flex"
+        data-status="Interested">Interested</a>
+      <a href="#" class="btn btn-pri text-white status-filter filter-followup flex-shrink-0 d-none d-md-inline-flex"
+        data-status="Follow-up">Follow-ups</a>
+      <a href="#" class="btn btn-pri text-white status-filter filter-closed flex-shrink-0 d-none d-md-inline-flex"
+        data-status="Closed">Closed</a>
+      <a href="#"
+        class="btn btn-pri text-white status-filter filter-not-interested flex-shrink-0 d-none d-md-inline-flex"
+        data-status="Not Interested">Not Interested</a>
+
+      <!-- Mobile "More" dropdown (hidden on md+) -->
+      <div class="dropdown flex-shrink-0 d-inline-flex d-md-none">
+        <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown"
+          aria-expanded="false">More</button>
+        <ul class="dropdown-menu">
+          <li><a class="dropdown-item date-filter-btn" href="#" data-date-filter="30">Last 30 days</a></li>
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+          <li><a class="dropdown-item status-filter" href="#" data-status="Interested">Interested</a></li>
+          <li><a class="dropdown-item status-filter" href="#" data-status="Follow-up">Follow-ups</a></li>
+          <li><a class="dropdown-item status-filter" href="#" data-status="Closed">Closed</a></li>
+          <li><a class="dropdown-item status-filter" href="#" data-status="Not Interested">Not Interested</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Row 2: Priority filters (horizontal scroll on mobile) -->
+    <div class="d-flex gap-2 flex-nowrap overflow-auto pb-1">
+      <a href="?priority=High" class="btn btn-pri text-white filter-high flex-shrink-0">High Prospective</a>
+      <a href="?priority=Medium" class="btn btn-pri text-white filter-medium flex-shrink-0">Medium Prospective</a>
+      <a href="?priority=Low" class="btn btn-pri text-white filter-low flex-shrink-0">Low Prospective</a>
+    </div>
+  </div>
+
+  <!-- Stats + Lead Type selector -->
+  <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <div class="d-flex gap-3 flex-wrap">
+      <div class="badge-summary">Total Leads: <strong>{{ total_all }}</strong></div>
+      <div class="badge-summary">Displayed: <strong>{{ page_obj|length }}</strong></div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <label class="form-label fw-semibold m-0 me-2 d-none d-md-block">Select Lead Type</label>
+      <select id="leadTypeSelect" class="form-select rounded-pill lead-type-select">
+        <option value="all" {% if filter_values.lead_type == "all" %}selected{% endif %}> All </option>
+        <option value="client" {% if filter_values.lead_type == "client" %}selected{% endif %}>Client</option>
+        <option value="student" {% if filter_values.lead_type == "student" %}selected{% endif %}>Student</option>
+        <option value="graduate" {% if filter_values.lead_type == "graduate" %}selected{% endif %}>Graduate</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LEADS TABLE WRAPPER ===== -->
+<div id="leadsTableWrapper" class="container-fluid table-container mb-4">
+
+  <!-- CLIENT TABLE -->
+  <div id="clientTable" class="lead-table {% if filter_values.lead_type != 'client' %}d-none{% endif %}">
+    <h5 class="mb-3">Client Leads </h5>
+    <div class="table-responsive leads-table-wrap">
+      <table class="table table-bordered">
+        <thead class="table-dark">
+          <tr>
+            <th>SI.NO</th>
+            <th>Client Details</th>
+            <th>Service Interested</th>
+            <th>Project</th>
+            <th>Status</th>
+            <th>Lead Age</th>
+            <th class="action-cell">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lead in leads_client %}
+          <tr class="lead-row" data-id="{{ lead.id }}" data-lead-type="client"
+            data-name="{{ lead.client_name|default:''|escape }}" data-email="{{ lead.client_mail|default:''|escape }}"
+            data-phone="{{ lead.client_number|default:''|escape }}"
+            data-call-type="{{ lead.client_call_type|default:''|escape }}"
+            data-source="{{ lead.source|default:''|escape }}" data-interest-label="Service Interested"
+            data-interest-value="{{ lead.service_interested|default:''|escape }}"
+            data-priority="{{ lead.priority|default:''|escape }}" data-state="{{ lead.branch|default:''|escape }}"
+            data-location="{{ lead.city|default:''|escape }}"
+            data-created-at="{{ lead.created_at|localtime|date:'Y-m-d h:i A' }}"
+            data-description="{{ lead.description|default:''|escape }}"
+            data-project="{% if lead.project %}{{ lead.project.project_name|escape }}{% else %}No Project Assigned{% endif %}">
+
+            <td data-label="SI.NO">
+              <strong class="text-primary">{{ forloop.counter }}</strong><br>
+              <small class="text-muted">Ref: {{ lead.source|default:"-" }}</small>
+            </td>
+
+            <td data-label="Client" class="lead-name-cell">
+              <div class="contact-block">
+                <strong>{{ lead.client_name|default:"-" }}</strong>
+                <div class="contact-info">
+                  <div class="contact-row">
+                    <span class="phone">{{ lead.client_number|default:"-" }}</span>
+                    <a href="https://wa.me/{{ lead.client_number }}" target="_blank" class="whatsapp-link"
+                      rel="noopener noreferrer">
+                      <i class="fab fa-whatsapp"></i>
+                    </a>
+                  </div>
+                  <div class="email">{{ lead.client_mail|default:"-" }}</div>
+                </div>
+              </div>
+            </td>
+
+            <td data-label="Service">
+              {{ lead.service_interested|default:"-" }}
+            </td>
+
+            <td data-label="Project" class="project-cell">
+              {% if lead.project %}
+              {{ lead.project.project_name }}
+              {% else %}
+              <span class="text-muted small">No Project</span>
+              {% endif %}
+            </td>
+
+            <td data-label="Status" class="status-cell">
+              <select class="form-select form-select-sm status-select" data-lead-id="{{ lead.id }}">
+                {% for key, val in LEAD_STATUS_CHOICES %}
+                <option value="{{ key }}" class="option-{{ key|slugify }}" {% if lead.status == key %}selected{% endif %}>
+                  {{ val }}
+                </option>
+                {% endfor %}
+              </select>
+            </td>
+
+            <td data-label="Age">
+              <div class="text-muted small" title="{{ lead.created_at|date:'M d, Y h:i A' }}">
+                {{ lead.created_at|timesince }} ago
+              </div>
+            </td>
+
+            <td class="text-center action-cell">
+              <button type="button" class="submit btn btn-sm btn-outline-secondary open-view">
+                <i class="fas fa-eye view-icon"></i>
+              </button>
+
+              <button type="button" class="btn btn-sm open-edit" data-id="{{ lead.id }}">
+                <i class="fas fa-edit edit-icon"></i>
+              </button>
+
+              {% if request.user.role|lower == "admin" %}
+              <button type="button" class="btn btn-sm delete-lead-btn" data-id="{{ lead.id }}">
+                <i class="fas fa-trash-alt trash-icon"></i>
+              </button>
+              {% endif %}
+            </td>
+
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted">No Client Leads</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STUDENT TABLE -->
+  <div id="studentTable" class="lead-table {% if filter_values.lead_type != 'student' %}d-none{% endif %}">
+    <h5 class="mb-3">Student Leads </h5>
+    <div class="table-responsive leads-table-wrap">
+      <table class="table table-bordered">
+        <thead class="table-primary">
+          <tr>
+            <th>SI.NO</th>
+            <th>Student Name</th>
+            <th>Student Details</th>
+            <th>Qualification</th>
+            <th>Interested Course</th>
+            <th>Status</th>
+            <th>Lead Age</th>
+            <th class="action-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lead in leads_student %}
+          <tr class="lead-row" data-id="{{ lead.id }}" data-lead-type="student"
+            data-name="{{ lead.client_name|default:'' }}" data-email="{{ lead.client_mail|default:'' }}"
+            data-phone="{{ lead.client_number|default:'' }}"
+            data-qualification="{{ lead.client_educational_details|default:'' }}"
+            data-passedout-year="{{ lead.passedout_year|default:'' }}"
+            data-call-type="{{ lead.client_call_type|default:'' }}" data-source="{{ lead.source|default:'' }}"
+            data-interest-label="Interested Course" data-interest-value="{{ lead.client_course_interested|default:'' }}"
+            data-priority="{{ lead.priority|default:'Medium' }}" data-state="{{ lead.branch|default:'' }}"
+            data-location="{{ lead.city|default:'' }}"
+            data-created-at="{{ lead.created_at|localtime|date:'Y-m-d h:i A' }}"
+            data-description="{{ lead.description|default:'' }}">
+            <td data-label="SI.NO">
+              <strong class="text-primary">{{ forloop.counter }}</strong><br>
+              <small class="text-muted">Ref: {{ lead.source|default:"-" }}</small>
+            </td>
+            <td data-label="Name"><strong>{{ lead.client_name|default:"-" }}</strong></td>
+            <td data-label="Contact">
+              <div class="contact-info">
+                <div class="contact-row">
+                  <span class="phone">{{ lead.client_number|default:"-" }}</span>
+                  <a href="https://wa.me/{{ lead.client_number }}" target="_blank" class="whatsapp-link"
+                    rel="noopener noreferrer">
+                    <i class="fab fa-whatsapp"></i>
+                  </a>
+                </div>
+                <div class="email">{{ lead.client_mail|default:"-" }}</div>
+              </div>
+            </td>
+            <td data-label="Qualification">
+              {{ lead.client_educational_details|default:"-" }}<br>
+              <small class="passedout-year">{{lead.passedout_year| default:"-"}}</small>
+            </td>
+            <td data-label="Course" class="course-cell">{{ lead.client_course_interested }}</td>
+            <td data-label="Status">
+              <select class="form-select form-select-sm status-select" data-lead-id="{{ lead.id }}">
+                {% for key, val in LEAD_STATUS_CHOICES %}
+                <option value="{{ key }}" class="option-{{ key|slugify }}" {% if lead.status == key %}selected{% endif %}>
+                  {{ val }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td data-label="Age">
+              <div class="text-muted small" title="{{ lead.created_at|date:'M d, Y H:i' }}">
+                {{ lead.created_at|timesince }} ago
+              </div>
+            </td>
+            <td class="text-center action-cell">
+              <button type="button" class="submit btn btn-sm btn-outline-secondary open-view">
+                <i class="fas fa-eye view-icon"></i>
+              </button>
+              <button type="button" class="btn btn-sm open-edit" data-id="{{ lead.id }}">
+                <i class="fas fa-edit edit-icon"></i>
+              </button>
+              {% if request.user.role|lower == "admin" %}
+              <button type="button" class="btn btn-sm btn-outline-danger delete-lead-btn" data-id="{{ lead.id }}">
+                <i class="fas fa-trash-alt trash-icon"></i>
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-muted">No Student Leads</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- GRADUATE TABLE -->
+  <div id="graduateTable" class="lead-table {% if filter_values.lead_type != 'graduate' %}d-none{% endif %}">
+    <h5 class="mb-3">Graduate Leads </h5>
+    <div class="table-responsive leads-table-wrap">
+      <table class="table table-bordered">
+        <thead class="table-success">
+          <tr>
+            <th>SI.NO</th>
+            <th>Student Name</th>
+            <th>Student Details</th>
+            <th>Qualification</th>
+            <th>Interested Course</th>
+            <th>Status</th>
+            <th>Lead Age</th>
+            <th class="action-cell">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lead in leads_graduate %}
+          <tr class="lead-row" data-id="{{ lead.id }}" data-lead-type="graduate"
+            data-name="{{ lead.client_name|default:'' }}" data-email="{{ lead.client_mail|default:'' }}"
+            data-phone="{{ lead.client_number|default:'' }}"
+            data-qualification="{{ lead.client_educational_details|default:'' }}"
+            data-passedout-year="{{ lead.passedout_year|default:'' }}"
+            data-call-type="{{ lead.client_call_type|default:'' }}" data-source="{{ lead.source|default:'' }}"
+            data-interest-label="Interested Course"
+            data-interest-value="{{ lead.grad_course_interested|default:lead.client_course_interested }}"
+            data-priority="{{ lead.priority|default:'' }}" data-state="{{ lead.branch|default:'' }}"
+            data-location="{{ lead.city|default:'' }}"
+            data-created-at="{{ lead.created_at|localtime|date:'Y-m-d h:i A' }}"
+            data-description="{{ lead.description|default:'' }}">
+            <td data-label="SI.NO">
+              <strong class="text-primary">{{ forloop.counter }}</strong><br>
+              <small class="text-muted">Ref: {{ lead.source|default:"-" }}</small>
+            </td>
+            <td data-label="Name"><strong>{{ lead.client_name }}</strong></td>
+            <td data-label="Contact">
+              <div class="contact-info">
+                <div class="contact-row">
+                  <span class="phone">{{ lead.client_number|default:"-" }}</span>
+                  <a href="https://wa.me/{{ lead.client_number }}" target="_blank" class="whatsapp-link"
+                    rel="noopener noreferrer">
+                    <i class="fab fa-whatsapp"></i>
+                  </a>
+                </div>
+                <div class="email">{{ lead.client_mail|default:"-" }}</div>
+              </div>
+            </td>
+            <td data-label="Qualification">
+              {{ lead.client_educational_details|default:"-" }}<br>
+              <small class="passedout-year">{{lead.passedout_year| default:"-"}}</small>
+            </td>
+            <td data-label="Course" class="course-cell">
+              {{ lead.grad_course_interested|default:lead.client_course_interested }}
+            </td>
+            <td data-label="Status">
+              <select class="form-select form-select-sm status-select" data-lead-id="{{ lead.id }}">
+                {% for key, val in LEAD_STATUS_CHOICES %}
+                <option value="{{ key }}" class="option-{{ key|slugify }}" {% if lead.status == key %}selected{% endif %}>
+                  {{ val }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td data-label="Age">
+              <div class="text-muted small" title="{{ lead.created_at|date:'M d, Y H:i' }}">
+                {{ lead.created_at|timesince }} ago
+              </div>
+            </td>
+            <td class="text-center action-cell">
+              <button type="button" class="submit btn btn-sm btn-outline-secondary open-view">
+                <i class="fas fa-eye view-icon"></i>
+              </button>
+              <button type="button" class="btn btn-sm open-edit" data-id="{{ lead.id }}">
+                <i class="fas fa-edit edit-icon"></i>
+              </button>
+              {% if request.user.role == "admin" %}
+              <button type="button" class="btn btn-sm btn-outline-danger delete-lead-btn" data-id="{{ lead.id }}">
+                <i class="fas fa-trash-alt trash-icon"></i>
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9" class="text-center text-muted">No Graduate Leads</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== ALL LEADS SUMMARY ===== -->
+  <div id="allSummary" class="container-fluid mt-4 {% if filter_values.lead_type != 'all' %}d-none{% endif %}">
+    <div class="card all-summary-card">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">All Leads Summary</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-bordered table-striped mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>SI.NO</th>
+                <th>LEAD TYPE</th>
+                <th>NAME</th>
+                <th>STATUS</th>
+                <th>PRIORITY</th>
+                <th>LEAD AGE</th>
+                <th>CITY</th>
+                {% if request.user.role|lower == "admin" %}
+                <th>CREATED BY</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for lead in leads %}
+              <tr>
+                <td>{{forloop.counter}}</td>
+                <td class="text-capitalize">{{ lead.lead_type }}</td>
+                <td class="lead-name-cell">{{ lead.client_name|default:"-" }}</td>
+                <td>
+                  <span class="badge
+                  {% if lead.status == 'Interested' %}blue
+                  {% elif lead.status == 'Follow-up' %}orange
+                  {% elif lead.status == 'Not Interested' %}red
+                  {% elif lead.status == 'Closed' %}green
+                  {% else %}bg-secondary
+                  {% endif %}
+                ">
+                    {{ lead.status }}
+                  </span>
+                </td>
+                <td>
+                  {% if lead.priority == "High" %}
+                  <span class="priority-high">High</span>
+                  {% elif lead.priority == "Medium" %}
+                  <span class="priority-medium">Medium</span>
+                  {% else %}
+                  <span class="priority-low">Low</span>
+                  {% endif %}
+                </td>
+                <td>{{ lead.created_at|timesince }} ago</td>
+                <td>{{ lead.city|default:"-" }}</td>
+                {% if request.user.role|lower == "admin" %}
+                <td class="created-by-cell">{{ lead.created_by.first_name }} {{ lead.created_by.last_name }}</td>
+                {% endif %}
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="8" class="text-center py-3 text-muted">No leads found.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== PAGINATION CONTROLS ===== -->
+  {% if page_obj.has_other_pages %}
+  <nav aria-label="Page navigation" class="mt-4 mb-2">
+    <ul class="pagination justify-content-center flex-wrap">
+      {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?{{ query_string }}{% if query_string %}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+      </li>
+      {% else %}
+      <li class="page-item disabled">
+        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Previous</a>
+      </li>
+      {% endif %}
+
+      <li class="page-item disabled">
+         <span class="page-link text-dark bg-light">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      </li>
+
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?{{ query_string }}{% if query_string %}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+      </li>
+      {% else %}
+      <li class="page-item disabled">
+        <a class="page-link" href="#" tabindex="-1" aria-disabled="true">Next</a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+</div>
+
+  <!-- ===== EDIT LEAD OFFCANVAS ===== -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="editLeadPanel">
+    <div class="offcanvas-header lead-offcanvas-header">
+      <h5 class="offcanvas-title">Edit Lead</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body">
+      <form id="editLeadForm">
+        <input type="hidden" id="editLeadId">
+        <label>Name</label>
+        <input id="editName" class="form-control mb-2">
+        <label>Email</label>
+        <input id="editEmail" class="form-control mb-2">
+        <label>Phone</label>
+        <input id="editPhone" class="form-control mb-2">
+        <div id="editCourseContainer" style="display:none;">
+          <label>Course Interested</label>
+          <select id="editCourseInterested" class="form-control mb-2">
+            <option value="Ui/UX Designing">UI/UX Designing</option>
+            <option value="Graphic Designing">Graphic Designing</option>
+            <option value="Python">Python</option>
+            <option value="Java">Java</option>
+            <option value="PHP">PHP</option>
+            <option value="ReactJS">ReactJS</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Testing">Testing</option>
+            <option value="Android Development">Android Development</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+        <label>Status</label>
+        <select id="editStatus" class="form-select mb-2">
+          {% for key, val in LEAD_STATUS_CHOICES %}
+          <option value="{{ key }}">{{ val }}</option>
+          {% endfor %}
+        </select>
+        <label>Priority</label>
+        <select id="editPriority" class="form-select mb-2">
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <label>Description</label>
+        <textarea id="editDescription" class="form-control mb-3" rows="4"></textarea>
+        <button class="btn w-100 mt-3 lead-save-btn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <input type="hidden" id="csrf-token" value="{{ csrf_token }}">
+
+  <!-- ADD LEAD MODAL -->
+  {% include 'add_lead.html' %}
+
+  <!-- Floating Add Lead button (mobile only, ≤576px) -->
+  <button id="mobileAddLeadBtn" class="mobile-fab" aria-label="Add Lead">
+    <i class="fas fa-plus"></i>
+  </button>
+
+  {% endblock %}
+
+  {% block global_modals %}
+  <div class="modal fade" id="leadDetailModal" tabindex="-1" aria-labelledby="leadDetailModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg custom-lead-modal">
+      <div class="modal-content lead-modal-content">
+        <div class="modal-header lead-modal-header">
+          <h5 class="modal-title" id="leadDetailModalTitle">Lead Summary</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="leadDetailModalBody"></div>
+      </div>
+    </div>
+  </div>
+  {% endblock %}
+
+  {% block page_js %}
+  <script src="{% static 'js/leads.js' %}"></script>
+  {% endblock %}

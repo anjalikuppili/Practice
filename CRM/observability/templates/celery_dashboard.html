@@ -1,0 +1,398 @@
+{% extends 'base_observability.html' %}
+
+{% block title %}Celery Intelligence | Observability{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── Queue list ────────────────────────────────────────────────────── */
+    .queue-list {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .queue-row {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.46rem 0.75rem;
+        border-bottom: 1px solid var(--border-subtle);
+    }
+    .queue-row:last-child { border-bottom: none; }
+    .queue-row:hover { background: var(--bg-row-hover); }
+    .queue-name {
+        flex: 1;
+        font-size: 12px;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-family: var(--font-mono);
+    }
+    .queue-length {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+    .queue-length.normal  { color: var(--green); }
+    .queue-length.warning { color: var(--amber); }
+    .queue-length.danger  { color: var(--red); }
+
+    /* ─── Worker table ──────────────────────────────────────────────────── */
+    .worker-table-wrap {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        background: var(--bg-card);
+        overflow: hidden;
+    }
+    .worker-table-scroll {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .worker-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        min-width: 480px;
+    }
+    .worker-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        padding: 0.58rem 0.85rem;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+        background: var(--bg-th);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+    }
+    .worker-table tbody td {
+        padding: 0.52rem 0.85rem;
+        font-size: 12px;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .worker-table tbody tr:last-child td { border-bottom: none; }
+    .worker-table tbody tr:hover td { background: var(--bg-row-hover); }
+
+    /* ─── Worker status dot ─────────────────────────────────────────────── */
+    .worker-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 11px;
+        font-weight: 500;
+    }
+    .worker-status__dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .worker-status.online  .worker-status__dot { background: var(--green); }
+    .worker-status.offline .worker-status__dot { background: var(--red); }
+    .worker-status.online  { color: var(--green); }
+    .worker-status.offline { color: var(--red); }
+
+    /* ─── Stability signal cards ────────────────────────────────────────── */
+    .signal-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+    .signal-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.7rem;
+        padding: 0.72rem 0.85rem;
+        border-radius: var(--radius-card);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+    }
+    .signal-card.danger  { border-left: 3px solid var(--red);   background: rgba(248,113,113,0.04); }
+    .signal-card.warning { border-left: 3px solid var(--amber); background: rgba(251,191,36,0.04); }
+    .signal-card.normal  { border-left: 3px solid var(--green); background: rgba(74,222,128,0.04); }
+    .signal-card__icon {
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    .signal-card__icon svg { opacity: 0.7; }
+    .signal-card.danger  .signal-card__icon svg { color: var(--red); }
+    .signal-card.warning .signal-card__icon svg { color: var(--amber); }
+    .signal-card.normal  .signal-card__icon svg { color: var(--green); }
+    .signal-card__body { flex: 1; min-width: 0; }
+    .signal-card__title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.2rem 0;
+    }
+    .signal-card.danger  .signal-card__title { color: var(--red); }
+    .signal-card.warning .signal-card__title { color: var(--amber); }
+    .signal-card__desc {
+        font-size: 11px;
+        color: var(--text-tertiary);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .signal-all-clear {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.82rem 0.9rem;
+        border-radius: var(--radius-card);
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        font-size: 12px;
+        color: var(--text-tertiary);
+    }
+    .signal-all-clear__dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        flex-shrink: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Celery Intelligence</h1>
+        <p class="page-header__sub">Worker health, queue pressure, task throughput, and async stability</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 1 — CELERY HEALTH GRID
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-summary-grid">
+
+    <div class="ops-card sev-{{ celery_severity.workers }}">
+        <span class="ops-card__label">Workers</span>
+        <span class="ops-card__value {{ celery_severity.workers }}">{{ workers_online }}</span>
+        <span class="ops-card__sub">online</span>
+    </div>
+
+    <div class="ops-card sev-{{ celery_severity.backlog }}">
+        <span class="ops-card__label">Backlog</span>
+        <span class="ops-card__value {{ celery_severity.backlog }}">{{ queue_backlog }}</span>
+        <span class="ops-card__sub">pending tasks</span>
+    </div>
+
+    <div class="ops-card sev-{{ celery_severity.throughput }}">
+        <span class="ops-card__label">Throughput</span>
+        <span class="ops-card__value {{ celery_severity.throughput }}">{{ task_throughput }}/s</span>
+        <span class="ops-card__sub">tasks succeeded</span>
+    </div>
+
+    <div class="ops-card sev-{{ celery_severity.failed }}">
+        <span class="ops-card__label">Failed/sec</span>
+        <span class="ops-card__value {{ celery_severity.failed }}">{{ failed_rate }}/s</span>
+        <span class="ops-card__sub">failure rate</span>
+    </div>
+
+    <div class="ops-card sev-{{ celery_severity.retry }}">
+        <span class="ops-card__label">Retries/sec</span>
+        <span class="ops-card__value {{ celery_severity.retry }}">{{ retry_rate }}/s</span>
+        <span class="ops-card__sub">retry rate</span>
+    </div>
+
+    <div class="ops-card sev-{{ celery_severity.runtime }}">
+        <span class="ops-card__label">Avg Runtime</span>
+        <span class="ops-card__value {{ celery_severity.runtime }}">{{ avg_runtime_display }}</span>
+        <span class="ops-card__sub">mean task duration</span>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 2 — QUEUE INTELLIGENCE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--cyan);"></div>
+        <h2 class="section-head__title">Queue Intelligence</h2>
+        <span class="section-head__desc">Task state distribution, queue saturation, and runtime percentiles</span>
+    </div>
+
+    <div class="metric-row">
+
+        <div class="mcard {{ celery_severity.workers }}">
+            <div class="mcard__label">Active Tasks</div>
+            <div class="mcard__value">{{ active_tasks }}</div>
+            <div class="mcard__desc">Currently executing across all workers</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Reserved Tasks</div>
+            <div class="mcard__value">{{ reserved_tasks }}</div>
+            <div class="mcard__desc">Fetched by workers, awaiting execution</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Scheduled Tasks</div>
+            <div class="mcard__value">{{ scheduled_tasks }}</div>
+            <div class="mcard__desc">ETA / countdown tasks pending dispatch</div>
+        </div>
+
+        <div class="mcard {{ celery_severity.backlog }}">
+            <div class="mcard__label">Queue Saturation</div>
+            <div class="mcard__value">
+                {{ queue_saturation_pct }}<small>%</small>
+            </div>
+            <div class="mcard__desc">Backlog vs estimated worker capacity</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Success Rate</div>
+            <div class="mcard__value">
+                {% if success_rate is not none %}{{ success_rate }}<small>%</small>{% else %}--{% endif %}
+            </div>
+            <div class="mcard__desc">Successful tasks over 5m window</div>
+        </div>
+
+        <div class="mcard {{ celery_severity.runtime }}">
+            <div class="mcard__label">P95 Runtime</div>
+            <div class="mcard__value">
+                {% if p95_runtime is not none %}{{ p95_runtime }}<small>s</small>{% else %}--{% endif %}
+            </div>
+            <div class="mcard__desc">95th percentile task execution time</div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 3 — WORKER HEALTH  +  QUEUE BREAKDOWN
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-content-grid">
+
+    <!-- Worker Health Table -->
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--emerald);"></div>
+            <h2 class="section-head__title">Worker Health</h2>
+            <span class="section-head__desc">Online status per worker instance</span>
+        </div>
+
+        <div class="worker-table-wrap">
+            <div class="worker-table-scroll">
+                <table class="worker-table">
+                    <thead>
+                        <tr>
+                            <th>Worker</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for w in worker_list %}
+                        <tr>
+                            <td>
+                                <span class="mono" style="color: var(--text-secondary);">{{ w.name }}</span>
+                            </td>
+                            <td>
+                                <span class="worker-status {{ w.status }}">
+                                    <span class="worker-status__dot"></span>
+                                    {{ w.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" style="padding: 1.25rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary);">
+                                {% if workers_online > 0 %}
+                                    {{ workers_online }} worker{% if workers_online != 1 %}s{% endif %} online — per-worker labels not exposed by exporter
+                                {% else %}
+                                    No workers online
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Per-Queue Breakdown -->
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--violet);"></div>
+            <h2 class="section-head__title">Queue Breakdown</h2>
+            <span class="section-head__desc">Pending tasks per named queue</span>
+        </div>
+
+        <div class="queue-list">
+            {% for q in queue_lengths %}
+            <div class="queue-row">
+                <span class="queue-name">{{ q.queue_name }}</span>
+                <span class="queue-length {{ q.queue_name|lower|default:'normal' }}
+                    {% if q.length > 100 %}danger{% elif q.length > 20 %}warning{% else %}normal{% endif %}">
+                    {{ q.length }}
+                </span>
+            </div>
+            {% empty %}
+            <div style="padding: 1.25rem 1rem; text-align: center; font-size: 11px; color: var(--text-tertiary);">
+                {% if queue_backlog > 0 %}
+                    {{ queue_backlog }} tasks pending — per-queue labels not exposed by exporter
+                {% else %}
+                    All queues empty
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     SECTION 4 — ASYNC STABILITY SIGNALS
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--amber);"></div>
+        <h2 class="section-head__title">Async Stability</h2>
+        <span class="section-head__desc">Operational alerts — retry storms, overloaded queues, worker failures</span>
+    </div>
+
+    <div class="signal-list">
+        {% for signal in stability_signals %}
+        <div class="signal-card {{ signal.level }}">
+            <div class="signal-card__icon">
+                {% if signal.level == "danger" %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                {% else %}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                {% endif %}
+            </div>
+            <div class="signal-card__body">
+                <p class="signal-card__title">{{ signal.title }}</p>
+                <p class="signal-card__desc">{{ signal.desc }}</p>
+            </div>
+        </div>
+        {% empty %}
+        <div class="signal-all-clear">
+            <span class="signal-all-clear__dot"></span>
+            All async stability checks passing — no active alerts
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

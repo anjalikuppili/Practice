@@ -1,0 +1,602 @@
+{% extends 'sidebar.html' %}
+
+{% block title %}Leads Report{% endblock %}
+
+{% load static %}
+{% block content %}
+ 
+ 
+<style>
+    body {
+        background-color: #fceaea;
+    }
+    .filter-box {
+        background: #fceaea;
+        border-radius: 8px;
+        padding: 20px;
+    }
+    .stats-box span {
+        font-weight: 600;
+    }
+    .report-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        padding: 20px;
+        transition: 0.3s;
+    }
+    .report-card:hover {
+        transform: translateY(-4px);
+    }
+    .report-inner {
+        background: #2e3338;
+        border-radius: 10px;
+        padding: 25px;
+        text-align: center;
+        color: white;
+    }
+    .profile-img {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        object-fit: cover;
+        margin-bottom: 10px;
+    }
+    .filter-btn {
+        background: black;
+        color: white;
+        padding: 6px 18px;
+    }
+    .course-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between; /* equal spacing across */
+        gap: 15px; /* equal gap between items */
+        margin-top: 10px;
+    }
+ 
+    .course-grid span {
+        flex: 1 1 22%; /* 4 items per row equally spaced */
+    }
+     
+
+/* CARD BASE */
+.bdm-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid #e8e8e8;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    transition: 0.25s ease-in-out;
+    margin-bottom: 25px;
+}
+.bdm-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+}
+ 
+/* HEADER */
+.bdm-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px dashed #d6d6d6;
+    padding-bottom: 15px;
+}
+.bdm-avatar img {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #dcd6ff;
+}
+.avatar-fallback {
+    background: #e8e8ff;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+ 
+.bdm-meta {
+    margin-left: 12px;
+}
+.bdm-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: rgb(48, 2, 88);
+}
+.bdm-role {
+    font-size: 12px;
+    color: #777;
+}
+ 
+/* CTA BUTTON */
+.bdm-cta .btn {
+    border-radius: 20px;
+    padding: 3px 12px;
+}
+ 
+/* BODY */
+.bdm-body {
+    padding-top: 18px;
+}
+.bdm-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding-bottom: 15px;
+    border-bottom: 1px dashed #dcdcdc;
+}
+.stat {
+    background: #fafafa;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #eee;
+}
+.stat-label {
+    font-size: 12px;
+    color: #888;
+}
+.stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: #2e3338;
+}
+ 
+/* PROGRESS BLOCK */
+.bdm-progress-wrap {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+}
+.progress-left {
+    width: 35%;
+}
+.progress-title {
+    font-size: 13px;
+    color: #666;
+}
+.progress-number {
+    font-size: 26px;
+    font-weight: 900;
+}
+.good { color: #2ecc71; }
+.bad { color: #e74c3c; }
+ 
+.progress-right {
+    width: 60%;
+}
+ 
+/* SPARKLINE */
+.bdm-sparkline {
+    border-top: 1px dashed #e5e5e5;
+    margin-top: 18px;
+    padding-top: 14px;
+}
+.sparkline {
+    width: 100%;
+    height: 40px;
+}
+ 
+/* FOOTER */
+.bdm-footer {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed #eaeaea;
+    font-size: 13px;
+    color: #888;
+}
+/* make container full width and use box-sizing */
+.stats-container {
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 columns on desktop */
+  gap: 12px 24px;                         /* row-gap / column-gap */
+  align-items: start;
+  padding: 8px 20px;                     /* page padding */
+  font-size: 15px;
+  color: #292C47;
+  font-weight: bold;
+}
+
+/* one stat item */
+.stat {
+  min-height: 1.2em;
+  white-space: normal;   /* allow wrapping inside the cell */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Tablet: 2 columns */
+@media (max-width: 992px) {
+  .stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile: 1 column (stack) */
+@media (max-width: 576px) {
+  .stats-container {
+    grid-template-columns: 1fr;
+    gap: 10px 10px;
+  }
+}
+/* 3 per row for student */
+.stats-container-student {
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);            /*3 columns only here */
+  gap: 12px 24px;
+  align-items: start;
+  padding: 8px 20px;
+  font-size: 15px;
+  color: #292C47;
+  font-weight: bold;
+}
+
+@media (max-width: 992px) {
+  .stats-container-student {
+    grid-template-columns: repeat(2, 1fr); /* Tablet */
+  }
+}
+
+@media (max-width: 576px) {
+  .stats-container-student {
+    grid-template-columns: 1fr; /* Mobile */
+    gap: 10px 10px;
+  }
+}
+
+.lead-filter-group .btn-filter {
+    flex: 1;
+    border: none;
+    padding: 10px 0;
+    font-weight: 600;
+    color: white;
+    transition: all 0.3s ease;
+    font-size: 15px;
+}
+
+/* Individual colors */
+.btn-filter[value="client"] {
+    background-color: #8B0000; /* Dark Maroon */
+}
+
+.btn-filter[value="student"] {
+    background-color: #005f73; /* Teal Blue */
+}
+
+.btn-filter[value="graduate"] {
+    background-color: #9b59b6; /* Light Purple */
+}
+
+/* Hover Effect */
+.lead-filter-group .btn-filter:hover {
+    filter: brightness(1.18);
+    transform: scale(1.04);
+}
+
+/* Active State (Current Selected) */
+.lead-filter-group .btn-filter.active {
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+    transform: scale(1.05);
+}
+.lead-filter-group .btn-filter {
+    padding: 4px 10px;
+    font-size: 16px;
+    border-radius: 5px !important; /* less rounded */
+    margin-right: 30px; /* space between buttons */
+}
+
+.lead-filter-group .btn-filter:last-child {
+    margin-right: 0; /* remove extra space at end */
+}
+.filter-group {
+    display: flex !important;
+    gap: 10px; /* space between buttons */
+}
+
+.filter-group .btn-filter {
+    padding: 4px 10px;
+    font-size: 16px;
+    border-radius: 3px !important;
+}
+.filter-group .btn-filter.active {
+    border: 2px solid #d0d3dd !important;
+    box-shadow: 0 0 10px rgba(77, 73, 73, 0.7);
+    transform: scale(1.07);
+    font-weight: 700;
+}
+/* ---------- MOBILE FIX for Buttons + Blue Box ---------- */
+@media (max-width: 576px) {
+
+  /* allow buttons to wrap */
+  .filter-group,
+  .lead-filter-group {
+      flex-wrap: wrap !important;
+      width: 100%;
+  }
+
+  /* full width buttons on small screens */
+  .filter-group .btn-filter,
+  .lead-filter-group .btn-filter {
+      flex: 1 1 45%;
+      margin-right: 0 !important;
+      margin-bottom: 8px;
+      text-align: center;
+  }
+
+  /* remove large padding inside the blue box */
+  .bg.p-3 {
+      padding: 10px !important;
+  }
+
+  /* reduce statistics gaps to avoid shrinking */
+  .stats-container,
+  .stats-container-student {
+      padding: 6px 10px;
+      gap: 5px 5px;
+  }
+
+  /* make filter labels smaller */
+  .filter-label {
+      font-size: 14px;
+  }
+}
+html, body {
+  overflow-x: hidden;
+}
+
+</style>
+
+
+<div class="container-fluid mt-3">
+    <div class="justify-content">
+      <div>
+        <h3 class="mb-0">LEADS REPORT</h3>
+      </div>
+    </div>
+    
+    <form method="GET">
+        <div class="filter-box mt-4">
+    
+            <!-- ✅ Preserve LEAD TYPE when clicking DATE -->
+            <input type="hidden" name="lead_type" value="{{ selected_type }}">
+    
+            <!-- ✅ Preserve DATE when clicking LEAD TYPE -->
+            <input type="hidden" name="date_filter" value="{{ request.GET.date_filter }}">
+    
+            <!-- DATE FILTER -->
+            <div class="mb-3">
+                <label class="filter-label" style="font-weight: bold;">Date Range</label>
+                <div class="btn-group w-100 filter-group" role="group">
+                    <button name="date_filter" value=""
+                        class="btn btn-filter {% if not request.GET.date_filter %}active{% endif %}" style="background-color: rgb(12, 40, 73); color: white; font-weight: bold;">
+                        All Time
+                    </button>
+                    <button name="date_filter" value="today"
+                        class="btn btn-filter {% if request.GET.date_filter == 'today' %}active{% endif %}" style="background-color: rgb(124, 35, 112); color: white; font-weight: bold;">
+                        Today
+                    </button>
+                    <button name="date_filter" value="yesterday"
+                        class="btn btn-filter {% if request.GET.date_filter == 'yesterday' %}active{% endif %}" style="background-color: rgb(188, 78, 114); color: white; font-weight: bold;">
+                        Yesterday
+                    </button>
+                    <button name="date_filter" value="7"
+                        class="btn btn-filter {% if request.GET.date_filter == '7' %}active{% endif %}" style="background-color: rgb(7, 124, 142); color: white; font-weight: bold;">
+                        Last 7 Days
+                    </button>
+                    <button name="date_filter" value="30"
+                        class="btn btn-filter {% if request.GET.date_filter == '30' %}active{% endif %}" style="background-color: rgb(145, 77, 29); color: white; font-weight: bold;">
+                        Last 30 Days
+                    </button>
+                </div>
+            </div>
+    
+            <!-- LEAD TYPE FILTER -->
+            <div>
+                <label class="filter-label" style="font-weight: bold;">Lead Type</label>
+                <div class="btn-group w-100 lead-filter-group" role="group">
+                    <button name="lead_type" value="client"
+                        class="btn btn-filter {% if selected_type == 'client' %}active{% endif %}"
+                        style="background-color: rgb(82, 7, 7); color: white; font-weight: bold;"> 
+                        Client
+                    </button>
+                    <button name="lead_type" value="student"
+                        class="btn btn-filter {% if selected_type == 'student' %}active{% endif %}"
+                        style="background-color: rgb(4, 89, 112); color: white;font-weight: bold;">
+                        Student
+                    </button>
+                    <button name="lead_type" value="graduate"
+                        class="btn btn-filter {% if selected_type == 'graduate' %}active{% endif %}"
+                        style="background-color: rgb(76, 36, 96); color: white; font-weight: bold;">
+                        Graduate
+                    </button>
+                </div>
+            </div>
+    
+        </div>
+    </form>
+ 
+ 
+    <div class="bg p-3" style="background-color: #385461; color: white;">
+ 
+        <!-- CLIENT LEADS -->
+        {% if not selected_type or selected_type == "client" %}
+        <h4 class="fw-bold mt-3" style="text-align: center;">CLIENT LEADS</h4>
+        <hr>
+        <div class="mb-8">
+            <!--Client-->
+            <div class="stats-container">
+                <div class="stat">Total Leads : {{ total_all }}</div>
+                <div class="stat">Total Client Enquiries : {{ client.total }}</div>
+                <div class="stat">Inbound Calls : {{ client.inbound }}</div>
+                <div class="stat">Outbound Calls : {{ client.outbound }}</div>
+
+                <div class="stat">Lead Closed : {{ client.closed }}</div>
+                <div class="stat">Total Projects : {{ client.total_projects }}</div>
+                <div class="stat">Total Telecallers : {{ total_telecallers }}</div>
+                <div class="stat">High Prospective : {{ client.high }}</div>
+
+                <div class="stat">Medium Prospective : {{ client.medium }}</div>
+                <div class="stat">Low Prospective : {{ client.low }}</div>
+                <div class="stat">Total Cities : {{ client.cities }}</div>
+                <div class="stat">Total States : {{ client.states }}</div>
+            </div>
+        {% endif %}
+ 
+        <!-- STUDENT LEADS -->
+        {% if not selected_type or selected_type == "student" %}
+        <h4 class="fw-bold mt-3" style="text-align: center;">STUDENT LEADS</h4>
+        <hr>
+        <div class="mb-8">
+            <!-- Student -->
+            <div class="stats-container-student">
+                <div class="stat">Total Leads : {{ total_all }}</div>
+                <div class="stat">Total Student Enquiries : {{ student.total }}</div>
+                <div class="stat">Inbound Calls : {{ student.inbound }}</div>
+                <div class="stat">Outbound Calls: {{ student.outbound }}</div>
+                <div class="stat">Lead Closed : {{ student.closed }}</div>
+                <div class="stat">Interested Students : {{ student.interested }}</div>
+            </div>
+        </div>
+        <hr>
+        <div class="mb-4">
+            <h5 style="text-align: center;">COURSE ENQUIRY CANDIDATES</h5>
+            <div class="stats-container">
+                <div class="stat">Python : {{ student.python_reg }}</div>
+                <div class="stat">Java : {{ student.java_reg }}</div>
+                <div class="stat">PHP : {{ student.php }}</div>
+                <div class="stat">ReactJS : {{ student.react }}</div>
+                <div class="stat">JavaScript : {{ student.js }}</div>
+                <div class="stat">UI/UX : {{ student.ui }}</div>
+                <div class="stat">Testing : {{ student.testing }}</div>
+                <div class="stat">Android Development : {{ student.android }}</div>
+                <div class="stat">Graphic Designing : {{ student.graphic }}</div>
+            </div>
+        </div>
+        {% endif %}
+ 
+        <!-- GRADUATE LEADS -->
+        {% if not selected_type or selected_type == "graduate" %}
+        <h4 class="fw-bold mt-3" style="text-align: center;">GRADUATE LEADS</h4>
+        <hr>
+        <div class="mb-8">
+            <div class="stats-container-student">
+                <div class="stat">Total Leads : {{ total_all }}</div>
+                <div class="stat">Total Enquiries : {{ graduate.total }}</div>
+                <div class="stat">Inbound Calls : {{ graduate.inbound }}</div>
+                <div class="stat">Outbound Calls : {{ graduate.outbound }}</div>
+                <div class="stat">Lead Closed : {{ graduate.closed }}</div>
+                <div class="stat">Interested Students : {{ graduate.interested }}</div>  
+            </div>
+        </div>
+        <hr>
+        <div class="mb-4">
+            <h5 style="text-align: center;">COURSE ENQUIRY CANDIDATES</h5>
+            <div class="stats-container">
+                <div class="stat">Python : {{ graduate.python_reg }}</div>
+                <div class="stat">Java : {{ graduate.java_reg }}</div>
+                <div class="stat">PHP : {{ graduate.php }}</div>
+                <div class="stat">ReactJS : {{ graduate.react }}</div>
+                <div class="stat">JavaScript : {{ graduate.js }}</div>
+                <div class="stat">UI/UX : {{ graduate.ui }}</div>
+                <div class="stat">Testing : {{ graduate.testing }}</div>
+                <div class="stat">Android Development : {{ graduate.android }}</div>
+                <div class="stat">Graphic Designing : {{ graduate.graphic }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!--BDM REPORT-->
+        <div class="row bdm-grid mt-4 mb-5">
+            {% for rep in bdm_report %}
+            <div class="col-md-6 col-lg-4">
+                <div class="bdm-card" style="background-color: rgb(242, 255, 255)">
+                    <div class="bdm-header">
+                        <div class="d-flex align-items-center">
+                            <div class="bdm-avatar">
+                                {% if rep.employee.profile_photo %}
+                                <img src="{{ rep.employee.profile_photo.url }}" alt="{{ rep.employee.get_full_name }}">
+                                {% else %}
+                                <span class="avatar-fallback">{{ rep.employee.first_name|slice:"0:1" }}</span>
+                                {% endif %}
+                            </div>
+                            <div class="bdm-meta">
+                                <h5 class="bdm-name">{{ rep.employee.first_name }} {{ rep.employee.last_name }}</h5>
+                                <div class="bdm-role">BDM / Telecaller</div>
+                            </div>
+                        </div>
+                
+                        <div class="bdm-cta">
+                            <a href="{% url 'leads' %}?created_by={{ rep.employee.id }}"
+                                class="btn btn-sm btn-outline-primary">
+                                View Leads
+                            </a>
+                        </div>
+                    </div>
+                
+                    <!-- BODY -->
+                    <div class="bdm-body">
+                        <div class="bdm-stats">
+                            <div class="stat">
+                                <div class="stat-label">Total Leads</div>
+                                <div class="stat-value">{{ rep.total_picked }}</div>
+                            </div>
+                        
+                            <div class="stat">
+                                <div class="stat-label">Closed</div>
+                                <div class="stat-value text-success">{{ rep.closed }}</div>
+                            </div>
+
+                            <div class="stat">
+                                <div class="stat-label">Reopen</div>
+                                <div class="stat-value text-info">{{ rep.reopened }}</div>
+                            </div>
+                            
+                        </div>
+                
+                        <!-- Progress -->
+                        <div class="bdm-progress-wrap">
+                            <div class="progress-left">
+                                <div class="progress-title">Closing %</div>
+                                <div class="progress-number {% if rep.closing_percentage >= 50 %}good{% else %}bad{% endif %}">
+                                {{ rep.closing_percentage }}%
+                                </div>
+                            </div>
+                
+                            <div class="progress-right">
+                                <div class="progress">
+                                <div class="progress-bar" role="progressbar"
+                                style="width: {{ rep.closing_percentage }}%;"></div>
+                                </div>
+                                <small class="text-muted">Conversion</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bdm-footer">
+                        Updated: {% now "d M Y h:i A" %}
+                    </div>
+            
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+ 
+    </div>
+    </div>
+ 
+ 
+{% endblock %}
+ 
+ 

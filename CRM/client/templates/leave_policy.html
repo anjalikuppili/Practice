@@ -1,0 +1,282 @@
+{% extends 'sidebar.html' %}
+{% block title %}Leave Policy {% endblock %}
+{% load static %}
+{% block content %}
+
+    <title>Leave Policy • 2026</title>
+    
+    <!-- Font Awesome -->
+ 
+    
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            color: #18181b;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 5px;
+        }
+
+        .hero-bg {
+            color: rgb(12, 6, 54);
+            padding: 5px 5px;
+            margin-bottom: 4px;
+            position: relative;
+            overflow: hidden;
+            margin-top:0px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* desktop = 4 */
+            gap: 20px;
+            margin-bottom: 48px;
+        }
+
+        /* ✅ Mobile fix */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr); /* 2 per row */
+                gap: 12px;
+            }
+        }
+
+        .stat-card {
+            background: white;
+            padding: 14px 16px;   /* reduced */
+            border-radius: 16px;  /* slightly smaller */
+            box-shadow: 0 3px 5px -1px rgb(0 0 0 / 0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        /* Policy Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* desktop */
+            gap: 24px;
+        }
+
+        /* Tablet */
+        @media (max-width: 1024px) {
+            .cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ✅ Mobile → one by one neatly */
+        @media (max-width: 768px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .policy-card {
+                padding: 20px; /* slightly reduced for mobile */
+            }
+        }
+
+        .policy-card {
+            background: white;
+            padding: 32px;
+            border-radius: 24px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .policy-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+        }
+
+        .icon-wrapper {
+            width: 52px;
+            height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border-radius: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .policy-card:hover .icon-wrapper {
+            transform: rotate(12deg);
+        }
+
+        /* Footer */
+        .footer-note {
+            margin-top: 64px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-bg {
+                padding: 40px 24px;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- Hero Header -->
+        <div class="hero-bg">
+                <div >
+                    <div>
+                        <h4 style="font-weight: 500;">Leavy Policy 2026</h4>
+                    </div>
+                </div>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div style="color: #10b981; font-size: 1.8rem; margin-bottom: 4px;">★1</div>
+                <div style="color: #64748b;">Paid Leave / Month</div>
+            </div>
+            <div class="stat-card">
+                <div style="color: #3f0329; font-size: 1.8rem; margin-bottom: 4px;">⏰8.5</div>
+                <div style="color: #64748b; font-size:14px;">Hours / Day</div>
+            </div>
+            <div class="stat-card">
+                <div style="color: #ef4444; font-size: 1.8rem; margin-bottom: 4px;">⚠️9:30</div>
+                <div style="color: #64748b; font-size:14px;">Late Cutoff</div>
+            </div>
+            <div class="stat-card">
+                <div style="color: #3b82f6; font-size: 1.8rem; margin-bottom: 4px;">₹ 50</div>
+                <div style="color: #64748b; font-size:14px;">Per 30 mins</div>
+            </div>
+        </div>
+
+        <!-- Policy Cards -->
+        <div class="cards-grid">
+
+            <!-- Working Hours -->
+            <div class="policy-card" style="border-color: #a7f3d0;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <div class="icon-wrapper" style="background: #d1fae5; color: #10b981;">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 1.35rem; font-weight: 600;">Working Hours</h3>
+                        <p style="color: #10b981; font-size: 0.95rem;">Core Time</p>
+                    </div>
+                </div>
+                <ul style="margin-left: 8px; color: #475569; line-height: 1.8;">
+                    <li style="margin-bottom: 12px;">Daily working hours: <strong style="color: #18181b;">6 to 8.5 hours</strong></li>
+                </ul>
+                <div style="margin-top: 32px; padding: 20px; background: #ecfdf5; border-radius: 16px; border: 1px solid #a7f3d0;">
+                    <div style="color: #e11d48; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        ₹50 deduction per 30 mins shortfall
+                    </div>
+                </div>
+            </div>
+
+            <!--Time Rules -->
+            <div class="policy-card" style="border-color: #bfdbfe;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <div class="icon-wrapper" style="background: #dbeafe; color: #2563eb;">
+                        <i class="fa-regular fa-clock"></i>
+                    </div>
+                    <h3 style="font-size: 1.35rem; font-weight: 600;">Time Rules</h3>
+                </div>
+                <ul style="margin-left: 8px; color: #475569; line-height: 1.8;">
+                    <li style="margin-bottom: 12px;">Entry before <strong>9:00 AM</strong> not counted</li>
+                    <li>Exit after <strong>6:00 PM</strong> not counted</li>
+                </ul>
+            </div>
+
+            <!-- Leave Rules -->
+            <div class="policy-card" style="border-color: #fecaca;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <div class="icon-wrapper" style="background: #fee2e2; color: #ef4444;">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <h3 style="font-size: 1.35rem; font-weight: 600;">Leave Rules</h3>
+                </div>
+                <ul style="margin-left: 8px; color: #475569; line-height: 1.8;">
+                    <li style="margin-bottom: 12px;"><strong>1 Paid Leave</strong> per month</li>
+                    <li>Leave adjacent to holiday = <strong>2 days deduction</strong></li>
+                    <li>Half day leave cannot be revoked</li>
+                    <li>No advance half day leave allowed</li>
+                </ul>
+            </div>
+
+            <!-- Card 4: Attendance Rules -->
+            <div class="policy-card" style="border-color: #fed7aa;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <div class="icon-wrapper" style="background: #ffedd5; color: #f59e0b;">
+                        <i class="fa-solid fa-book"></i>
+                    </div>
+                    <h3 style="font-size: 1.35rem; font-weight: 600;">Attendance Rules</h3>
+                </div>
+                <ul style="margin-left: 8px; color: #475569; line-height: 1.8;">
+                    <li style="margin-bottom: 12px;">Arrival after <strong>9:30 AM</strong> = Half day</li>
+                    <li>Missing In/Out punch = Full Absent</li>
+                </ul>
+            </div>
+
+            <!-- Card 5: Mandatory -->
+            <div class="policy-card" style="border-color: #e9d5ff;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <div class="icon-wrapper" style="background: #f3e8ff; color: #8b5cf6;">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <h3 style="font-size: 1.35rem; font-weight: 600;">Mandatory</h3>
+                </div>
+                <div style="background: #f8fafc; padding: 24px; border-radius: 16px; font-weight: 500; color: #374151;">
+                    Scrum Sheet Maintenance
+                </div>
+            </div>
+
+            <!-- Card 6: Minimum Requirement -->
+            <div class="policy-card" style="border-color: #99f6e4;">
+                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                    <div class="icon-wrapper" style="background: #ccfbf1; color: #14b8a6;">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <h3 style="font-size: 1.35rem; font-weight: 600;">Minimum Requirement</h3>
+                </div>
+                <div style="font-size: 3rem; font-weight: 700; color: #14b8a6; margin-bottom: 8px;">
+                    8.5 <span style="font-size: 1.4rem; color: #5eead4;">hrs/day</span>
+                </div>
+                <p style="color: #64748b;">Consistent adherence required for full attendance compliance.</p>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-note">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Last Updated: May 2026</span>
+            </div>
+        </div>
+    </div>
+
+
+
+ 
+{% endblock %}

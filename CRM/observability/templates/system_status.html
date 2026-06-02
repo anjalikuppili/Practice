@@ -1,0 +1,320 @@
+{% extends 'base_observability.html' %}
+
+{% block title %}Overview Dashboard | Observability{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ─── Service Grid ───────────────────────────────────────────────────── */
+    .service-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 0.55rem;
+        margin-top: 0.85rem;
+    }
+
+    .svc-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 0.3rem 0.55rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.15s ease;
+        box-shadow: var(--shadow-sm);
+        min-height: 36px;
+    }
+
+    .svc-card:hover {
+        background: var(--bg-card-hover);
+        border-color: var(--border-hover);
+    }
+
+    .svc-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        animation: serviceStatus 2s infinite;
+    }
+
+    .svc-dot.up { background: var(--green); }
+    .svc-dot.down { background: var(--red); animation: none; }
+
+    @keyframes serviceStatus {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.4; }
+    }
+    
+    .svc-info { 
+        flex: 1; 
+        min-width: 0;
+    }
+
+    .svc-name {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        line-height: 1.2;
+    }
+
+    .svc-instance {
+        font-family: var(--font-mono);
+        font-size: 8px;
+        color: var(--text-tertiary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: -2px;
+        line-height: 1.25;
+    }
+
+    .svc-badge {
+        font-size: 8px;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 1px 3px;
+        border-radius: 2px;
+        letter-spacing: 0.05em;
+        flex-shrink: 0;
+    }
+
+    .svc-badge.up { 
+        background: rgba(74, 222, 128, 0.06); 
+        color: var(--green);
+    }
+
+    .svc-badge.down { 
+        background: rgba(248, 113, 113, 0.06); 
+        color: var(--red);
+    }
+
+    /* ─── Status Indicators ─────────────────────────────────────────────── */
+    .traffic-high { color: var(--red); font-weight: 600; }
+    .traffic-moderate { color: var(--amber); font-weight: 600; }
+    .traffic-low { color: var(--text-primary); }
+    
+    .http-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        padding: 1px 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+    }
+
+    .method-badge {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        font-weight: 600;
+        padding: 1px 4px;
+        border-radius: 2px;
+        background: rgba(96, 165, 250, 0.08);
+        color: var(--blue);
+    }
+    
+    .sev-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 10px;
+    }
+
+    .sev-dot { width: 4px; height: 4px; border-radius: 50%; }
+    .sev-dot.danger { background: var(--red); }
+    .sev-dot.warning { background: var(--amber); }
+    .sev-dot.healthy, .sev-dot.normal { background: var(--green); }
+    .sev-dot.notice { background: var(--text-tertiary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Infrastructure Overview</h1>
+        <p class="page-header__sub">Platform-wide health and resource metrics</p>
+    </div>
+</div>
+
+<!-- SECTION: Core Infrastructure -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--blue);"></div>
+        <h2 class="section-head__title">Core Infrastructure</h2>
+        <span class="section-head__desc">Exporter status and base resource state</span>
+    </div>
+
+    <div class="telemetry-grid">
+        <div class="mcard">
+            <div class="mcard__label">Exporters</div>
+            <div class="mcard__value">{{ services|length }}</div>
+            <div class="mcard__desc">{{ healthy_count }} UP / {{ down_count }} DOWN</div>
+        </div>
+        <div class="mcard">
+            <div class="mcard__label">Redis Mem</div>
+            <div class="mcard__value">{% if redis_memory %}{{ redis_memory }}{% else %}--{% endif %}<small>MB</small></div>
+            <div class="mcard__desc">Allocated cache</div>
+        </div>
+        <div class="mcard">
+            <div class="mcard__label">Active Clients</div>
+            <div class="mcard__value">{% if redis_clients %}{{ redis_clients }}{% else %}--{% endif %}</div>
+            <div class="mcard__desc">Redis connections</div>
+        </div>
+    </div>
+
+    <div class="service-grid">
+        {% for item in services %}
+        <div class="svc-card">
+            <div class="svc-dot {% if item.status == '1' %}up{% else %}down{% endif %}"></div>
+            <div class="svc-info">
+                <div class="svc-name">{{ item.job }}</div>
+                <div class="svc-instance">{{ item.instance }}</div>
+            </div>
+            <span class="svc-badge {% if item.status == '1' %}up{% else %}down{% endif %}">
+                {% if item.status == '1' %}UP{% else %}DOWN{% endif %}
+            </span>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- SECTION: Application Layer -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--cyan);"></div>
+        <h2 class="section-head__title">Application Layer</h2>
+        <span class="section-head__desc">Traffic volume and mean response latency</span>
+    </div>
+
+    <div class="dense-grid">
+        <div class="mcard {{ severity.latency }}">
+            <div class="mcard__label">Response Time</div>
+            <div class="mcard__value">{% if avg_response_time %}{{ avg_response_time }}{% else %}--{% endif %}<small>ms</small></div>
+            <div class="mcard__desc">Mean across all views (1m rate)</div>
+        </div>
+        <div class="mcard">
+            <div class="mcard__label">Throughput</div>
+            <div class="mcard__value">{% if request_throughput %}{{ request_throughput }}{% else %}0.0{% endif %}<small>req/s</small></div>
+            <div class="mcard__desc">HTTP traffic volume (1m rate)</div>
+        </div>
+        <div class="mcard">
+            <div class="mcard__label">Error Rate</div>
+            <div class="mcard__value">{% if error_rate %}{{ error_rate }}{% else %}0.0{% endif %}<small>err/s</small></div>
+            <div class="mcard__desc">Combined 4xx/5xx failure volume</div>
+        </div>
+        <div class="mcard {{ severity.error_percentage }}">
+            <div class="mcard__label">Error %</div>
+            <div class="mcard__value">{% if error_percentage %}{{ error_percentage|floatformat:1 }}{% else %}0.0{% endif %}<small>%</small></div>
+            <div class="mcard__desc">Failure ratio across traffic</div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION: Operational Diagnostics -->
+<div class="ops-content-grid">
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--red);"></div>
+            <h2 class="section-head__title">Failing Routes</h2>
+            <span class="section-head__desc">Top 5xx/4xx hotspots</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>View</th>
+                        <th>Rate</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ep in failing_endpoints|slice:":5" %}
+                    <tr class="{{ ep.severity }}">
+                        <td>
+                            <div style="font-weight: 600;">{{ ep.view }}</div>
+                            <div class="mono" style="color: var(--text-tertiary);">{{ ep.method }}</div>
+                        </td>
+                        <td class="mono">
+                            <span class="{% if ep.severity == 'danger' %}traffic-high{% elif ep.severity == 'warning' %}traffic-moderate{% else %}traffic-low{% endif %}">
+                                {{ ep.error_rate }}
+                            </span>
+                        </td>
+                        <td><span class="http-badge">{{ ep.status }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="empty-state">No failure data detected</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--emerald);"></div>
+            <h2 class="section-head__title">Top Endpoints</h2>
+            <span class="section-head__desc">Highest volume views</span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>View</th>
+                        <th>RPS</th>
+                        <th>Method</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ep in top_endpoints|slice:":5" %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ ep.view }}</td>
+                        <td class="mono">{{ ep.rps }}</td>
+                        <td><span class="method-badge">{{ ep.method }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="empty-state">No traffic data available</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<!-- SECTION: Distributed Systems -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--violet);"></div>
+        <h2 class="section-head__title">Distributed Systems</h2>
+        <span class="section-head__desc">Celery worker pool and queue saturation</span>
+    </div>
+
+    <div class="dense-grid">
+        <div class="mcard">
+            <div class="mcard__label">Celery Workers</div>
+            <div class="mcard__value">{% if celery_workers is not none %}{{ celery_workers }}{% else %}--{% endif %}</div>
+            <div class="mcard__desc">Online instances</div>
+        </div>
+        <div class="mcard {{ severity.celery_backlog }}">
+            <div class="mcard__label">Queue Backlog</div>
+            <div class="mcard__value">{% if celery_backlog is not none %}{{ celery_backlog }}{% else %}--{% endif %}</div>
+            <div class="mcard__desc">Pending tasks</div>
+        </div>
+        <div class="mcard">
+            <div class="mcard__label">Task Success</div>
+            <div class="mcard__value">{% if celery_throughput is not none %}{{ celery_throughput }}{% else %}0.0{% endif %}<small>/s</small></div>
+            <div class="mcard__desc">Execution throughput</div>
+        </div>
+        <div class="mcard {{ severity.celery_failed }}">
+            <div class="mcard__label">Task Failure</div>
+            <div class="mcard__value">{% if celery_failed is not none %}{{ celery_failed }}{% else %}0.0{% endif %}<small>/s</small></div>
+            <div class="mcard__desc">Task error rate</div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,477 @@
+{% extends "sidebar.html" %}
+{% block title %}User Analytics{% endblock %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/user_analytics.css' %}?v=2.0">
+{% endblock %}
+
+
+{% block content %}
+<div class="ua-page">
+
+    <div class="ua-header">
+        <div>
+            <h1 class="ua-header__title">
+                <i class="fas fa-chart-bar"></i>
+                User Analytics
+            </h1>
+            <p class="ua-header__subtitle">
+                Real-time activity monitoring across all system users
+            </p>
+        </div>
+        <div class="ua-header__badge">
+            <span class="ua-header__badge-dot"></span>
+            Live Dashboard
+        </div>
+    </div>
+
+
+    <div class="ua-hero-grid">
+
+        
+        <div class="ua-metric-card ua-metric-card--online">
+            <div class="ua-metric-card__icon">
+                <i class="fas fa-circle-dot"></i>
+            </div>
+            <div class="ua-metric-card__label">Online Now</div>
+            <div class="ua-metric-card__value"
+                 id="ua-count-online"
+                 data-target="{{ total_online }}">0</div>
+            <div class="ua-metric-card__sub">
+                <span class="ua-online-dot"></span>
+                Active last 3 min
+            </div>
+        </div>
+
+        <div class="ua-metric-card ua-metric-card--users">
+            <div class="ua-metric-card__icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="ua-metric-card__label">Total Users</div>
+            <div class="ua-metric-card__value"
+                 id="ua-count-users"
+                 data-target="{{ total_users }}">0</div>
+            <div class="ua-metric-card__sub">
+                {% if role_filter %}{{ role_filter|title }} only{% else %}All roles{% endif %}
+            </div>
+        </div>
+
+        <div class="ua-metric-card ua-metric-card--logins">
+            <div class="ua-metric-card__icon">
+                <i class="fas fa-right-to-bracket"></i>
+            </div>
+            <div class="ua-metric-card__label">Total Logins</div>
+            <div class="ua-metric-card__value"
+                 id="ua-count-logins"
+                 data-target="{{ total_logins }}">0</div>
+            <div class="ua-metric-card__sub">
+                {% if from_date or to_date %}Filtered range{% else %}All time{% endif %}
+            </div>
+        </div>
+
+        <div class="ua-metric-card ua-metric-card--idle">
+            <div class="ua-metric-card__icon">
+                <i class="fas fa-hourglass-half"></i>
+            </div>
+            <div class="ua-metric-card__label">Idle Logouts</div>
+            <div class="ua-metric-card__value"
+                 id="ua-count-idle"
+                 data-target="{{ total_idle }}">0</div>
+            <div class="ua-metric-card__sub">Inactivity disconnects</div>
+        </div>
+
+        <div class="ua-metric-card ua-metric-card--results">
+            <div class="ua-metric-card__icon">
+                <i class="fas fa-filter"></i>
+            </div>
+            <div class="ua-metric-card__label">Showing</div>
+            <div class="ua-metric-card__value"
+                 id="ua-count-results"
+                 data-target="{{ paginator.count }}">0</div>
+            <div class="ua-metric-card__sub">
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            </div>
+        </div>
+
+    </div><!-- /ua-hero-grid -->
+
+
+    <div class="ua-live-bar" id="ua-live-bar">
+        <span class="ua-live-bar__label">
+            <i class="fas fa-signal"></i>
+            Live
+        </span>
+        <div class="ua-live-bar__users" id="ua-live-users">
+            <span class="ua-live-bar__empty">Loading…</span>
+        </div>
+    </div>
+
+
+    <div class="ua-filter-bar">
+        <form method="get" id="ua-filter-form" autocomplete="off">
+
+            <input type="hidden" name="page" value="1" id="ua-page-input">
+
+            <div class="ua-filter-bar__row">
+
+                <div class="ua-filter-group ua-filter-group--search">
+                    <label class="ua-filter-label" for="ua-search">Search</label>
+                    <input
+                        type="text"
+                        id="ua-search"
+                        name="q"
+                        value="{{ search_q }}"
+                        placeholder="Name or email…"
+                        class="ua-filter-input"
+                        maxlength="100"
+                        spellcheck="false"
+                    >
+                </div>
+
+                <div class="ua-filter-group">
+                    <label class="ua-filter-label" for="ua-role">Role</label>
+                    <select id="ua-role" name="role" class="ua-filter-select">
+                        <option value="">All Roles</option>
+                        {% for r in available_roles %}
+                            {% if r %}
+                            <option value="{{ r }}"
+                                {% if role_filter == r %}selected{% endif %}>
+                                {{ r|title }}
+                            </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="ua-filter-group">
+                    <label class="ua-filter-label" for="ua-status">Status</label>
+                    <select id="ua-status" name="status" class="ua-filter-select">
+                        <option value="">All Status</option>
+                        <option value="active"
+                            {% if status_filter == 'active' %}selected{% endif %}>
+                            Online
+                        </option>
+                        <option value="offline"
+                            {% if status_filter == 'offline' %}selected{% endif %}>
+                            Offline
+                        </option>
+                    </select>
+                </div>
+
+                <div class="ua-filter-group ua-filter-group--date">
+                    <label class="ua-filter-label" for="ua-from">From</label>
+                    <input
+                        type="date"
+                        id="ua-from"
+                        name="from_date"
+                        value="{{ from_date }}"
+                        class="ua-filter-input"
+                    >
+                </div>
+
+                <div class="ua-filter-group ua-filter-group--date">
+                    <label class="ua-filter-label" for="ua-to">To</label>
+                    <input
+                        type="date"
+                        id="ua-to"
+                        name="to_date"
+                        value="{{ to_date }}"
+                        class="ua-filter-input"
+                    >
+                </div>
+
+                <div class="ua-filter-group">
+                    <label class="ua-filter-label" for="ua-sort">Sort By</label>
+                    <select id="ua-sort" name="sort" class="ua-filter-select">
+                        <option value="name"    {% if sort == 'name'    %}selected{% endif %}>Name A–Z</option>
+                        <option value="-name"   {% if sort == '-name'   %}selected{% endif %}>Name Z–A</option>
+                        <option value="-logins" {% if sort == '-logins' %}selected{% endif %}>Most Logins</option>
+                        <option value="logins"  {% if sort == 'logins'  %}selected{% endif %}>Least Logins</option>
+                        <option value="-idle"   {% if sort == '-idle'   %}selected{% endif %}>Most Idle</option>
+                        <option value="idle"    {% if sort == 'idle'    %}selected{% endif %}>Least Idle</option>
+                        <option value="-hours"  {% if sort == '-hours'  %}selected{% endif %}>Most Active Hrs</option>
+                    </select>
+                </div>
+
+                <div class="ua-filter-actions">
+                    <button type="button"
+                            class="ua-btn ua-btn--today"
+                            id="ua-today-btn"
+                            title="Show today only">
+                        <i class="fas fa-calendar-day"></i>
+                        Today
+                    </button>
+                    <button type="submit" class="ua-btn ua-btn--primary">
+                        <i class="fas fa-magnifying-glass"></i>
+                        Apply
+                    </button>
+                    <a href="{% url 'user_analytics' %}"
+                       class="ua-btn ua-btn--ghost"
+                       title="Reset all filters">
+                        <i class="fas fa-rotate-left"></i>
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+
+    <div class="ua-table-section">
+
+        <div class="ua-table-header">
+            <div>
+                <p class="ua-table-header__title">All Users</p>
+                <span class="ua-table-header__meta">
+                    {% if paginator.count > 0 %}
+                        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                        of {{ paginator.count }} user{{ paginator.count|pluralize }}
+                    {% else %}
+                        No users match the current filters
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="ua-table-wrap">
+
+            {% if analytics_data %}
+            <table class="ua-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Email</th>
+                        <th class="ua-th--center">Status</th>
+
+                        <th class="ua-th--center ua-th-sort
+                            {% if sort == 'logins' or sort == '-logins' %}ua-th--active{% endif %}"
+                            data-sort-asc="logins"
+                            data-sort-desc="-logins"
+                            data-current="{{ sort }}"
+                            title="Sort by logins">
+                            Logins
+                            <i class="fas fa-sort"
+                               style="opacity:0.35; font-size:9px; margin-left:3px;"></i>
+                        </th>
+
+                        <th class="ua-th--center ua-th-sort
+                            {% if sort == 'idle' or sort == '-idle' %}ua-th--active{% endif %}"
+                            data-sort-asc="idle"
+                            data-sort-desc="-idle"
+                            data-current="{{ sort }}"
+                            title="Sort by idle logouts">
+                            Idle
+                            <i class="fas fa-sort"
+                               style="opacity:0.35; font-size:9px; margin-left:3px;"></i>
+                        </th>
+
+                        <th class="ua-th--center ua-th-sort
+                            {% if sort == 'hours' or sort == '-hours' %}ua-th--active{% endif %}"
+                            data-sort-asc="hours"
+                            data-sort-desc="-hours"
+                            data-current="{{ sort }}"
+                            title="Sort by active hours">
+                            Hrs Active
+                            <i class="fas fa-sort"
+                               style="opacity:0.35; font-size:9px; margin-left:3px;"></i>
+                        </th>
+
+                        <th class="ua-th--center">Last Login</th>
+                        <th class="ua-th--center">Last Logout</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in analytics_data %}
+                    <tr class="{% if row.employee.id == current_user.id %}ua-row--self{% endif %}">
+
+                        <td data-label="User">
+                            <div class="ua-user-cell">
+                                <div class="ua-user-cell__avatar" aria-hidden="true">
+                                    {{ row.employee.first_name|first|upper }}{{ row.employee.last_name|first|upper }}
+                                </div>
+                                <div>
+                                    <div class="ua-user-cell__name">
+                                        {{ row.employee.first_name }} {{ row.employee.last_name }}
+                                    </div>
+                                    {% if row.employee.id == current_user.id %}
+                                        <span class="ua-user-cell__you">YOU</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+
+                        <td data-label="Role">
+                            <span class="ua-role-badge ua-role-badge--{{ row.role|lower }}">
+                                {{ row.role|title }}
+                            </span>
+                        </td>
+
+                        <td data-label="Email">
+                            <span class="ua-email" title="{{ row.email }}">{{ row.email }}</span>
+                        </td>
+
+                        <td data-label="Status" class="ua-td--center">
+                            {% if row.is_logged_in %}
+                                <span class="ua-status ua-status--online">
+                                    <span class="ua-status__dot"></span>Online
+                                </span>
+                            {% else %}
+                                <span class="ua-status ua-status--offline">
+                                    <span class="ua-status__dot"></span>Offline
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td data-label="Logins" class="ua-td--center">
+                            <span class="ua-num--logins">{{ row.total_logins }}</span>
+                        </td>
+
+                        <td data-label="Idle" class="ua-td--center">
+                            {% if row.idle_logouts %}
+                                <span class="ua-num--idle">{{ row.idle_logouts }}</span>
+                            {% else %}
+                                <span class="ua-dash">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td data-label="Hrs Active" class="ua-td--center">
+                            {% if row.active_hours %}
+                                <span class="ua-num--hours">{{ row.active_hours }}h</span>
+                            {% else %}
+                                <span class="ua-dash">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td data-label="Last Login" class="ua-td--center">
+                            {% if row.last_login %}
+                                <span class="ua-muted">
+                                    {{ row.last_login|date:"d M y" }}<br>
+                                    <span style="font-size:11px;">{{ row.last_login|date:"H:i" }}</span>
+                                </span>
+                            {% else %}
+                                <span class="ua-dash">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td data-label="Last Logout" class="ua-td--center">
+                            {% if row.last_logout %}
+                                <span class="ua-muted">
+                                    {{ row.last_logout|date:"d M y" }}<br>
+                                    <span style="font-size:11px;">{{ row.last_logout|date:"H:i" }}</span>
+                                </span>
+                            {% else %}
+                                <span class="ua-dash">—</span>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+                <tfoot>
+                    <tr>
+                        <td colspan="3">
+                            Summary — Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                        </td>
+                        <td class="ua-td--center">{{ total_online }} online</td>
+                        <td class="ua-td--center">{{ total_logins }}</td>
+                        <td class="ua-td--center">{{ total_idle }}</td>
+                        <td class="ua-td--center" colspan="3">
+                            {{ total_users }} user{{ total_users|pluralize }} matched
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+
+            {% else %}
+            <div class="ua-empty">
+                <span class="ua-empty__icon">
+                    <i class="fas fa-magnifying-glass"></i>
+                </span>
+                <p class="ua-empty__title">No users found</p>
+                <p class="ua-empty__sub">
+                    Try adjusting your filters or
+                    <a href="{% url 'user_analytics' %}"
+                       style="color:var(--brand-dark-2);">reset all filters</a>.
+                </p>
+            </div>
+            {% endif %}
+
+        </div><!-- /ua-table-wrap -->
+
+
+        {% if paginator.num_pages > 1 %}
+        <div class="ua-pagination">
+
+            <span class="ua-pagination__info">
+                Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                of {{ paginator.count }} user{{ paginator.count|pluralize }}
+            </span>
+
+            <div class="ua-pagination__controls">
+
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}&{{ filter_qs }}"
+                       class="ua-page-btn" title="Previous page">
+                        <i class="fas fa-chevron-left" style="font-size:11px;"></i>
+                    </a>
+                {% else %}
+                    <button class="ua-page-btn" disabled aria-disabled="true">
+                        <i class="fas fa-chevron-left" style="font-size:11px;"></i>
+                    </button>
+                {% endif %}
+
+                {% for num in paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <span class="ua-page-btn ua-page-btn--active"
+                              aria-current="page">{{ num }}</span>
+
+                    {% elif num == 1 or num == paginator.num_pages %}
+                        <a href="?page={{ num }}&{{ filter_qs }}"
+                           class="ua-page-btn">{{ num }}</a>
+
+                    {% elif num == page_obj.number|add:"-3" %}
+                        <span class="ua-page-ellipsis">…</span>
+
+                    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+                        <a href="?page={{ num }}&{{ filter_qs }}"
+                           class="ua-page-btn">{{ num }}</a>
+
+                    {% elif num == page_obj.number|add:"3" %}
+                        <span class="ua-page-ellipsis">…</span>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}&{{ filter_qs }}"
+                       class="ua-page-btn" title="Next page">
+                        <i class="fas fa-chevron-right" style="font-size:11px;"></i>
+                    </a>
+                {% else %}
+                    <button class="ua-page-btn" disabled aria-disabled="true">
+                        <i class="fas fa-chevron-right" style="font-size:11px;"></i>
+                    </button>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endif %}
+
+    </div><!-- /ua-table-section -->
+
+</div><!-- /ua-page -->
+{% endblock %}
+
+
+{% block page_js %}
+<script>
+    window.UA_CONFIG = {
+        liveEndpoint: "{% url 'live_users' %}",
+        csrfToken:    "{{ csrf_token }}"
+    };
+</script>
+<script defer src="{% static 'js/analytics.js' %}?v=2.0"></script>
+{% endblock %}

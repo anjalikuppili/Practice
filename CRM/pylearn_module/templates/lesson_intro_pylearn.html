@@ -1,0 +1,230 @@
+{% extends "lesson_base_pylearn.html" %}
+
+{% block lesson_content %}
+<!-- ═══════════════════════════════════════════════════════
+     INTRO LESSON: Python · Variables · Data Types
+     Section-based, system fonts, no external CDN
+═══════════════════════════════════════════════════════ -->
+
+<!-- ── Section 1: What is Python? ── -->
+<section class="pylearn-section" id="pylearn-sec-what-is-python">
+  <div class="pylearn-section__label">Section 01</div>
+  <h2 class="pylearn-section__heading">What is Python?</h2>
+
+  <p class="pylearn-section__body">
+    Python is a <strong>high-level, interpreted</strong> programming language designed
+    for clarity and productivity. It reads almost like plain English, making it the
+    go-to first language for millions of developers worldwide.
+  </p>
+
+  <ul class="pylearn-checklist">
+    <li class="pylearn-checklist__item">
+      <span class="pylearn-checklist__icon" aria-hidden="true">✦</span>
+      Runs on Windows, macOS, Linux — and the web
+    </li>
+    <li class="pylearn-checklist__item">
+      <span class="pylearn-checklist__icon" aria-hidden="true">✦</span>
+      Powers data science, automation, web backends &amp; AI
+    </li>
+    <li class="pylearn-checklist__item">
+      <span class="pylearn-checklist__icon" aria-hidden="true">✦</span>
+      Huge standard library — batteries included
+    </li>
+  </ul>
+
+  <div class="pylearn-callout pylearn-callout--info">
+    <span class="pylearn-callout__icon" aria-hidden="true">💡</span>
+    <p>Python code is run by an <em>interpreter</em>. You write code in a
+    <code>.py</code> file and Python executes it line by line — no compilation step needed.</p>
+  </div>
+
+  <div class="pylearn-code-block" data-lang="python">
+    <div class="pylearn-code-block__header">
+      <span class="pylearn-code-block__lang">python</span>
+      <button class="pylearn-code-block__copy" aria-label="Copy code">Copy</button>
+    </div>
+    <pre class="pylearn-code-block__pre"><code class="pylearn-code-block__code"><span class="pylearn-tok-comment"># Your very first Python program</span>
+<span class="pylearn-tok-builtin">print</span>(<span class="pylearn-tok-string">"Hello, Python!"</span>)</code></pre>
+    <div class="pylearn-code-block__output">
+      <span class="pylearn-code-block__output-label">Output</span>
+      <samp>Hello, Python!</samp>
+    </div>
+  </div>
+</section>
+
+<hr class="pylearn-divider" />
+
+<!-- ── Section 2: Variables ── -->
+<section class="pylearn-section" id="pylearn-sec-variables">
+  <div class="pylearn-section__label">Section 02</div>
+  <h2 class="pylearn-section__heading">Variables</h2>
+
+  <p class="pylearn-section__body">
+    A <strong>variable</strong> is a named container that stores a value.
+    In Python you don't declare a type — just assign and go.
+  </p>
+
+  <div class="pylearn-code-block" data-lang="python">
+    <div class="pylearn-code-block__header">
+      <span class="pylearn-code-block__lang">python</span>
+      <button class="pylearn-code-block__copy" aria-label="Copy code">Copy</button>
+    </div>
+    <pre class="pylearn-code-block__pre"><code class="pylearn-code-block__code"><span class="pylearn-tok-comment"># Assign values to variables</span>
+name    = <span class="pylearn-tok-string">"Alice"</span>
+age     = <span class="pylearn-tok-number">30</span>
+score   = <span class="pylearn-tok-number">98.5</span>
+is_pro  = <span class="pylearn-tok-bool">True</span>
+
+<span class="pylearn-tok-builtin">print</span>(name, age, score, is_pro)</code></pre>
+    <div class="pylearn-code-block__output">
+      <span class="pylearn-code-block__output-label">Output</span>
+      <samp>Alice 30 98.5 True</samp>
+    </div>
+  </div>
+
+  <div class="pylearn-callout pylearn-callout--tip">
+    <span class="pylearn-callout__icon" aria-hidden="true">🎯</span>
+    <p>Variable names are <strong>case-sensitive</strong>. <code>Name</code>,
+    <code>name</code>, and <code>NAME</code> are three different variables.</p>
+  </div>
+
+  <!-- Naming rules card grid -->
+  <div class="pylearn-card-grid">
+    <div class="pylearn-card pylearn-card--green">
+      <div class="pylearn-card__icon" aria-hidden="true">✓</div>
+      <div class="pylearn-card__label">Valid names</div>
+      <ul class="pylearn-card__list">
+        <li><code>user_name</code></li>
+        <li><code>_private</code></li>
+        <li><code>myVar2</code></li>
+      </ul>
+    </div>
+    <div class="pylearn-card pylearn-card--red">
+      <div class="pylearn-card__icon" aria-hidden="true">✗</div>
+      <div class="pylearn-card__label">Invalid names</div>
+      <ul class="pylearn-card__list">
+        <li><code>2start</code></li>
+        <li><code>my-var</code></li>
+        <li><code>class</code> (keyword)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="pylearn-divider" />
+
+<!-- ── Section 3: Data Types ── -->
+<section class="pylearn-section" id="pylearn-sec-data-types">
+  <div class="pylearn-section__label">Section 03</div>
+  <h2 class="pylearn-section__heading">Core Data Types</h2>
+
+  <p class="pylearn-section__body">
+    Every value in Python has a <strong>type</strong>. Python infers it automatically.
+    Use <code>type()</code> to inspect it at any time.
+  </p>
+
+  <!-- Type cards -->
+  <div class="pylearn-type-grid">
+
+    <div class="pylearn-type-card">
+      <div class="pylearn-type-card__header">
+        <span class="pylearn-type-card__badge">str</span>
+        <span class="pylearn-type-card__name">String</span>
+      </div>
+      <p class="pylearn-type-card__desc">Text wrapped in quotes.</p>
+      <code class="pylearn-type-card__example">"Hello"  |  'world'</code>
+    </div>
+
+    <div class="pylearn-type-card">
+      <div class="pylearn-type-card__header">
+        <span class="pylearn-type-card__badge">int</span>
+        <span class="pylearn-type-card__name">Integer</span>
+      </div>
+      <p class="pylearn-type-card__desc">Whole numbers — no decimal point.</p>
+      <code class="pylearn-type-card__example">42  |  -7  |  0</code>
+    </div>
+
+    <div class="pylearn-type-card">
+      <div class="pylearn-type-card__header">
+        <span class="pylearn-type-card__badge">float</span>
+        <span class="pylearn-type-card__name">Float</span>
+      </div>
+      <p class="pylearn-type-card__desc">Numbers with a decimal point.</p>
+      <code class="pylearn-type-card__example">3.14  |  -0.5  |  1.0</code>
+    </div>
+
+    <div class="pylearn-type-card">
+      <div class="pylearn-type-card__header">
+        <span class="pylearn-type-card__badge">bool</span>
+        <span class="pylearn-type-card__name">Boolean</span>
+      </div>
+      <p class="pylearn-type-card__desc">Logical truth values only.</p>
+      <code class="pylearn-type-card__example">True  |  False</code>
+    </div>
+
+    <div class="pylearn-type-card">
+      <div class="pylearn-type-card__header">
+        <span class="pylearn-type-card__badge">list</span>
+        <span class="pylearn-type-card__name">List</span>
+      </div>
+      <p class="pylearn-type-card__desc">Ordered, mutable collection.</p>
+      <code class="pylearn-type-card__example">[1, "two", 3.0]</code>
+    </div>
+
+    <div class="pylearn-type-card">
+      <div class="pylearn-type-card__header">
+        <span class="pylearn-type-card__badge">dict</span>
+        <span class="pylearn-type-card__name">Dictionary</span>
+      </div>
+      <p class="pylearn-type-card__desc">Key→value pairs, unordered.</p>
+      <code class="pylearn-type-card__example">{"key": "value"}</code>
+    </div>
+
+  </div>
+
+  <div class="pylearn-code-block" data-lang="python">
+    <div class="pylearn-code-block__header">
+      <span class="pylearn-code-block__lang">python</span>
+      <button class="pylearn-code-block__copy" aria-label="Copy code">Copy</button>
+    </div>
+    <pre class="pylearn-code-block__pre"><code class="pylearn-code-block__code"><span class="pylearn-tok-comment"># Checking types at runtime</span>
+values = [<span class="pylearn-tok-string">"Python"</span>, <span class="pylearn-tok-number">42</span>, <span class="pylearn-tok-number">3.14</span>, <span class="pylearn-tok-bool">True</span>]
+
+<span class="pylearn-tok-keyword">for</span> v <span class="pylearn-tok-keyword">in</span> values:
+    <span class="pylearn-tok-builtin">print</span>(<span class="pylearn-tok-string">f"</span>{v}<span class="pylearn-tok-string"> → </span>{<span class="pylearn-tok-builtin">type</span>(v).__name__}<span class="pylearn-tok-string">"</span>)</code></pre>
+    <div class="pylearn-code-block__output">
+      <span class="pylearn-code-block__output-label">Output</span>
+      <samp>Python → str<br>42 → int<br>3.14 → float<br>True → bool</samp>
+    </div>
+  </div>
+
+  <div class="pylearn-callout pylearn-callout--warning">
+    <span class="pylearn-callout__icon" aria-hidden="true">⚠️</span>
+    <p><strong>Type matters!</strong> You can't add a string to an integer directly.
+    Use <code>int()</code>, <code>str()</code>, or <code>float()</code> to convert.</p>
+  </div>
+</section>
+
+<hr class="pylearn-divider" />
+
+<!-- ── Quick-check quiz ── -->
+<section class="pylearn-section pylearn-section--quiz" id="pylearn-sec-quiz">
+  <div class="pylearn-section__label">Quick Check</div>
+  <h2 class="pylearn-section__heading">Test yourself</h2>
+
+  <div class="pylearn-quiz" data-quiz>
+    <p class="pylearn-quiz__question">
+      What is the data type of <code>x = 3.14</code>?
+    </p>
+
+    <div class="pylearn-quiz__options" role="radiogroup" aria-label="Quiz options">
+      <button class="pylearn-quiz__option" data-answer="wrong"  type="button">int</button>
+      <button class="pylearn-quiz__option" data-answer="correct" type="button">float</button>
+      <button class="pylearn-quiz__option" data-answer="wrong"  type="button">str</button>
+      <button class="pylearn-quiz__option" data-answer="wrong"  type="button">bool</button>
+    </div>
+
+    <div class="pylearn-quiz__feedback" aria-live="polite" hidden></div>
+  </div>
+</section>
+{% endblock %}

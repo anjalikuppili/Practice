@@ -1,0 +1,712 @@
+/* =========================================================
+   SUPPORT TICKETS – FINAL CLEAN CSS
+   Cards-based • Mobile-first • Production-ready
+========================================================= */
+ 
+:root {
+  --primary: #292C47;
+  --accent: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --surface: #ffffff;
+  --background: #fceaea;
+  --text: #1f2937;
+  --radius: 14px;
+  --shadow-sm: 0 4px 12px rgba(0,0,0,.08);
+  --shadow-md: 0 10px 30px rgba(0,0,0,.12);
+}
+ 
+/* =========================================================
+   BASE
+========================================================= */
+body {
+  background: var(--background);
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--text);
+}
+ 
+.container {
+  max-width: 1400px;
+  margin: 30px auto;
+  padding: 0 16px;
+}
+ 
+/* =========================================================
+   HEADER
+========================================================= */
+.page-title {
+  font-size: 25px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+ 
+.action-row {
+display: flex;
+gap: 12px;
+justify-content: center;
+flex-wrap: nowrap;
+}
+ 
+.action-row input {
+  flex: 1;
+  max-width: 600px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+ 
+.create-btn {
+  display: block;
+  margin: 20px auto;
+  padding: 10px 18px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+
+  min-width: 140px;
+  white-space: nowrap;
+  text-align: center;
+}
+ 
+/* =========================================================
+   FILTER CHIPS
+========================================================= */
+.filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  align-items: center;
+}
+ 
+.filters .chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+  background: #fff;
+}
+ 
+.filters .chip.active {
+  background: var(--primary);
+  color: #fff;
+}
+ 
+/* =========================================================
+   TICKET CARD GRID
+========================================================= */
+.ticket-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+ 
+@media (min-width: 900px) {
+  .ticket-list {
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  }
+}
+ 
+/* =========================================================
+   TICKET CARD
+========================================================= */
+.ticket-card {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+ 
+.ticket-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+ 
+/* =========================================================
+   CARD HEADER
+========================================================= */
+.ticket-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+ 
+.ticket-subject {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e3a8a;
+  margin: 0;
+}
+ 
+.ticket-date {
+  font-size: 13px;
+  color: var(--muted);
+}
+ 
+/* =========================================================
+   CARD BODY
+========================================================= */
+.ticket-body {
+  margin-top: 12px;
+}
+ 
+.ticket-meta {
+  display: flex;
+  gap: 20px;
+  font-size: 14px;
+  color: #374151;
+  flex-wrap: wrap;
+}
+ 
+.ticket-user {
+  margin-top: 8px;
+  font-size: 14px;
+}
+ 
+.ticket-user small {
+  color: var(--muted);
+}
+ 
+/* =========================================================
+   CARD FOOTER
+========================================================= */
+.ticket-footer {
+  margin-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+ 
+.view-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+ 
+/* =========================================================
+   STATUS STYLES
+========================================================= */
+.status-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+ 
+.status-open {
+  background: #fee2e2;
+  color: #991b1b;
+}
+ 
+.status-in_process {
+  background: #fef3c7;
+  color: #92400e;
+}
+ 
+.status-closed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+#priorityBadge.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12);
+}
+
+#priorityBadge.badge-low {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+#priorityBadge.badge-normal {
+  background: #eef2ff;
+  color: #3730a3;
+  border-color: #c7d2fe;
+}
+
+#priorityBadge.badge-medium {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+
+#priorityBadge.badge-high {
+  background: #fef2f2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+#priorityBadge.badge-emergency {
+  background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+  color: #ffffff;
+  border-color: #ef4444;
+  box-shadow: 0 8px 20px rgba(220, 38, 38, 0.28);
+}
+ 
+/* =========================
+   STATUS DROPDOWN – GLOBAL STYLE
+   (Same on mobile + desktop)
+========================= */
+.status-dropdown {
+  height: 32px;
+  padding: 4px 28px 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 999px;          /* pill style */
+  border: 1px solid var(--border);
+  background: #fff;
+  cursor: pointer;
+  appearance: none;
+  line-height: 1;
+}
+ 
+/* Remove default arrow (all browsers) */
+.status-dropdown::-ms-expand {
+  display: none;
+}
+ 
+/* =========================
+   STATUS COLORS
+========================= */
+.status-dropdown.status-open {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+ 
+.status-dropdown.status-in_process {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+ 
+.status-dropdown.status-closed {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+ 
+ 
+ 
+/* =========================================================
+   MODAL + BACKDROP
+========================================================= */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+ 
+.modal-content {
+  background: #fff;
+  width: min(95%, 1100px);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+  position: relative;
+}
+ 
+/* =========================================================
+   MODAL HEADER
+========================================================= */
+.top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+ 
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 34px;
+  font-weight: bold;
+  cursor: pointer;
+  color: #333;
+  padding: 6px 10px;
+}
+ 
+.modal-close:hover {
+  color: #e11d48;
+}
+ 
+/* =========================================================
+   MODAL BODY
+========================================================= */
+.modal-body-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 12px;
+}
+ 
+.modal-left {
+  width: 40%;
+}
+ 
+.ticket-media {
+  background: #f1f1f1;
+  height: 260px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+ 
+.ticket-media img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.modal-right {
+  width: 60%;
+}
+ 
+.modal-header-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+ 
+.modal-title {
+  flex: 1;
+  font-size: 22px;
+  font-weight: 700;
+}
+ 
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px;
+  margin: 15px 0;
+}
+ 
+.info-grid .full-row {
+  grid-column: 1 / 3;
+}
+ 
+.details-block h3 {
+  margin-bottom: 6px;
+}
+ 
+#fullDetails {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+ 
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+ 
+.action-btn {
+  padding: 7px 14px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 6px;
+  border: none;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+ 
+.meta-line {
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+/* REQUEST TYPE UI */
+.req-type,
+select {
+  height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-size: 14px;
+  background: #fff;
+  color: var(--text);
+}
+ 
+/* =========================================================
+   MOBILE MODAL UX
+========================================================= */
+@media (max-width: 768px) {
+  .modal {
+    align-items: flex-end;
+  }
+ 
+  .modal-content {
+    width: 100%;
+    max-height: 90vh;
+    border-radius: 16px 16px 0 0;
+    overflow-y: auto;
+  }
+ 
+  .modal-body-row {
+    flex-direction: column;
+  }
+ 
+  .modal-left,
+  .modal-right {
+    width: 100%;
+  }
+ 
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+ 
+  .info-grid .full-row {
+    grid-column: auto;
+  }
+}
+
+
+
+
+
+
+
+/* =========================================================
+   AUTO DARK MODE (Browser + Mobile)
+   Light mode remains unchanged
+========================================================= */
+@media (prefers-color-scheme: dark) {
+
+  :root {
+    --primary: #3b82f6;
+    --surface: #111827;
+    --background: #0f172a;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+  }
+
+  /* Page */
+  body,
+  .container {
+    background: var(--background) !important;
+    color: var(--text) !important;
+  }
+
+  /* Title */
+  .page-title {
+    color: #f8fafc !important;
+  }
+
+  /* Search input */
+  .action-row input {
+    background: #1e293b !important;
+    border: 1px solid var(--border) !important;
+    color: #fff !important;
+  }
+
+  .action-row input::placeholder {
+    color: #94a3b8 !important;
+  }
+
+  /* Create button */
+  .create-btn {
+    background: #2563eb !important;
+    color: #fff !important;
+  }
+
+  .create-btn:hover {
+    background: #1d4ed8 !important;
+  }
+
+  /* Filter chips */
+  .filters .chip {
+    background: #1e293b !important;
+    color: #cbd5e1 !important;
+    border-color: var(--border) !important;
+  }
+
+  .filters .chip.active {
+    background: #2563eb !important;
+    color: #fff !important;
+  }
+
+  /* Record count */
+  .filters div {
+    color: #cbd5e1 !important;
+  }
+
+  /* Ticket cards */
+  .ticket-card {
+    background: #111827 !important;
+    border: 1px solid #334155 !important;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35) !important;
+  }
+
+  .ticket-card:hover {
+    background: #172033 !important;
+  }
+
+  /* Subject */
+  .ticket-subject {
+    color: #60a5fa !important;
+  }
+
+  .ticket-date,
+  .ticket-user small {
+    color: #94a3b8 !important;
+  }
+
+  .ticket-meta,
+  .ticket-user {
+    color: #e2e8f0 !important;
+  }
+
+  /* View button */
+  .view-btn {
+    background: #2563eb !important;
+    color: white !important;
+  }
+
+  .view-btn:hover {
+    background: #1d4ed8 !important;
+  }
+
+  /* Status dropdown */
+  .status-dropdown {
+    background: #1e293b !important;
+    border-color: #334155 !important;
+    color: #fff !important;
+  }
+
+  /* Modal */
+  .modal-content {
+    background: #111827 !important;
+    color: #f8fafc !important;
+    border: 1px solid #334155;
+  }
+
+  .modal-title,
+  .details-block h3 {
+    color: #f8fafc !important;
+  }
+
+  .modal-close {
+    color: #cbd5e1 !important;
+  }
+
+  .modal-close:hover {
+    color: #ef4444 !important;
+  }
+
+  /* Media */
+  .ticket-media {
+    background: #1e293b !important;
+    border: 1px solid #334155;
+  }
+
+  /* Info grid */
+  .info-grid div,
+  #fullDetails,
+  .meta-line {
+    color: #cbd5e1 !important;
+  }
+
+  /* Action buttons */
+  .action-btn {
+    background: #2563eb !important;
+    color: #fff !important;
+  }
+  /* Open / Status dropdown dark mode */
+.status-dropdown,
+.status-pill {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1px solid #334155 !important;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+}
+
+/* Open */
+.status-dropdown.status-open,
+.status-open {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+}
+
+/* Under Process */
+.status-dropdown.status-in_process,
+.status-in_process {
+    background: #3a2d0a !important;
+    color: #facc15 !important;
+    border-color: #854d0e !important;
+}
+
+/* Closed */
+.status-dropdown.status-closed,
+.status-closed {
+    background: #052e16 !important;
+    color: #4ade80 !important;
+    border-color: #166534 !important;
+}
+
+/* Hover */
+.status-dropdown:hover {
+    background: #334155 !important;
+}
+
+  /* Mobile */
+  @media (max-width: 768px) {
+
+    .ticket-card {
+      background: #111827 !important;
+    }
+
+    .modal-content {
+      background: #111827 !important;
+      border-top: 1px solid #334155;
+    }
+
+    .action-row input {
+      width: 100%;
+    }
+  }
+  
+}
+
+.open-attachment-btn {
+  position: relative;
+  top: 6px;
+}

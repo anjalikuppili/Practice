@@ -1,0 +1,596 @@
+    /* Professional Payslip Styles */
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+    body {
+        font-family: 'Roboto', sans-serif;
+        background-color: #fceaea;
+    }
+
+    #payslip-content {
+        padding: 30px 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .payslip-container {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        border: 1px solid #e0e0e0;
+    }
+
+    /* Header */
+    .payslip-header {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        padding: 25px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .company-name {
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: 1px;
+        color: rgb(240, 235, 235);
+    }
+
+    .pay-period {
+        font-size: 18px;
+        margin: 8px 0 0;
+        opacity: 0.9;
+    }
+
+    .cancel-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: background 0.3s;
+    }
+
+    .cancel-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .cancel-btn i {
+        margin-right: 8px;
+    }
+
+    /* Section Titles */
+    .section-title {
+        background: #f1f3f5;
+        padding: 15px 40px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+        border-bottom: 1px solid #dee2e6;
+        margin: 0;
+    }
+
+    /* Info Grids */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        padding: 30px 40px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px dotted #dee2e6;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 500;
+        color: #495057;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #212529;
+        text-align: right;
+    }
+
+    /* Summary */
+    .summary-section {
+        padding: 30px 40px;
+        background: #ffffff;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .summary-card {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        min-width: 0;
+    }
+
+    .summary-label {
+        display: block;
+        font-size: 14px;
+        color: #6c757d;
+        margin-bottom: 8px;
+    }
+
+    .summary-value {
+        display: block;
+        font-size: 20px;
+        font-weight: 700;
+        color: #2c3e50;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-card-net {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        border-color: transparent;
+        color: #ffffff;
+    }
+
+    .summary-card-net .summary-label,
+    .summary-card-net .summary-value {
+        color: #ffffff;
+    }
+
+    .summary-card-deductions {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .summary-deduction-toggle {
+        width: 100%;
+        padding: 20px;
+        border: 0;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+    }
+
+    .summary-deduction-toggle i {
+        color: #6c757d;
+        transition: transform 0.2s ease;
+    }
+
+    .summary-deduction-breakdown {
+        max-height: 0;
+        overflow: hidden;
+        border-top: 1px solid transparent;
+        transition: max-height 0.2s ease, border-color 0.2s ease;
+    }
+
+    .summary-card-deductions:hover .summary-deduction-breakdown,
+    .summary-card-deductions:focus-within .summary-deduction-breakdown {
+        max-height: 120px;
+        border-color: #e5e7eb;
+    }
+
+    .summary-card-deductions:hover .summary-deduction-toggle i,
+    .summary-card-deductions:focus-within .summary-deduction-toggle i {
+        transform: rotate(180deg);
+    }
+
+    .summary-breakdown-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 20px;
+        font-size: 14px;
+        color: #495057;
+    }
+
+    .summary-breakdown-row strong {
+        color: #dc3545;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .summary-motivation {
+        margin-top: 18px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        background: #f8f9fa;
+        color: #495057;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    /* Salary Table */
+    .salary-section {
+        padding: 30px 40px;
+    }
+
+    .salary-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+    }
+
+    .earnings, .deductions {
+        background: #f8f9fa;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .earnings-header, .deductions-header {
+        background: #28a745;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 17px;
+    }
+
+    .deductions-header {
+        background: #dc3545;
+    }
+
+    .salary-rows {
+        padding: 15px;
+    }
+
+    .salary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px dotted #dee2e6;
+    }
+
+    .salary-row:last-child {
+        border-bottom: none;
+    }
+
+    .salary-label {
+        font-weight: 500;
+    }
+
+    .salary-value {
+        font-weight: 600;
+        text-align: right;
+    }
+
+    .salary-input {
+        border: none;
+        background: transparent;
+        text-align: right;
+        font-weight: 600;
+        width: 120px;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .salary-input[readonly] {
+        background: transparent;
+    }
+
+    .salary-input:not([readonly]) {
+        background: #fff;
+        border: 1px solid #ced4da;
+    }
+
+    .total-row {
+        font-weight: 700;
+        font-size: 16px;
+        background: #e9ecef;
+        margin: 10px -15px -15px;
+        padding: 15px;
+        border-radius: 0 0 8px 8px;
+    }
+
+    .net-salary-row {
+        grid-column: 1 / -1;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-size: 20px;
+        font-weight: 700;
+        border-radius: 8px;
+        margin-top: 30px;
+    }
+
+    /* Buttons */
+    .btn-wrapper {
+        text-align: center;
+        padding: 20px 40px 40px;
+    }
+
+    .btn-edit, .btn-save, .btn-cancel {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        margin: 0 10px;
+        transition: all 0.3s;
+    }
+
+    .btn-edit {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-save {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-edit:hover, .btn-save:hover, .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .d-none {
+        display: none !important;
+    }
+
+    /* Editing Mode */
+    .editing .salary-input {
+        background: #fff !important;
+        border: 1px solid #007bff !important;
+    }
+
+    /* Toast */
+    #toast {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 30px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 500;
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.4s;
+    }
+
+    #toast.show {
+        opacity: 1;
+    }
+
+    #toast.success {
+        background: #28a745;
+    }
+
+    #toast.error {
+        background: #dc3545;
+    }
+
+    @media print {
+        body * { visibility: hidden; }
+        .payslip-container, .payslip-container * { visibility: visible; }
+        .payslip-container { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; }
+        .btn-wrapper, .cancel-btn { display: none; }
+    }
+
+    /* ===== FIX: modal layout break ===== */
+#payslipModal #payslip-content {
+    max-width: 100% !important;
+    padding: 10px !important;
+}
+
+#payslipModal .salary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+#payslipModal .summary-section {
+    padding: 20px !important;
+}
+
+#payslipModal .summary-grid {
+    gap: 20px !important;
+}
+
+/* 🔥 Prevent collapse */
+#payslipModal .earnings,
+#payslipModal .deductions {
+    min-width: 0;
+}
+
+/* When inside modal → use full width */
+.modal-body .payslip-container {
+    max-width: 100%;
+}
+
+/* ===== FIX: modal layout break ===== */
+#payslipModal #payslip-content {
+    max-width: 100% !important;
+    margin: 0 !important;        
+    padding: 10px !important;
+}
+
+#payslipModal .payslip-container {
+    width: 100% !important;
+}
+
+#payslipModal .salary-section {
+    padding: 20px !important;
+}
+
+#payslipModal .salary-grid {
+    gap: 20px !important;
+}
+
+@media (max-width: 768px) {
+    #payslip-content {
+        padding: 10px !important;
+    }
+
+    .payslip-container {
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .payslip-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px 20px;
+    }
+
+    .company-name {
+        font-size: 20px;
+        line-height: 1.3;
+    }
+
+    .pay-period {
+        font-size: 14px;
+    }
+
+    .cancel-btn {
+        align-self: flex-end;
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .info-grid,
+    .summary-section,
+    .salary-section {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .section-title {
+        padding: 10px 15px;
+        font-size: 15px;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+    }
+
+    .summary-grid {
+        grid-template-columns: 1fr !important;
+        gap: 10px;
+    }
+
+    .salary-grid {
+        grid-template-columns: 1fr !important;
+        gap: 15px;
+    }
+
+    .summary-card {
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .summary-label {
+        font-size: 12px;
+    }
+
+    .summary-value {
+        font-size: 16px;
+    }
+
+    .summary-card-deductions {
+        padding: 0;
+    }
+
+    .summary-deduction-toggle {
+        padding: 12px;
+    }
+
+    .summary-card-deductions:hover .summary-deduction-breakdown,
+    .summary-card-deductions:focus-within .summary-deduction-breakdown {
+        max-height: 0;
+        border-color: transparent;
+    }
+
+    .summary-card-deductions:hover .summary-deduction-toggle i,
+    .summary-card-deductions:focus-within .summary-deduction-toggle i {
+        transform: none;
+    }
+
+    .summary-card-deductions.is-open .summary-deduction-breakdown {
+        max-height: 120px;
+        border-color: #e5e7eb;
+    }
+
+    .summary-card-deductions.is-open .summary-deduction-toggle i {
+        transform: rotate(180deg);
+    }
+
+    .summary-motivation {
+        margin-top: 12px;
+        font-size: 13px;
+    }
+
+    .salary-section {
+        padding: 15px;
+    }
+
+    .salary-row {
+        padding: 10px 0;
+    }
+
+    .salary-input {
+        width: 100%;
+        max-width: 100px;
+        font-size: 14px;
+    }
+
+    .net-salary-row {
+        font-size: 18px;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .btn-edit,
+    .btn-save,
+    .btn-cancel {
+        width: 100%;
+        text-align: center;
+        padding: 12px;
+    }
+
+    #payslipModal .salary-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    #payslipModal .summary-grid {
+        grid-template-columns: 1fr !important;
+    }
+}

@@ -1,0 +1,114 @@
+{% extends 'sidebar.html' %}
+{% block title %}Results{% endblock %}
+{% load static %}
+{% block content %}
+<style>
+    .table-header th{
+        background-color: #292C47;
+        color: white;
+    }
+.lang-btn{
+    color: whitesmoke; 
+    transition: 0.2s ease-in-out;
+}
+
+/* Normal colors */
+.python-btn{ background-color: rgb(11,11,78); }
+.java-btn{ background-color: rgb(115,71,101); }
+.react-btn{ background-color: rgb(6,55,82); }
+.other-btn{ background-color: rgb(102,93,74); }
+
+/* Hover effect */
+.lang-btn:hover{
+    transform: translateY(-2px);
+    opacity: 0.85;
+    color: #040101 !important;
+    background-color: rgb(124, 112, 107);
+    font-weight: bold;
+}
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+    
+        <h4 class="mb-0">Exam Results</h4>
+
+        <!-- Language Filter Buttons -->
+        <div>
+            <a href="?lang=Python" class="btn btn-sm lang-btn python-btn">Python</a>
+            <a href="?lang=Java" class="btn btn-sm lang-btn java-btn">Java</a>
+            <a href="?lang=React" class="btn btn-sm lang-btn react-btn">React</a>
+            <a href="?lang=Others" class="btn btn-sm lang-btn other-btn">Others</a>
+            <a href="?" class="btn btn-sm btn-dark">All</a>
+        </div>
+
+
+    </div>
+
+
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-header">
+            <tr>
+                <th>Candidate Name</th>
+                <th>Experience</th>
+                <th>Language</th>
+                <th>MCQ Marks</th>
+                <th>Coding Marks</th>
+                <th>Total Marks</th>
+
+                <th>
+                    
+                    <form method="GET">
+                        {% if lang %}
+                            <input type="hidden" name="lang" value="{{ lang }}">
+                        {% endif %}
+
+                        <select name="status"
+                                class="form-select form-select-sm mt-1"
+                                onchange="this.form.submit()">
+
+                            <option value="">All</option>
+                            <option value="PASS" {% if status == "PASS" %}selected{% endif %}>PASS</option>
+                            <option value="FAILED" {% if status == "FAILED" %}selected{% endif %}>FAILED</option>
+                        </select>
+                    </form>
+                </th>
+
+            </tr>
+        </thead>
+
+        <tbody>
+            {% if results %}
+                {% for item in results %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.experience }}</td>
+                    <td>{{ item.languageName }}</td>
+                    <td>{{ item.marks}}</td>
+                    <td>{{ item.codingMarks}}</td>
+                    <td><strong style="color: rgb(1, 1, 79); font-weight: bold;">{{ item.totalMarks }}</strong></td> 
+                    <td>
+                        {% if item.status == "PASS" %}
+                            <span style="color: green; font-weight: bold;">{{ item.status }}</span>
+                        {% elif item.status == "FAILED" %}
+
+                            <span style="color: red; font-weight: bold;">{{ item.status }}</span>
+                        {% else %}
+                            <span style="color: rgb(98, 88, 88); font-weight: bold;">{{ item.status }}</span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="3" class="text-center">No Data Found</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+    
+</div>
+
+{% endblock %}

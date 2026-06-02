@@ -1,0 +1,280 @@
+<div class="pylearn-lesson-content">
+
+  <!-- HERO -->
+  <div class="pylearn-lesson-hero">
+    <h1 class="pylearn-lesson-title">for Loops: The Basics</h1>
+    <p class="pylearn-lesson-subtitle">
+      Master <code>range()</code>, understand off-by-one, and predict
+      loop output with confidence.
+    </p>
+    <div class="pylearn-meta-bar">
+      <span class="pylearn-meta-tag">Beginner</span>
+      <span class="pylearn-meta-tag">~15 min</span>
+      <span class="pylearn-meta-tag">4 Challenges</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: What a for loop does -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">What a <code>for</code> Loop Does</h2>
+
+    <p class="pylearn-body-text">
+      A <code>for</code> loop tells Python to repeat an action for each item in a sequence.
+      Instead of writing <code>print(0)</code>, <code>print(1)</code>, <code>print(2)</code>…
+      ten times, a <code>for</code> loop does it in two lines regardless of how many
+      repetitions you need.
+    </p>
+
+    <p class="pylearn-body-text">
+      Consider the manual approach — printing 0 through 4 by hand:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># Printing 0 to 4 manually
+print(0)
+print(1)
+print(2)
+print(3)
+print(4)
+# 5 lines. What if you needed 0 to 999?</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      A <code>for</code> loop removes the repetition entirely:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># The same result in two lines
+for i in range(5):
+    print(i)
+# Output: 0  1  2  3  4</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> The variable <code>i</code> holds a different value on each pass
+        through the loop. You can name it anything:
+        <code>for number in range(5)</code> works just as well. Use <code>i</code> when you only
+        need a counter and the name doesn't matter.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- SECTION 2: range(n) -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Counting with <code>range()</code></h2>
+
+    <h3 class="pylearn-subsection-title">range(n)</h3>
+
+    <p class="pylearn-body-text">
+      <code>range(n)</code> generates a sequence of integers starting at <code>0</code> and
+      stopping <strong>before</strong> <code>n</code>. It does not include <code>n</code> itself.
+      <code>range(5)</code> gives five numbers: 0, 1, 2, 3, 4 — not 1 through 5.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(5):
+    print(i)
+# Iteration 1: i = 0  → prints 0
+# Iteration 2: i = 1  → prints 1
+# Iteration 3: i = 2  → prints 2
+# Iteration 4: i = 3  → prints 3
+# Iteration 5: i = 4  → prints 4
+# Loop ends — i never becomes 5</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>⚠️ Off-by-One: range(5) Does Not Include 5</strong>
+      </p>
+      <p>
+        <code>range(5)</code> → 0, 1, 2, 3, 4 — five values, none of them is 5.<br>
+        <code>range(3)</code> → 0, 1, 2 — three values: 0, 1, and 2 only.<br>
+        To print 1 through 5, use <code>range(1, 6)</code> — covered in the next section.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- SECTION 3: range(start, stop) and range(start, stop, step) -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Controlling the Range</h2>
+
+    <h3 class="pylearn-subsection-title">range(start, stop)</h3>
+
+    <p class="pylearn-body-text">
+      When you pass two arguments, <code>range(start, stop)</code> begins at <code>start</code>
+      and stops before <code>stop</code>. This lets you control both ends of the sequence.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(1, 6):
+    print(i)
+# Output: 1  2  3  4  5  ← starts at 1, stops before 6</code></pre>
+    </div>
+
+    <h3 class="pylearn-subsection-title">range(start, stop, step)</h3>
+
+    <p class="pylearn-body-text">
+      The third argument controls the step — how much to add on each iteration. The default step
+      is 1. A step of 2 skips every other number. A negative step counts downward.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(0, 10, 2):
+    print(i)
+# Output: 0  2  4  6  8</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      A step of <code>-1</code> reverses the direction:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(5, 0, -1):
+    print(i)
+# Output: 5  4  3  2  1</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      The sequence still stops <strong>before</strong> the stop value — here, it stops before
+      0, so 0 is never printed.
+    </p>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>When using a negative step, start must be GREATER than stop.</strong>
+        <code>range(0, 5, -1)</code> produces nothing — the sequence is immediately empty
+        because 0 is not greater than 5.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- SECTION 4: Summary table -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Quick Reference</h2>
+
+    <p class="pylearn-body-text">
+      Here is a quick reference for all three <code>range()</code> forms:
+    </p>
+
+    <table class="pylearn-table">
+      <thead>
+        <tr>
+          <th>Form</th>
+          <th>Starts At</th>
+          <th>Stops Before</th>
+          <th>Step</th>
+          <th>Example Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>range(n)</code></td>
+          <td>0</td>
+          <td>n</td>
+          <td>1</td>
+          <td><code>range(4)</code> → 0 1 2 3</td>
+        </tr>
+        <tr>
+          <td><code>range(start, stop)</code></td>
+          <td>start</td>
+          <td>stop</td>
+          <td>1</td>
+          <td><code>range(1, 4)</code> → 1 2 3</td>
+        </tr>
+        <tr>
+          <td><code>range(start, stop, step)</code></td>
+          <td>start</td>
+          <td>stop</td>
+          <td>step</td>
+          <td><code>range(0, 8, 2)</code> → 0 2 4 6</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- CHALLENGES -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Practice Challenges</h2>
+    <p class="pylearn-body-text">
+      Complete all four challenges to mark this lesson complete.
+    </p>
+
+    <!-- Challenge 1: MCQ — no code block, no input, no button -->
+    <div class="pylearn-card" data-quiz>
+      <p class="pylearn-body-text">
+        <strong>Challenge 1:</strong> What sequence does <code>range(3)</code> produce?
+      </p>
+      <div class="pylearn-options">
+        <button class="pylearn-quiz__option" data-answer="wrong">1, 2, 3</button>
+        <button class="pylearn-quiz__option" data-answer="correct">0, 1, 2</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">0, 1, 2, 3</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">3, 2, 1</button>
+      </div>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 2: output prediction — range(5) -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(5):
+    print(i)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="0,1,2,3,4"
+         data-patterns="01234|0 1 2 3 4|0,1,2,3,4"
+         data-hints="Hint 1: range(5) starts at 0 and stops before 5|Hint 2: It produces 5 numbers: 0, 1, 2, 3, and 4|Hint 3: Type: 0 1 2 3 4">
+      <p class="pylearn-body-text">
+        <strong>Challenge 2:</strong> What does this loop print? Type the output as
+        space-separated numbers on one line.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 0 1 2 3 ...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 3: output prediction — step loop -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(0, 10, 2):
+    print(i)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="0,2,4,6,8"
+         data-patterns="02468|0 2 4 6 8|0,2,4,6,8"
+         data-hints="Hint 1: range(0, 10, 2) starts at 0 and jumps by 2 each time|Hint 2: It stops before 10, so 10 is not included|Hint 3: Type: 0 2 4 6 8">
+      <p class="pylearn-body-text">
+        <strong>Challenge 3:</strong> What does this loop print? Type the output as
+        space-separated numbers on one line.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 0 2 4 ...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 4: output prediction — reverse loop -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">for i in range(5, 0, -1):
+    print(i)</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="5,4,3,2,1"
+         data-patterns="54321|5 4 3 2 1|5,4,3,2,1"
+         data-hints="Hint 1: range(5, 0, -1) starts at 5 and counts down|Hint 2: It stops BEFORE 0 — so 0 is never printed|Hint 3: Type: 5 4 3 2 1">
+      <p class="pylearn-body-text">
+        <strong>Challenge 4:</strong> What does this loop print? Type the output as
+        space-separated numbers on one line.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 5 4 3 ...">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+  </section>
+
+</div>

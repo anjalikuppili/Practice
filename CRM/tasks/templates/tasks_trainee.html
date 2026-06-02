@@ -1,0 +1,678 @@
+{% extends "sidebar.html" %}
+{% block title %}My Tasks{% endblock %}
+{% block content %}
+{% load static %}    
+        
+<link href="{% static 'css/trainee.css' %}?v=6" rel="stylesheet">
+
+              
+<div class="container mt-4">
+
+    <div class="task-toolbar mb-3">
+        <div class="task-title">
+            <h5><strong>TASK DETAILS</strong></h5>
+        </div>  
+
+        <!-- RIGHT -->
+        <div class="task-actions">
+   
+            <!-- Search -->
+            <div class="search-box-modern">
+                <i class="bi bi-search"></i>
+                <input type="text" id="searchInput"
+                    placeholder="Search tasks...">
+            </div>   
+       
+            <!-- Calendar -->   
+            <form method="get"
+                action="{% url 'trainee_tasks' %}"
+                id="calendarForm"
+                class="calendar-box">
+                
+                <input type="month"
+                    name="month"
+                    id="calendarinput"
+                    value="{{ selected_month }}">
+
+            </form>
+        </div>
+    </div>
+
+
+
+    <div class="table-responsive">
+        <table id="traineeTable" class="table table-hover table-bordered text-center">
+            <thead class="table-header">
+                <tr>
+                    <th>SI.NO</th>
+                    <th>TASK</th>
+                    <th>ST.DATE</th>
+                    <th>DUE DATE</th>
+                    <th>PRIORITY</th>
+                    <th>STATUS</th>
+                    <th>ACTION</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in tasks %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ task.task_title }}</td>
+                    <td>{{ task.start_date|date:'d-m-Y' }}</td>
+                    <td>{{ task.due_date|date:'d-m-Y' }}</td>
+                    <td>
+                            {% if task.priority == "High" %} 
+                                <span style="color:#ff4a4a; font-weight: bold; font-size: 16px;">
+                                High
+                                </span>
+
+                            {% elif task.priority == "Medium" %}
+                                <span style="color:#b77e4ce6; font-weight: bold; font-size: 16px;">
+                                Medium
+                                </span>
+
+                            {% elif task.priority == "Low" %}
+                                <span style="color:#626964; font-weight: bold; font-size: 16px;">
+                                Low
+                                </span>
+                            {% endif %}
+                        </td>
+                    <td>    
+                        <form method="POST" action="{% url 'update_trainee_review' task.id %}">
+                            {% csrf_token %}
+
+                            {% if task.trainee_review == "Completed" %}
+                                <div class="completed-lock">
+                                    <i class="bi bi-check-circle-fill"></i> Completed
+                                </div>
+                            {% else %}
+                                <select name="trainee_review"
+                                    class="form-select form-select-sm review-dropdown
+                                    {% if task.trainee_review == 'Not Started' %}status-notstarted{% endif %}
+                                    {% if task.trainee_review == 'Inprogress' %}status-inprogress{% endif %}"
+                                    onchange="changeReviewColor(this); this.form.submit();">
+
+                                    {% for key,label in review_choices %}
+                                        <option value="{{ key }}"
+                                            {% if task.trainee_review == key %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            {% endif %}
+                        </form>
+                    </td>
+
+                    <td>
+                        <div class="d-flex justify-content-center gap-2">
+
+                            <!-- View -->
+                            <i class="bi bi-eye-fill text-primary"
+                            style="cursor:pointer;"
+                            data-bs-toggle="modal"
+                            data-bs-target="#taskViewModal"
+                            onclick="viewTask(
+                                    '{{ task.task_module|escapejs }}',
+                                    '{{ task.task_title|escapejs }}',
+                                    '{{ task.project|default:"-"|escapejs }}',
+                                    '{{ task.start_date|date:"d-m-Y"|default:"-"|escapejs }}',
+                                    '{{ task.due_date|date:"d-m-Y"|default:"-"|escapejs }}',
+                                    '{{ task.priority|escapejs }}',
+                                    '{{ task.remarks|default:"No description"|escapejs }}',
+                                    {% if task.file_upload %}
+                                        '{{ task.file_upload.url|escapejs }}'
+                                    {% else %}
+                                        ''
+                                    {% endif %},
+                                    '{{ task.created_at|date:"d M Y, h:i A"|escapejs }}'
+                            )">
+                            </i>
+
+                            <!-- Remarks -->
+                            <i class="bi bi-chat-dots-fill text-success"
+                            style="cursor:pointer;"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#traineeRemarksDrawer"
+                            onclick="loadTraineeRemarks('{{ task.id }}')">
+                            </i>
+
+                        </div>
+                    </td>   
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted" style="color: #292C47; font-weight:400;">
+                        No tasks found
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div id="traineePagination" class="d-flex justify-content-center mt-3"></div>
+    </div>
+
+    <!-- MOBILE CARDS -->
+    <div class="mobile-task-container">
+        {% for task in tasks %}
+        <div class="task-card task-item">
+
+            <!-- HEADER -->
+            <div class="task-card-header">
+
+                <!-- TASK TITLE -->
+                
+
+                <!-- REVIEW DROPDOWN (moved here) -->
+                <form method="POST" action="{% url 'update_trainee_review' task.id %}">
+                    {% csrf_token %}
+
+                    {% if task.trainee_review == "Completed" %}
+                        <div class="completed-lock mobile-completed">
+                            <i class="bi bi-patch-check-fill"></i> Completed
+                        </div>
+                    {% else %}
+                        <select name="trainee_review"
+                            class="form-select form-select-sm review-dropdown
+                            {% if task.trainee_review == 'Not Started' %}status-notstarted{% endif %}
+                            {% if task.trainee_review == 'Inprogress' %}status-inprogress{% endif %}"
+                            onchange="changeReviewColor(this); this.form.submit();">
+
+                            {% for key,label in review_choices %}
+                                <option value="{{ key }}"
+                                    {% if task.trainee_review == key %}selected{% endif %}>
+                                    {{ label }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    {% endif %}
+                </form>
+
+            </div>
+
+            <!-- BODY -->
+            <div class="task-body">
+                
+                <div class="task-row">
+                    <span class="task-label" >Task</span>
+                    <span style="font-weight:600; color:#2b3a67;">{{ task.task_title }}</span>
+                </div>
+
+                <div class="task-row">
+                    <span class="task-label">Start</span>
+                    <span>{{ task.start_date|date:'d M Y' }}</span>
+                </div>
+
+                <div class="task-row">
+                    <span class="task-label">Due</span>
+                    <span>{{ task.due_date|date:'d M Y' }}</span>
+                </div>
+
+            </div>
+
+            <!-- REVIEW CHANGE -->
+            <div class="task-row">
+                <span class="task-label">Priority</span>
+                <span class="priority-badge
+                    {% if task.priority == 'High' %}priority-high{% endif %}
+                    {% if task.priority == 'Medium' %}priority-medium{% endif %}
+                    {% if task.priority == 'Low' %}priority-low{% endif %}">
+                    {{ task.priority }}
+                </span>
+            </div>
+
+            <!-- FOOTER -->  
+            <div class="task-footer mt-2">
+                <button class="view-btn"
+                    data-bs-toggle="modal"
+                    data-bs-target="#taskViewModal"
+                    onclick="viewTask(
+                        '{{ task.task_module|escapejs }}',
+                        '{{ task.task_title|escapejs }}',
+                        '{{ task.project|default:"-"|escapejs }}',
+                        '{{ task.start_date| date:"d-m-Y"|default:"-"|escapejs }}',
+                        
+                        '{{ task.due_date|date:"d-m-Y"|default:"-"|escapejs }}',
+                        '{{ task.priority|escapejs }}',
+                        '{{ task.remarks|default:"No description"|escapejs }}',
+                        {% if task.file_upload %}
+                            '{{ task.file_upload.url|escapejs }}'
+                        {% else %}
+                            ''
+                        {% endif %},
+                        '{{ task.created_at|date:"d M Y, h:i A"|escapejs }}'
+                    )">
+                    <i class="bi bi-eye"></i> View Details
+                </button>
+            </div>
+
+        </div>
+        {% empty %}
+        
+        {% endfor %}
+        <div id="noTaskCard" class="task-card text-center no-task-card">
+
+            <div style="font-size:14px; margin-bottom:10px;">
+                No tasks available
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+    
+
+<!--Task View modal-->
+
+<!-- Task View Modal -->
+<div class="modal fade" id="taskViewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered task-view-dialog">
+        <div class="modal-content task-view-modal">
+
+            <!-- Header -->
+            <div class="modal-header task-view-header">
+                <div>
+                    <h5 class="modal-title mb-1">Assigned Task Details</h5>
+                    <small>
+                        Created: <span id="vCreatedAt"></span>
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body task-view-body">
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-grid"></i> Task Module
+                    </div>
+                    <div class="detail-value" id="vTaskModule"></div>
+                </div>
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-list-task"></i> Task Title
+                    </div>
+                    <div class="detail-value" id="vTask"></div>
+                </div>
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-folder2-open"></i> Project
+                    </div>
+                    <div class="detail-value" id="vProject"></div>
+                </div>
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-calendar-event"></i> Start Date
+                    </div>
+                    <div class="detail-value" id="vStart"></div>
+                </div>
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-calendar-check"></i> Due Date
+                    </div>
+                    <div class="detail-value" id="vDue" style="color: red;"></div>
+                </div>
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-star"></i> Priority
+                    </div>
+                    <div class="detail-value" id="vPriority"></div>
+                </div>
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-chat-left-text"></i> Remarks
+                    </div>
+                    <div class="detail-value" id="vRemarks"></div>
+                </div>
+
+                <div class="task-detail-row">
+                    <div class="detail-label">
+                        <i class="bi bi-paperclip"></i> Attachment
+                    </div>
+                    <div class="detail-value" id="vFile"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="offcanvas offcanvas-end"
+     tabindex="-1"
+     id="traineeRemarksDrawer"
+     style="width:450px;">
+
+    <div class="offcanvas-header"
+         style="background:#292C47;color:white;">
+        <h5>Task Remarks</h5>
+        <button type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="offcanvas"></button>
+    </div>
+
+    <div class="offcanvas-body">
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-3">
+
+            <li class="nav-item">
+                <button class="nav-link active"
+                        data-bs-toggle="tab"
+                        data-bs-target="#adminRemarkTab">
+                    Admin Remarks
+                </button>
+            </li>
+
+            <li class="nav-item">
+                <button class="nav-link"
+                        data-bs-toggle="tab"
+                        data-bs-target="#traineeRemarkTab">
+                    Trainee Remarks
+                </button>
+            </li>
+
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- ADMIN VIEW ONLY -->
+            <div class="tab-pane fade show active"
+                 id="adminRemarkTab">
+
+                <div id="adminRemarksView"></div>
+
+            </div>
+
+            <!-- TRAINEE SEND -->
+            <div class="tab-pane fade"
+                 id="traineeRemarkTab">
+
+                <div id="traineeRemarksView"></div>
+
+                <textarea id="traineeRemarkInput"
+                          class="form-control mt-3"
+                          rows="3"
+                          placeholder="Type trainee remark..."></textarea>
+
+                <button class="btn btn-success mt-2 w-100"
+                        onclick="sendTraineeRemark()">
+                    Send
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+function viewTask(module, title, project, start, due, priority, remarks, fileUrl,createdAt) {
+    document.getElementById("vTaskModule").innerText = module;
+    document.getElementById("vTask").innerText = title;
+    document.getElementById("vProject").innerText = project;
+    document.getElementById("vStart").innerText = start;
+    document.getElementById("vDue").innerText = due;
+    document.getElementById("vPriority").innerText = priority;
+    document.getElementById("vRemarks").innerText = remarks;
+    const fileCell = document.getElementById("vFile");
+    if (fileUrl) {
+        fileCell.innerHTML = `
+            <a href="${fileUrl}" target="_blank" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-paperclip"></i> View / Download
+            </a>`;
+    } else {
+        fileCell.innerHTML = `<span class="text-muted">No File Uploaded</span>`;
+    }
+    document.getElementById("vCreatedAt").innerText = createdAt;
+    
+}
+
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const calendarInput = document.getElementById("calendarinput");
+
+    // open the month picker when clicking icon
+      
+
+    // auto-submit form on change
+    calendarInput.addEventListener("change", function() {
+        document.getElementById("calendarForm").submit();
+    });
+});
+
+</script>
+
+<script>
+function changeReviewColor(select){
+
+    select.classList.remove(
+        "status-notstarted",
+        "status-inprogress",
+        "status-completed"
+    );
+
+    if(select.value === "Not Started"){
+        select.classList.add("status-notstarted");
+    }
+    else if(select.value === "Inprogress"){
+        select.classList.add("status-inprogress");
+    }
+    else if(select.value === "Completed"){
+        select.classList.add("status-completed");
+    }
+}
+
+
+
+</script>
+
+
+
+
+
+   
+<script> 
+//----------------------------------------PAGINATION SETUP --------------
+const rowsPerPage = 10;
+let currentPage = 1; 
+
+const table = document.getElementById("traineeTable");
+const rows = Array.from(table.querySelectorAll("tbody tr")).map(row => row.outerHTML);
+const searchInput = document.getElementById("searchInput");
+
+let filteredRows = [...rows];
+
+//  FILTER FUNCTION
+function filterTable() {
+    const query = searchInput.value.toLowerCase();
+
+    // DESKTOP FILTER
+    filteredRows = rows.filter(row =>
+        row.toLowerCase().includes(query)
+    );
+
+    // MOBILE FILTER
+    const cards = document.querySelectorAll(".task-item");
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const text = card.innerText.toLowerCase();
+
+        if (text.includes(query)) {
+            card.style.display = "block";
+            visibleCount++;
+        } else {
+            card.style.display = "none";
+        }
+    });
+
+    // SHOW / HIDE NO TASK CARD
+    const noTaskCard = document.getElementById("noTaskCard");
+    if (noTaskCard) {
+        if (visibleCount === 0) {
+            noTaskCard.style.display = "block";
+        } else {
+            noTaskCard.style.display = "none";
+        }
+    }
+
+    currentPage = 1;
+    renderTable();
+}
+
+//  PAGINATION RENDER
+function renderTable() {
+    const tbody = table.querySelector("tbody");
+    tbody.innerHTML = "";
+
+    const start = (currentPage - 1) * rowsPerPage;
+    const paginatedRows = filteredRows.slice(start, start + rowsPerPage);
+     
+    if (paginatedRows.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" style="text-align:center; color:#292C47; font-weight:400;">
+                    No tasks found
+                </td>
+            </tr>
+        `;
+    } else {
+        paginatedRows.forEach(row => {
+        tbody.innerHTML += row;
+
+    });
+    }
+
+    renderPagination();
+}
+
+//  PAGINATION BUTTONS
+function renderPagination() {
+    let totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+    const container = document.getElementById("traineePagination");
+
+    container.innerHTML = "";
+
+    if (totalPages <= 1) return;
+
+    // Previous
+    if (currentPage > 1) {
+        container.innerHTML += `<button class="btn btn-sm btn-light me-1" onclick="changePage(${currentPage - 1})">Prev</button>`;
+    }
+
+    // Page numbers
+    for (let i = 1; i <= totalPages; i++) {
+        container.innerHTML += `
+            <button class="btn btn-sm ${i === currentPage ? 'btn-primary' : 'btn-light'} me-1"
+                onclick="changePage(${i})">${i}</button>
+        `;
+    }
+
+    // Next
+    if (currentPage < totalPages) {
+        container.innerHTML += `<button class="btn btn-sm btn-light" onclick="changePage(${currentPage + 1})">Next</button>`;
+    }
+}
+
+//  CHANGE PAGE
+function changePage(page) {
+    currentPage = page;
+    renderTable();
+}
+
+//  EVENT LISTENER
+searchInput.addEventListener("keyup", filterTable);
+
+// INIT
+renderTable();
+//----------------------------------------END PAGINATION SETUP --------------
+
+</script>
+<script>
+let traineeCurrentTaskId = null;
+function loadTraineeRemarks(taskId){
+
+    traineeCurrentTaskId = taskId;
+
+    fetch(`/task/${taskId}/remarks/`)
+    .then(res => res.json())
+    .then(data => {
+
+        let adminHTML = "";
+        let traineeHTML = "";
+
+        data.remarks.admin.forEach(r => {
+            adminHTML += `
+                <div class="border rounded p-2 mb-2">
+                    <small>${r.time}</small>
+                    <div>${r.message}</div>
+                </div>
+            `;
+        });
+
+        data.remarks.trainee.forEach(r => {
+            traineeHTML += `
+                <div class="border rounded p-2 mb-2">
+                    <small>${r.time}</small>
+                    <div>${r.message}</div>
+                </div>
+            `;
+        });
+
+        document.getElementById("adminRemarksView").innerHTML =
+            adminHTML || "<p>No admin remarks</p>";
+
+        document.getElementById("traineeRemarksView").innerHTML =
+            traineeHTML || "<p>No trainee remarks</p>";
+    });
+}
+
+
+function sendTraineeRemark(){
+
+    const message = document.getElementById("traineeRemarkInput").value;
+
+    if(!message.trim()) return;
+
+    fetch(`/task/${traineeCurrentTaskId}/send-remark/`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({
+            message: message,
+            role: "trainee"
+        })
+    })
+    .then(res => res.json())
+    .then(() => {
+
+        const msg = document.getElementById("traineeRemarkInput").value;
+
+        document.getElementById("traineeRemarksView").innerHTML += `
+            <div class="border rounded p-2 mb-2">
+                <small>Just now</small>
+                <div>${msg}</div>
+            </div>
+        `;
+
+        document.getElementById("traineeRemarkInput").value = "";
+    });
+}
+</script>
+{% endblock %}   

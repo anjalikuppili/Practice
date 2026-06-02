@@ -1,0 +1,90 @@
+
+.add_task {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.943);
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.form-control, .form-select {
+    background-color: #fff !important;  
+    border: 1px solid #000 !important;  
+    padding: 8px 12px;
+    border-radius: 5px;
+    width: 100%;
+    color: #000;                        
+}
+
+
+.submit-btn {
+    background-color: #061e38;
+    color: white;
+    padding: 10px 40px;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+.form-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+/* Medium screen adjustments */
+@media (min-width: 768px) {
+    .row {
+        gap: 20px 0;
+    }
+}
+
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+.close-icon {
+    color: black;       /* X color */
+    font-size: 20px;    /* size of X */
+    cursor: pointer;    /* pointer on hover */
+    user-select: none;  /* optional, prevent selection */
+}
+
+
+.modal-body {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+.modal-content {
+    border-radius: 12px;
+}
+
+/* Dark backdrop */
+.modal-backdrop.show {
+    opacity: 0.7 !important;
+    background-color: #000;
+}
+
+/* Optional blur */
+body.modal-open {
+    backdrop-filter: blur(3px);
+}
+body.modal-open {
+    overflow: hidden !important;
+}
+
+.modal {
+    z-index: 1055 !important;
+}
+
+.modal-backdrop {
+    z-index: 1050 !important;
+}
+
+
+.main-container,
+.content-wrapper {
+    transform: none !important;
+}

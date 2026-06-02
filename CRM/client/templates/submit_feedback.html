@@ -1,0 +1,695 @@
+{% extends 'sidebar.html' %}
+{% block title %}Share your Feedback{% endblock %}
+{% block content %}
+{% load static %}
+<style>
+.feedback-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.feedback-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.feedback-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.feedback-header p {
+    color: #666;
+}
+
+
+/* GRID */
+.feedback-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 9px;
+}
+
+/* CARD */
+.feedback-card {
+    background: linear-gradient(135deg, #fefefe, #ffffff);
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #eee;
+}
+
+/* FORM */
+.feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feedheader h2 {
+    background:transparent !important;
+    padding: 0;
+    margin: 0;
+}
+.feedback-container {
+    background: transparent !important;
+}
+
+
+/* INPUTS */
+.label-title {
+    font-weight: 600;
+    margin-bottom: 6px;
+    display: block;
+    
+}
+
+.input-field,
+.textarea-field {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #969ecb;
+}
+
+.input-field:focus,
+.textarea-field:focus {
+    border-color: #4f46e5;
+    outline: none;
+}
+
+/* TYPE GRID */
+.type-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.type-card {
+    cursor: pointer;
+}
+
+.type-card input {
+    display: none;
+}
+
+.type-card div {
+    border: 1px solid #9793c7;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    transition: 0.3s;
+}
+
+.type-card input:checked + div {
+    border-color: #4f46e5;
+    background: #eef2ff;
+}
+
+
+
+/* ANONYMOUS */
+.anonymous-row {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+}
+
+/* BUTTON */
+.submit-btn {
+    background: #4f46e5;
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.16s ease, background 0.2s ease, opacity 0.2s ease;
+}
+
+.submit-btn:hover {
+    background: #4338ca;
+}
+
+.submit-btn:active {
+    transform: scale(0.97);
+}
+
+.submit-btn.is-sending {
+    opacity: 0.82;
+    cursor: wait;
+}
+
+/* RIGHT PANEL */
+.info-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.info-card {
+    background: #fff;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1px solid #eee;
+}
+
+.info-card h3 {
+    margin-bottom: 10px;
+}
+
+.info-card ul {
+    padding-left: 15px;
+}
+
+.highlight {
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+    .feedback-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* RATING */
+.rating {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+    align-items: center;
+}
+
+.rating input {
+    display: none;
+}
+
+.rating label {
+    font-size: 26px;
+    color: #cbd5e1;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.15s ease;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* Hover: show preview of selection */
+.rating label:hover,
+.rating label:hover ~ label {
+    color: #fbbf24;
+    transform: scale(1.12);
+}
+
+/* Selected state persists */
+.rating input:checked + label,
+.rating input:checked + label ~ label {
+    color: #fbbf24;
+}
+
+/* Click feedback */
+.rating label:active {
+    transform: scale(0.92);
+}
+/* COMBINED ROW */
+.rating-anonymous-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    border-top: 1px solid #eee;
+    padding-top: 5px;
+}
+
+/* LEFT */
+.rating-section {
+    display: flex;
+    flex-direction: column;
+}
+
+/* RIGHT */
+.anonymous-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.anonymous-section label {
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.anonymous-section small {
+    display: block;
+    color: #eee8e8;
+    font-size: 12px;
+}
+.type-card div {
+    transition: all 0.2s ease;
+}
+
+.type-card div:active {
+    transform: scale(0.97);
+}
+/* ================= MOBILE FIX ================= */
+@media (max-width: 768px) {
+
+    /* Reduce padding */
+    .feedback-container {
+        padding: 10px;
+    }
+
+    .feedback-card {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    /* Stack grid */
+    .feedback-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    /* HEADER TEXT */
+    .feedback-header h1 {
+        font-size: 20px;
+    }
+
+    /* TYPE GRID → 2 per row */
+    .type-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .type-card div {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    /* TEXTAREA */
+    .textarea-field {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    /* ⭐ RATING + ANONYMOUS → STACK */
+    .rating-anonymous-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .rating label {
+        font-size: 22px;
+    }
+
+    /* Anonymous section full width */
+    .anonymous-section {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    /* BUTTON full width */
+    .submit-btn {
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    /* INFO PANEL → move below & compact */
+    .info-panel {
+        gap: 10px;
+    }
+
+    .info-card {
+        padding: 14px;
+        font-size: 13px;
+    }
+
+    .info-card h3 {
+        font-size: 15px;
+    }
+
+    /* Optional: collapse info cards (PRO UX) */
+    .info-card ul {
+        padding-left: 12px;
+    }
+}
+/* ========= TOAST ========= */
+.custom-toast {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    background: #111827 !important;   /* force visible */
+    color: white;
+    padding: 12px 18px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s ease;
+    z-index: 99999;   /* very important */
+}
+
+/* SHOW */
+.custom-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* BLUE BOUNCE DOT */
+.custom-toast .dot {
+    width: 8px;
+    height: 8px;
+    background: #3b82f6;
+    border-radius: 50%;
+    animation: bounce 0.6s infinite alternate;
+}
+
+/* BOUNCE ANIMATION */
+@keyframes bounce {
+    from {
+        transform: translateY(0);
+    }
+    to {
+        transform: translateY(-6px);
+    }
+}
+.textarea-field {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #a1aadb;
+
+    background: transparent;   /*  remove white */
+    color: #111827;            /* text color */
+}
+
+/* optional: placeholder color */
+.textarea-field::placeholder {
+    color: #6b7280;
+}
+</style>
+{% if messages %}
+<div id="feedback-success-state" hidden>
+    {% for message in messages %}
+        {% if message.tags == "success" %}1{% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+<div class="feedback-container">
+
+    <!-- HEADER -->
+
+
+    <!-- MAIN GRID -->
+    <div class="feedback-grid">
+
+        <!-- LEFT -->
+        <div class="feedback-card">
+
+            <form method="POST" class="feedback-form">
+                {% csrf_token %}
+
+                <div class="feedheader">
+                        <h3 style="text-align: center; color:rgb(8, 8, 69)">Feedback & Suggestions</h3>
+                        <hr>
+                </div>
+               
+
+                <!-- FEEDBACK TYPE -->
+                <div>
+                    <label class="label-title">Feedback Type</label>
+
+                    <div class="type-grid">
+
+                        <label class="type-card">
+                            <input type="radio" name="feedback_type" value="general" checked>
+                            <div>
+                                <span>📝</span>
+                                <p>General</p>
+                            </div>
+                        </label>
+
+                        <label class="type-card">
+                            <input type="radio" name="feedback_type" value="suggestion">
+                            <div>
+                                <span>💡</span>
+                                <p>Suggestion</p>
+                            </div>
+                        </label>
+
+                        <label class="type-card">
+                            <input type="radio" name="feedback_type" value="complaint">
+                            <div>
+                                <span>⚠️</span>
+                                <p>Complaint</p>
+                            </div>
+                        </label>
+
+                        <label class="type-card">
+                            <input type="radio" name="feedback_type" value="appreciation">
+                            <div>
+                                <span>❤️</span>
+                                <p>Appreciation</p>
+                            </div>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!-- SUBJECT -->
+            
+
+                <!-- MESSAGE -->
+                <div>
+                    <label class="label-title">Feedback Message</label>
+                    <textarea name="message" rows="4" required class="textarea-field" placeholder="Explain your thoughts clearly..."></textarea>
+                </div>
+
+                <!-- RATING + ANONYMOUS (ONE ROW) -->
+                <div class="rating-anonymous-row">
+
+                    <!-- LEFT: RATING -->
+                    <div class="rating-section">
+                        <label class="label-title">Rate Experience</label>
+
+                        <div class="rating">
+                            <input type="radio" id="star5" name="rating" value="5">
+                            <label for="star5">★</label>
+
+                            <input type="radio" id="star4" name="rating" value="4">
+                            <label for="star4">★</label>
+
+                            <input type="radio" id="star3" name="rating" value="3">
+                            <label for="star3">★</label>
+
+                            <input type="radio" id="star2" name="rating" value="2">
+                            <label for="star2">★</label>
+
+                            <input type="radio" id="star1" name="rating" value="1">
+                            <label for="star1">★</label>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: ANONYMOUS -->
+                    <div class="anonymous-section">
+                        <input type="checkbox" name="is_anonymous" id="anon">
+                        <div>
+                            <label for="anon">Submit Anonymously</label>
+                            <small style="color: black;">Your identity will be hidden</small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- BUTTON -->
+                <button type="submit" class="submit-btn" data-default-text="Submit Feedback">
+                    Submit Feedback
+                </button>
+
+            </form>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="info-panel">
+
+            <div class="info-card">
+                <h3>Why your feedback matters?</h3>
+                <ul>
+                    <li>✔ Helps improve workplace</li>
+                    <li>✔ Identifies hidden issues</li>
+                    <li>✔ Encourages transparency</li>
+                    <li>✔ Builds better culture</li>
+                </ul>
+            </div>
+
+            <div class="info-card highlight">
+                <h3>💡 Tip</h3>
+                <p>Clear and constructive feedback helps us act faster and better.</p>
+            </div>
+
+            <div class="info-card">
+                <h4>Privacy</h4>
+                <p>Your feedback is secure and only visible to admins.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+const feedbackForm = document.querySelector(".feedback-form");
+const submitButton = document.querySelector(".submit-btn");
+
+if (feedbackForm && submitButton) {
+    feedbackForm.addEventListener("submit", function () {
+        submitButton.disabled = true;
+        submitButton.classList.add("is-sending");
+        submitButton.textContent = "Sending...";
+    });
+}
+
+function launchFeedbackCelebration() {
+    if (typeof confetti !== "function") {
+        return;
+    }
+
+    const end = Date.now() + 1300;
+    const sideDefaults = {
+        particleCount: 3,
+        startVelocity: 34,
+        spread: 58,
+        ticks: 150,
+        zIndex: 100000
+    };
+
+    confetti({
+        particleCount: 90,
+        spread: 86,
+        startVelocity: 42,
+        origin: { x: 0.5, y: 0.48 },
+        scalar: 1.05,
+        zIndex: 100000
+    });
+
+    const interval = setInterval(function () {
+        const remaining = end - Date.now();
+
+        if (remaining <= 0) {
+            clearInterval(interval);
+            return;
+        }
+
+        confetti(Object.assign({}, sideDefaults, {
+            angle: 60,
+            origin: { x: 0, y: 0.72 }
+        }));
+
+        confetti(Object.assign({}, sideDefaults, {
+            angle: 120,
+            origin: { x: 1, y: 0.72 }
+        }));
+    }, 90);
+
+    setTimeout(function () {
+        confetti({
+            particleCount: 36,
+            spread: 120,
+            startVelocity: 26,
+            origin: { x: 0.5, y: 0.56 },
+            scalar: 0.75,
+            zIndex: 100000
+        });
+    }, 320);
+}
+
+window.addEventListener("DOMContentLoaded", function () {
+    const successState = document.getElementById("feedback-success-state");
+
+    if (!successState || !successState.textContent.trim()) {
+        return;
+    }
+
+    launchFeedbackCelebration();
+
+    Swal.fire({
+        title: "Feedback received",
+        html: "Thanks for sharing what matters. Your note is now in review and will help shape the next improvements.",
+        icon: "success",
+        confirmButtonText: "Done",
+        confirmButtonColor: "#6366f1",
+        background: "rgba(17, 24, 39, 0.88)",
+        color: "#f8fafc",
+        iconColor: "#22c55e",
+        width: 430,
+        padding: "2rem",
+        timer: 5200,
+        timerProgressBar: true,
+        backdrop: "rgba(2, 6, 23, 0.54)",
+        showClass: {
+            popup: "swal2-show feedback-modal-in"
+        },
+        hideClass: {
+            popup: "swal2-hide feedback-modal-out"
+        },
+        customClass: {
+            popup: "feedback-success-modal",
+            confirmButton: "feedback-success-confirm"
+        }
+    });
+});
+</script>
+<style>
+.feedback-success-modal {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 18px;
+    box-shadow: 0 24px 80px rgba(2, 6, 23, 0.4);
+    backdrop-filter: blur(18px);
+}
+
+.feedback-success-confirm {
+    border-radius: 999px !important;
+    padding: 11px 24px !important;
+    font-weight: 700 !important;
+}
+
+.feedback-modal-in {
+    animation: feedbackModalIn 0.28s ease-out;
+}
+
+.feedback-modal-out {
+    animation: feedbackModalOut 0.2s ease-in forwards;
+}
+
+@keyframes feedbackModalIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes feedbackModalOut {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+}
+</style>
+{% endblock %}

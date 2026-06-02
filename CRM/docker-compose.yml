@@ -1,0 +1,237 @@
+services:
+
+  app:
+    build: .
+    image: crm_app
+    container_name: crm_app
+    restart: always
+    command: tail -f /dev/null
+    volumes:
+      - .:/app
+      - ./staticfiles:/app/staticfiles
+      - ./media:/app/media
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # ==============================
+  #  CHANGED: HTTP → Gunicorn WSGI (better for CPU-heavy)
+  # ==============================
+  daphne:
+    image: crm_app
+    container_name: crm_daphne
+    restart: always
+    command: >
+      gunicorn CRM.wsgi:application    
+      --workers 4                      
+      --threads 4
+      --worker-class gthread
+      --bind 0.0.0.0:8001
+      --timeout 120
+      --max-requests 1000
+      --max-requests-jitter 100
+      --log-level info
+    volumes:
+      - .:/app
+      - ./staticfiles:/app/staticfiles
+      - ./media:/app/media
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # ==============================
+  #  NEW: Dedicated WebSocket server (ASGI)
+  # ==============================
+  daphne_ws:
+    image: crm_app
+    container_name: crm_daphne_ws
+    restart: always
+    command: daphne -b 0.0.0.0 -p 8002 CRM.asgi:application   #  NEW
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_started
+      db:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:alpine
+    container_name: crm_nginx
+    restart: always
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./staticfiles:/app/staticfiles:ro
+      - ./media:/app/media:ro
+    depends_on:
+      - daphne
+      - daphne_ws   #  NEW (needed for WebSocket routing)
+
+  redis:
+    image: redis:7-alpine
+    container_name: crm_redis
+    restart: always
+    command: >
+      redis-server
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --save ""
+      --appendonly no
+      --tcp-keepalive 60
+    ports:
+      - "6379:6379"
+
+  db:
+    image: mysql:8.0
+    container_name: crm_mysql
+    restart: always
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci --max-connections=200
+    env_file:
+      - .env
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  celery:
+    image: crm_app
+    container_name: crm_celery
+    restart: always
+    command: celery -A CRM worker --loglevel=info
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_started
+      db:
+        condition: service_healthy
+
+  chat_worker:
+    image: crm_app
+    container_name: crm_chat_worker
+    restart: always
+    command: python manage.py chat_worker
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_started
+      db:
+        condition: service_healthy
+
+  celery_beat:
+    image: crm_app
+    container_name: crm_celery_beat
+    restart: always
+    command: celery -A CRM beat --loglevel=info
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      redis:
+        condition: service_started
+      db:
+        condition: service_healthy
+
+  db_monitor_worker:
+    build: .
+    command: python manage.py db_monitor_worker
+    depends_on:
+      - db
+      - redis
+    environment:
+      - DJANGO_SETTINGS_MODULE=CRM.settings
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: crm_prometheus
+    restart: always
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - node_exporter
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: crm_grafana
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+
+  node_exporter:
+    image: prom/node-exporter:latest
+    container_name: crm_node_exporter
+    restart: always
+    ports:
+      - "9100:9100"
+
+  redis_exporter:
+    image: oliver006/redis_exporter:latest
+    container_name: crm_redis_exporter
+    restart: always
+    environment:
+      - REDIS_ADDR=redis://crm_redis:6379
+    ports:
+      - "9121:9121"
+    depends_on:
+      - redis
+
+  celery_exporter:
+    image: danihodovic/celery-exporter
+    container_name: crm_celery_exporter
+    restart: always
+    command:
+      - "--broker-url=redis://redis:6379/0"
+    ports:
+      - "9808:9808"
+    depends_on:
+      - redis
+
+  mysqld_exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: crm_mysqld_exporter
+    restart: always
+
+    volumes:
+      - ./monitoring/mysql-exporter.cnf:/cfg/.my.cnf:ro
+
+    command:
+      - "--config.my-cnf=/cfg/.my.cnf"
+
+    ports:
+      - "9104:9104"
+
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:

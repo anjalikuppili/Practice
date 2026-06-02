@@ -1,0 +1,91 @@
+{% extends "sidebar.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/materials.css' %}">
+
+
+<div class="materials-container">
+
+    <!-- Header -->
+    <div class="materials-header">
+    
+    <div class="header-left">
+        <h4>Materials</h4>
+
+            {% if request.user.role == 'trainee' %}
+                <div class="trainer-info">
+                    Trainer: 
+                    {% if trainer %}
+                        <span class="trainer-name">
+                            {{ trainer.first_name }} {{ trainer.last_name }}
+                        </span>
+                    {% else %}
+                        <span class="no-trainer">Not Assigned</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="header-actions">
+            <input type="text" id="searchInput" placeholder="Search materials...">
+
+            {% if request.user.role == 'employee' %}
+            <a href="{% url 'upload_material' %}" class="btn-upload">+ Upload</a>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="materials-table" id="materialsTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Course</th>
+                    <th>Date</th>
+                    <th>Download</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for m in materials %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ m.title }}</td>
+                    <td>
+                        <span class="badge">{{ m.get_course_type_display }}</span>
+                    </td>
+                    <td>{{ m.created_at|date:"d M Y" }}</td>
+                    <td>
+                        <a href="{{ m.file.url }}" class="btn-download" download>
+                            Download
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No materials available
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+<script>
+document.getElementById('searchInput').addEventListener('keyup', function() {
+    let value = this.value.toLowerCase();
+    let rows = document.querySelectorAll("#materialsTable tbody tr");
+
+    rows.forEach(row => {
+        row.style.display = row.innerText.toLowerCase().includes(value) ? '' : 'none';
+    });
+});
+</script>
+
+{% endblock %}

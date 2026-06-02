@@ -1,0 +1,81 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/reports_payslip.css' %}">
+ 
+<div id="payslip-content">
+  <div class="payslip-container">
+    <div class="payslip-header">
+      <div>
+        <h2 class="company-name">NITHISH SOFTWARE SOLUCTIONS</h2>
+        <p class="company-address">Dwarakanagar, Visakhapatnam</p>
+        <p class="pay-period">
+          Payslip for {{ current_month }} {{ current_year }}
+        </p>
+      </div>
+      <div class="btn-wrapper">
+        {% if is_modal %}
+          <button type="button" class="cancel-btn" data-bs-dismiss="modal">✖ Close</button>
+        {% endif %}
+      </div>
+    </div>
+ 
+    {% if employee %}
+    <!-- Employee Info -->
+    <table class="employee-info">
+      <tr>
+        <td>Employee ID</td><td>{{ employee.employee_code }}</td>
+        <td>UAN Number</td><td>{{ employee.uan_number|default:"-" }}</td>
+      </tr>
+      <tr>
+        <td>Employee Name</td><td>{{ employee.first_name }} {{ employee.last_name }}</td>
+        <td>ESI Number</td><td>{{ employee.esi_number|default:"-" }}</td>
+      </tr>
+      <tr>
+        <td>Designation</td><td>{{ employee.designation_name|default:"-" }}</td>
+        <td>Bank Name</td><td>{{ employee.bank_name|default:"-" }}</td>
+      </tr>
+      <tr>
+        <td>Department</td><td>{{ employee.department|default:"-" }}</td>
+        <td>Account Number</td><td>{{ employee.account_number|default:"-" }}</td>
+      </tr>
+      <tr>
+        <td>Date of Joining</td><td>{{ employee.join_date|date:"d-m-Y" }}</td>
+        <td></td><td></td>
+      </tr>
+    </table>
+    {% else %}
+      <p class="text-center text-muted mt-4">No employee selected.</p>
+    {% endif %}
+ 
+    {% if attendance %}
+    <table class="attendance-table">
+      <tr>
+        <td><strong>Total Working Days</strong></td><td>{{ attendance.total_working|default:"0" }}</td>
+        <td><strong>Lap Days</strong></td><td>{{ attendance.lap_days|default:"0" }}</td>
+      </tr>
+      <tr>
+        <td><strong>Days Present</strong></td><td>{{ attendance.present_days|default:"0" }}</td>
+        
+      </tr>
+      <tr>
+        <td><strong>Leaves</strong></td><td>{{ attendance.leaves|default:"0" }}</td>
+        <td></td><td></td>
+      </tr>
+    </table>
+    {% endif %}
+ 
+    {% if payslip %}
+    <table class="salary-table">
+      <tr><th colspan="2">Fixed Earnings</th><th colspan="2">Deductions</th></tr>
+      <tr><td>Basic</td><td>{{ payslip.basic }}</td><td>P.F</td><td>{{ payslip.pf }}</td></tr>
+      <tr><td>HRA</td><td>{{ payslip.hra }}</td><td>ESI</td><td>{{ payslip.esi }}</td></tr>
+      <tr><td>Conveyance Allowance</td><td>{{ payslip.conveyance_allowance }}</td><td>P.T</td><td>{{ payslip.pt }}</td></tr>
+      <tr><td>Medical Allowance</td><td>{{ payslip.medical_allowance }}</td><td>I.T</td><td>{{ payslip.it }}</td></tr>
+      <tr><td>Other Allowance</td><td>{{ payslip.other_allowance }}</td><td>Other Deductions</td><td>{{ payslip.other_deductions }}</td></tr>
+      <tr><td><strong>Total Fixed</strong></td><td>{{ payslip.total_fixed }}</td><td><strong>Total Deductions</strong></td><td>{{ payslip.total_deductions }}</td></tr>
+      <tr class="net-salary"><td colspan="2"><strong>Net Salary</strong></td><td colspan="2">{{ payslip.net_salary }}</td></tr>
+    </table>
+    {% endif %}
+  </div>
+</div>
+ 
+ 

@@ -1,0 +1,125 @@
+{% extends "sidebar.html" %}
+{% load static %}
+
+{% block title %}Media Manager{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.tailwindcss.com"></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-6">
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900 tracking-tight">Media Manager</h1>
+      <p class="text-gray-500 mt-1">Manage media folders and delete unused uploads permanently.</p>
+    </div>
+
+    <a href="{% url 'media_manager:dashboard' %}"
+       class="inline-flex items-center gap-2 bg-gray-900 text-white px-4 py-2 rounded-xl shadow hover:bg-gray-800 transition">
+      <i class="fa-solid fa-rotate-right"></i>
+      Refresh
+    </a>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+    <div class="bg-white rounded-2xl shadow border border-gray-200 p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Total Folders</p>
+          <p class="text-2xl font-bold text-gray-900 mt-1">{{ total_folders }}</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
+          <i class="fa-solid fa-folder text-blue-600 text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow border border-gray-200 p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Total Files</p>
+          <p class="text-2xl font-bold text-gray-900 mt-1">{{ total_files }}</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center">
+          <i class="fa-solid fa-file-lines text-green-600 text-xl"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow border border-gray-200 p-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm text-gray-500">Total Media Size</p>
+          <p class="text-2xl font-bold text-gray-900 mt-1">{{ total_size }}</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-purple-50 flex items-center justify-center">
+          <i class="fa-solid fa-database text-purple-600 text-xl"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white rounded-2xl shadow border border-gray-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+      <h2 class="text-lg font-semibold text-gray-900">Media Folders</h2>
+      <span class="text-sm text-gray-500">Click a folder to view files</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 text-gray-600">
+          <tr>
+            <th class="text-left px-6 py-3 font-semibold">Folder</th>
+            <th class="text-left px-6 py-3 font-semibold">Files</th>
+            <th class="text-left px-6 py-3 font-semibold">Size</th>
+            <th class="text-right px-6 py-3 font-semibold">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200">
+          {% for f in folders %}
+          <tr class="hover:bg-gray-50 transition">
+            <td class="px-6 py-4 font-medium text-gray-900">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center">
+                  <i class="fa-solid fa-folder text-yellow-600"></i>
+                </div>
+                <span>{{ f.name }}</span>
+
+                {% if f.name == "employee_faces" or f.name == "profiles" or f.name == "Updated_profile_images" %}
+                <span class="ml-2 text-xs font-semibold bg-red-100 text-red-700 px-2 py-1 rounded-full">
+                  CRITICAL
+                </span>
+                {% endif %}
+              </div>
+            </td>
+
+            <td class="px-6 py-4 text-gray-700">{{ f.files_count }}</td>
+            <td class="px-6 py-4 text-gray-700">{{ f.size }}</td>
+
+            <td class="px-6 py-4 text-right">
+              <a href="{% url 'media_manager:folder_files' f.name %}"
+                 class="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-xl shadow hover:bg-blue-700 transition">
+                Open Folder
+                <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" class="px-6 py-8 text-center text-gray-500">
+              No media folders found.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

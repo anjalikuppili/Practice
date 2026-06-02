@@ -1,0 +1,336 @@
+<div class="pylearn-lesson-content">
+
+  <!-- HERO -->
+  <div class="pylearn-lesson-hero">
+    <h1 class="pylearn-lesson-title">while Loops</h1>
+    <p class="pylearn-lesson-subtitle">
+      Learn how while loops work, how they differ from for loops,
+      and how to avoid the infinite loop trap.
+    </p>
+    <div class="pylearn-meta-bar">
+      <span class="pylearn-meta-tag">Beginner</span>
+      <span class="pylearn-meta-tag">~20 min</span>
+      <span class="pylearn-meta-tag">4 Challenges</span>
+    </div>
+  </div>
+
+  <!-- SECTION 1: What is a while loop -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">What Is a <code>while</code> Loop</h2>
+
+    <p class="pylearn-body-text">
+      A <code>while</code> loop keeps running its body for as long as a condition
+      remains True. Unlike a <code>for</code> loop, which iterates over a known
+      sequence, a <code>while</code> loop does not know in advance how many times it
+      will run. It checks the condition before every iteration and stops
+      the moment that condition becomes False.
+    </p>
+
+    <h3 class="pylearn-subsection-title">for vs while</h3>
+
+    <p class="pylearn-body-text">
+      A <code>for</code> loop says: "repeat this for each item in a sequence."
+      A <code>while</code> loop says: "repeat this for as long as this is true."
+      Use a <code>for</code> loop when you know how many iterations you need.
+      Use a <code>while</code> loop when the stopping point depends on a condition
+      that can change dynamically — like user input, a counter, or
+      a flag variable.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># for loop: runs exactly 3 times
+for i in range(1, 4):
+    print(i)
+# Output: 1  2  3</code></pre>
+    </div>
+
+    <p class="pylearn-body-text">
+      The equivalent <code>while</code> loop requires a variable, a condition,
+      and an update on every iteration:
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python"># while loop: runs as long as i <= 3
+i = 1
+while i <= 3:
+    print(i)
+    i += 1    # ← MUST update i or the loop never stops
+# Output: 1  2  3</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> A <code>while</code> loop has three responsibilities you must handle yourself:
+        (1) initialize the variable before the loop,
+        (2) write a condition that will eventually become False,
+        (3) update the variable inside the body so the condition changes.
+      </p>
+    </div>
+
+    <h3 class="pylearn-subsection-title">How the <code>while</code> Loop Executes</h3>
+
+    <p class="pylearn-body-text">
+      Python evaluates the condition before every single iteration.
+      If the condition is True, the body runs. If it is False, the loop
+      exits immediately without running the body at all. This means a
+      <code>while</code> loop with a condition that is already False on the first check
+      will run zero times.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">i = 1
+while i <= 3:
+    print(i)
+    i += 1
+
+# Check 1: i=1, 1 <= 3 is True  → prints 1, i becomes 2
+# Check 2: i=2, 2 <= 3 is True  → prints 2, i becomes 3
+# Check 3: i=3, 3 <= 3 is True  → prints 3, i becomes 4
+# Check 4: i=4, 4 <= 3 is False → loop exits
+# Output: 1  2  3</code></pre>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--warning">
+      <p>
+        <strong>⚠️ Warning:</strong> If the condition is False before the loop even starts, the body
+        never runs. Example:
+      </p>
+      <p>
+        <code>i = 10</code><br>
+        <code>while i <= 3:</code> &nbsp;&nbsp;&nbsp;← False immediately (10 is not <= 3)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>print(i)</code> &nbsp;&nbsp;&nbsp;&nbsp;← this line never executes
+      </p>
+      <p>
+        This is not a bug — it is expected behavior. But it is a common
+        source of confusion when the initial variable value is wrong.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- SECTION 2: Common Mistakes -->
+  <section class="pylearn-lesson-section">
+    <h2 class="pylearn-section-title">Common Mistakes</h2>
+
+    <p class="pylearn-body-text">
+      Two mistakes cause almost every <code>while</code> loop problem beginners face.
+      Both are easy to make and both produce the same symptom: the loop
+      runs forever and the program appears to freeze.
+    </p>
+
+    <h3 class="pylearn-subsection-title">Mistake 1 — Missing Increment</h3>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>🐛 Missing i += 1 → Infinite Loop</strong></p>
+      <p>
+        <code># WRONG — i never changes, condition is always True</code><br>
+        <code>i = 1</code><br>
+        <code>while i <= 3:</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>print(i)</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code># i += 1 is missing!</code><br>
+        <code># This prints 1 forever. The program never stops.</code>
+      </p>
+      <p>
+        <code># CORRECT</code><br>
+        <code>i = 1</code><br>
+        <code>while i <= 3:</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>print(i)</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>i += 1</code> &nbsp;&nbsp;&nbsp;← condition can now eventually become False<br>
+        <code># Output: 1  2  3</code>
+      </p>
+    </div>
+
+    <p class="pylearn-body-text">
+      The <code>while</code> loop has no automatic counter like <code>range()</code>. You are
+      responsible for changing the variable that the condition depends on.
+      If that variable never changes, the condition never becomes False
+      and the loop runs until the program is force-stopped.
+    </p>
+
+    <h3 class="pylearn-subsection-title">Mistake 2 — Wrong Condition Direction</h3>
+
+    <div class="pylearn-callout pylearn-callout--bug">
+      <p><strong>🐛 Condition Never Becomes False</strong></p>
+      <p>
+        <code># WRONG — condition grows MORE true as i increases</code><br>
+        <code>i = 1</code><br>
+        <code>while i >= 1:</code> &nbsp;&nbsp;← i starts at 1 and increases, always >= 1<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>print(i)</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>i += 1</code><br>
+        <code># This also runs forever.</code>
+      </p>
+      <p>
+        <code># CORRECT — condition becomes False when i exceeds the limit</code><br>
+        <code>i = 1</code><br>
+        <code>while i <= 3:</code> &nbsp;&nbsp;← i increases toward 4, which fails the check<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>print(i)</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;<code>i += 1</code><br>
+        <code># Output: 1  2  3</code>
+      </p>
+    </div>
+
+    <div class="pylearn-callout pylearn-callout--tip">
+      <p>
+        <strong>Tip:</strong> Ask yourself two questions before every <code>while</code> loop you write:
+        (1) What will make this condition False?
+        (2) Does my loop body actually move toward that False state?
+        If you cannot answer both questions, the loop is likely infinite.
+      </p>
+    </div>
+
+    <h3 class="pylearn-subsection-title">Countdown While Loop</h3>
+
+    <p class="pylearn-body-text">
+      While loops can also count downward by decrementing the variable.
+      The logic is the same — the variable must move toward the point
+      where the condition becomes False.
+    </p>
+
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">i = 3
+while i > 0:
+    print(i)
+    i -= 1    # ← decrement moves i toward 0
+
+# Check 1: i=3, 3 > 0 is True  → prints 3, i becomes 2
+# Check 2: i=2, 2 > 0 is True  → prints 2, i becomes 1
+# Check 3: i=1, 1 > 0 is True  → prints 1, i becomes 0
+# Check 4: i=0, 0 > 0 is False → loop exits
+# Output: 3  2  1</code></pre>
+    </div>
+
+    <table class="pylearn-table">
+      <thead>
+        <tr>
+          <th>Pattern</th>
+          <th>Variable movement</th>
+          <th>Condition</th>
+          <th>Output direction</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Count up</td>
+          <td><code>i += 1</code></td>
+          <td><code>i <= limit</code></td>
+          <td>1 2 3 ...</td>
+        </tr>
+        <tr>
+          <td>Count down</td>
+          <td><code>i -= 1</code></td>
+          <td><code>i > 0</code></td>
+          <td>3 2 1 ...</td>
+        </tr>
+        <tr>
+          <td>Never runs</td>
+          <td><code>i = 10</code></td>
+          <td><code>i <= 3</code></td>
+          <td>(nothing)</td>
+        </tr>
+        <tr>
+          <td>Infinite</td>
+          <td>none</td>
+          <td><code>i <= 3</code></td>
+          <td>1 1 1 ... (freeze)</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <!-- SECTION 3: Challenges -->
+  <section class="pylearn-lesson-section">
+
+    <h2 class="pylearn-section-title">Practice Challenges</h2>
+    <p class="pylearn-body-text">
+      Four challenges to test your understanding of while loops.
+      Complete all four to mark this lesson complete.
+    </p>
+
+    <!-- Challenge 1: MCQ — missing increment -->
+    <div class="pylearn-card" data-quiz
+         data-hints="Hint 1: Look carefully — is there anything inside the loop that changes i?|Hint 2: If i never changes, the condition i <= 5 is always True.|Hint 3: Without i += 1, i stays at 1 forever. The loop never exits.">
+      <p class="pylearn-body-text">
+        <strong>Challenge 1:</strong> What happens when you run this code?
+      </p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python">i = 1
+while i <= 5:
+    print(i)</code></pre>
+      </div>
+      <div class="pylearn-options">
+        <button class="pylearn-quiz__option" data-answer="wrong">A) Prints 1 through 5 then stops</button>
+        <button class="pylearn-quiz__option" data-answer="correct">B) Runs forever, printing 1 endlessly</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">C) Prints only 1 then stops</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">D) Raises a SyntaxError</button>
+      </div>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 2: output prediction — count up -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">i = 1
+while i <= 3:
+    print(i)
+    i += 1</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="1,2,3"
+         data-patterns="123|1 2 3|1,2,3"
+         data-hints="Hint 1: Trace it: i starts at 1. What does it print before i += 1 runs?|Hint 2: i=1 prints 1, i=2 prints 2, i=3 prints 3. Then i=4 fails the check.|Hint 3: Type: 1 2 3">
+      <p class="pylearn-body-text">
+        <strong>Challenge 2:</strong> What does this loop print? Type all output values on one line,
+        space-separated.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 1 2 3">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 3: output prediction — countdown -->
+    <div class="pylearn-code-block">
+      <pre><code class="language-python">i = 3
+while i > 0:
+    print(i)
+    i -= 1</code></pre>
+    </div>
+
+    <div class="pylearn-card" data-quiz
+         data-rules="3,2,1"
+         data-patterns="321|3 2 1|3,2,1"
+         data-hints="Hint 1: i starts at 3 and decreases. When does the condition i > 0 become False?|Hint 2: i=3 prints 3, i=2 prints 2, i=1 prints 1. Then i=0 fails the check.|Hint 3: Type: 3 2 1">
+      <p class="pylearn-body-text">
+        <strong>Challenge 3:</strong> What does this loop print? Type all output values on one line,
+        space-separated.
+      </p>
+      <input class="pylearn-input" type="text" placeholder="e.g. 3 2 1">
+      <button class="pylearn-btn" data-submit>Check Answer</button>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+    <!-- Challenge 4: MCQ — condition never runs -->
+    <div class="pylearn-card" data-quiz
+         data-hints="Hint 1: Python checks the condition BEFORE running the body. What is i at the start?|Hint 2: i starts at 1. Which condition is False when i equals 1?|Hint 3: 1 > 5 is False. A while loop with a False initial condition runs zero times.">
+      <p class="pylearn-body-text">
+        <strong>Challenge 4:</strong> <code>i</code> starts at 1. Which condition would cause the <code>while</code> loop body
+        to NEVER execute — not even once?
+      </p>
+      <div class="pylearn-code-block">
+        <pre><code class="language-python">i = 1
+while [condition]:
+    print(i)
+    i += 1</code></pre>
+      </div>
+      <div class="pylearn-options">
+        <button class="pylearn-quiz__option" data-answer="wrong">A) i <= 5</button>
+        <button class="pylearn-quiz__option" data-answer="correct">B) i > 5</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">C) i == 1</button>
+        <button class="pylearn-quiz__option" data-answer="wrong">D) i < 5</button>
+      </div>
+      <div class="pylearn-quiz__feedback"></div>
+    </div>
+
+  </section>
+
+</div>

@@ -1,0 +1,41 @@
+{% extends "sidebar.html" %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/materials.css' %}">
+
+<div class="upload-container">
+
+    <h4>Upload Material</h4>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" name="title" required>
+        </div>
+
+        <div class="form-group">
+            <label>Course</label>
+            <select name="course_type" required>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="react">React</option>
+                <option value="android">Android</option>
+                <option value="cyber">Cyber Security</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>File</label>
+            <input type="file" name="file" required>
+        </div>
+
+        <button type="submit" class="btn-submit">Upload</button>
+
+    </form>
+
+</div>
+
+{% endblock %}

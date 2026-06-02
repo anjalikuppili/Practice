@@ -1,0 +1,372 @@
+{% extends 'base_observability.html' %}
+
+{% block title %}Redis Intelligence | Observability{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ─── Cache effectiveness bar ───────────────────────────────────────── */
+    .cache-bar-wrap {
+        height: 5px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 0.6rem;
+    }
+    .cache-bar {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.4s ease;
+    }
+    .cache-bar.hit   { background: var(--emerald); }
+    .cache-bar.miss  { background: var(--red); }
+
+    /* ─── Stat list (broker / stability) ───────────────────────────────── */
+    .stat-list {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        overflow: hidden;
+    }
+    .stat-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.58rem 0.85rem;
+        border-bottom: 1px solid var(--border-subtle);
+        gap: 0.85rem;
+    }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row:hover { background: var(--bg-row-hover); }
+    .stat-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        line-height: 1.25;
+    }
+    .stat-label-sub {
+        font-size: 10px;
+        color: var(--text-tertiary);
+        margin-top: 2px;
+        line-height: 1.3;
+    }
+    .stat-val {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .stat-val.normal  { color: var(--green); }
+    .stat-val.warning { color: var(--amber); }
+    .stat-val.danger  { color: var(--red); }
+    .stat-val.none    { color: var(--text-tertiary); }
+    .stat-val.neutral { color: var(--text-secondary); }
+
+    /* ─── Severity badge ────────────────────────────────────────────────── */
+    .sev-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.15rem 0.45rem;
+        border-radius: var(--radius-badge);
+        flex-shrink: 0;
+    }
+    .sev-badge::before {
+        content: '';
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+    .sev-badge.normal  { background: rgba(74,222,128,0.1);  color: var(--green); }
+    .sev-badge.normal::before  { background: var(--green); }
+    .sev-badge.warning { background: rgba(251,191,36,0.1);  color: var(--amber); }
+    .sev-badge.warning::before { background: var(--amber); }
+    .sev-badge.danger  { background: rgba(248,113,113,0.12); color: var(--red); }
+    .sev-badge.danger::before  { background: var(--red); }
+    .sev-badge.none    { background: rgba(255,255,255,0.04); color: var(--text-tertiary); }
+    .sev-badge.none::before    { background: var(--text-tertiary); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-header__title">Redis Intelligence</h1>
+        <p class="page-header__sub">Cache health, memory pressure, broker activity, and operational stability</p>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PHASE 1 — REDIS HEALTH GRID
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-summary-grid">
+
+    <div class="ops-card sev-{{ redis_severity.memory }}">
+        <span class="ops-card__label">Memory</span>
+        <span class="ops-card__value {{ redis_severity.memory }}">
+            {% if memory_used_mb is not none %}{{ memory_used_mb }} MB{% else %}--{% endif %}
+        </span>
+        <span class="ops-card__sub">
+            {% if memory_used_pct is not none %}{{ memory_used_pct }}% of max{% elif memory_max_mb is none %}no limit set{% else %}--{% endif %}
+        </span>
+    </div>
+
+    <div class="ops-card sev-{{ redis_severity.hit_rate }}">
+        <span class="ops-card__label">Hit Rate</span>
+        <span class="ops-card__value {{ redis_severity.hit_rate }}">
+            {% if hit_rate is not none %}{{ hit_rate }}%{% else %}--{% endif %}
+        </span>
+        <span class="ops-card__sub">cache effectiveness</span>
+    </div>
+
+    <div class="ops-card sev-{{ redis_severity.clients }}">
+        <span class="ops-card__label">Clients</span>
+        <span class="ops-card__value {{ redis_severity.clients }}">{{ connected_clients }}</span>
+        <span class="ops-card__sub">connected</span>
+    </div>
+
+    <div class="ops-card sev-{{ redis_severity.ops }}">
+        <span class="ops-card__label">Ops/sec</span>
+        <span class="ops-card__value {{ redis_severity.ops }}">{{ ops_per_sec }}</span>
+        <span class="ops-card__sub">commands/second</span>
+    </div>
+
+    <div class="ops-card sev-{{ redis_severity.evictions }}">
+        <span class="ops-card__label">Evictions</span>
+        <span class="ops-card__value {{ redis_severity.evictions }}">{{ evictions_per_sec }}/s</span>
+        <span class="ops-card__sub">key eviction rate</span>
+    </div>
+
+    <div class="ops-card sev-{{ redis_severity.blocked }}">
+        <span class="ops-card__label">Blocked</span>
+        <span class="ops-card__value {{ redis_severity.blocked }}">{{ blocked_clients }}</span>
+        <span class="ops-card__sub">blocked clients</span>
+    </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PHASE 2 — CACHE EFFECTIVENESS
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--emerald);"></div>
+        <h2 class="section-head__title">Cache Effectiveness</h2>
+        <span class="section-head__desc">Hit/miss ratio, expiration activity, and keyspace size</span>
+    </div>
+
+    <div class="metric-row">
+
+        <div class="mcard {{ redis_severity.hit_rate }}">
+            <div class="mcard__label">Cache Hit Rate</div>
+            <div class="mcard__value">
+                {% if hit_rate is not none %}{{ hit_rate }}<small>%</small>{% else %}--{% endif %}
+            </div>
+            <div class="cache-bar-wrap">
+                <div class="cache-bar hit" style="width: {{ hit_pct }}%;"></div>
+            </div>
+            <div class="mcard__desc" style="margin-top: 0.5rem;">{{ hit_pct }}% hits · {{ miss_pct }}% misses</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Hits / sec</div>
+            <div class="mcard__value">{{ hits_rate }}<small>ops</small></div>
+            <div class="mcard__desc">Successful cache lookups (1m rate)</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Misses / sec</div>
+            <div class="mcard__value">{{ misses_rate }}<small>ops</small></div>
+            <div class="mcard__desc">Cache lookups with no result (1m rate)</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Expirations / sec</div>
+            <div class="mcard__value">{{ expired_rate }}<small>ops</small></div>
+            <div class="mcard__desc">TTL-expired key removals (1m rate)</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Keyspace Size</div>
+            <div class="mcard__value">{{ keyspace_size }}</div>
+            <div class="mcard__desc">Total keys across all databases</div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PHASE 3 — REDIS PRESSURE & SATURATION
+     ═══════════════════════════════════════════════════════════════════════ -->
+<section class="dash-section">
+    <div class="section-head">
+        <div class="section-head__accent" style="background: var(--amber);"></div>
+        <h2 class="section-head__title">Pressure &amp; Saturation</h2>
+        <span class="section-head__desc">Memory fragmentation, connection load, and command throughput</span>
+    </div>
+
+    <div class="metric-row">
+
+        <div class="mcard {{ redis_severity.memory }}">
+            <div class="mcard__label">Memory Used</div>
+            <div class="mcard__value">
+                {% if memory_used_mb is not none %}{{ memory_used_mb }}<small>MB</small>{% else %}--{% endif %}
+            </div>
+            <div class="mcard__desc">
+                RSS: {% if memory_rss_mb is not none %}{{ memory_rss_mb }} MB{% else %}--{% endif %}
+            </div>
+        </div>
+
+        <div class="mcard {{ redis_severity.fragmentation }}">
+            <div class="mcard__label">Fragmentation Ratio</div>
+            <div class="mcard__value">
+                {% if fragmentation_ratio is not none %}{{ fragmentation_ratio }}{% else %}--{% endif %}
+            </div>
+            <div class="mcard__desc">Healthy: 1.0–1.5 · High = fragmented · Low = swapping</div>
+        </div>
+
+        <div class="mcard {{ redis_severity.clients }}">
+            <div class="mcard__label">Connected Clients</div>
+            <div class="mcard__value">{{ connected_clients }}</div>
+            <div class="mcard__desc">Active client connections</div>
+        </div>
+
+        <div class="mcard {{ redis_severity.blocked }}">
+            <div class="mcard__label">Blocked Clients</div>
+            <div class="mcard__value">{{ blocked_clients }}</div>
+            <div class="mcard__desc">Waiting on BLPOP / BRPOP / WAIT</div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__label">Commands / sec</div>
+            <div class="mcard__value">{{ total_commands_rate }}<small>ops</small></div>
+            <div class="mcard__desc">Total Redis command throughput (1m rate)</div>
+        </div>
+
+        <div class="mcard {{ redis_severity.rejected }}">
+            <div class="mcard__label">Rejected Conns</div>
+            <div class="mcard__value">{{ rejected_per_sec }}<small>/s</small></div>
+            <div class="mcard__desc">Connections rejected due to maxclients limit</div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PHASE 4 — BROKER & REALTIME ACTIVITY
+     PHASE 5 — STABILITY SIGNALS
+     ═══════════════════════════════════════════════════════════════════════ -->
+<div class="ops-content-grid">
+
+    <!-- Broker & Realtime Activity -->
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--cyan);"></div>
+            <h2 class="section-head__title">Broker &amp; Realtime Activity</h2>
+            <span class="section-head__desc">Pub/Sub channels, patterns, and replica state</span>
+        </div>
+
+        <div class="stat-list">
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Pub/Sub Channels</div>
+                    <div class="stat-label-sub">Active subscribed channels</div>
+                </div>
+                <span class="stat-val {% if pubsub_channels > 0 %}normal{% else %}neutral{% endif %}">
+                    {{ pubsub_channels }}
+                </span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Pub/Sub Patterns</div>
+                    <div class="stat-label-sub">Pattern-based subscriptions</div>
+                </div>
+                <span class="stat-val {% if pubsub_patterns > 0 %}normal{% else %}neutral{% endif %}">
+                    {{ pubsub_patterns }}
+                </span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Connected Replicas</div>
+                    <div class="stat-label-sub">Replica instances in sync</div>
+                </div>
+                <span class="stat-val neutral">{{ connected_replicas }}</span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Blocked Clients</div>
+                    <div class="stat-label-sub">Async queue consumers waiting</div>
+                </div>
+                <span class="stat-val {{ redis_severity.blocked }}">{{ blocked_clients }}</span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Ops / sec</div>
+                    <div class="stat-label-sub">Instantaneous command rate</div>
+                </div>
+                <span class="stat-val neutral">{{ ops_per_sec }}</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stability Signals -->
+    <section class="dash-section" style="margin-bottom: 0;">
+        <div class="section-head">
+            <div class="section-head__accent" style="background: var(--violet);"></div>
+            <h2 class="section-head__title">Stability Signals</h2>
+            <span class="section-head__desc">Persistence, evictions, uptime, and rejection events</span>
+        </div>
+
+        <div class="stat-list">
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Server Uptime</div>
+                    <div class="stat-label-sub">Continuous operation time</div>
+                </div>
+                <span class="stat-val neutral">{{ uptime_display }}</span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Last RDB Save</div>
+                    <div class="stat-label-sub">Snapshot persistence age</div>
+                </div>
+                <span class="stat-val {% if rdb_age_seconds is not none and rdb_age_seconds > 3600 %}warning{% else %}neutral{% endif %}">
+                    {{ rdb_age_display }}
+                </span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">AOF Persistence</div>
+                    <div class="stat-label-sub">Append-only file enabled</div>
+                </div>
+                <span class="stat-val {% if aof_enabled %}normal{% else %}neutral{% endif %}">
+                    {% if aof_enabled %}enabled{% else %}disabled{% endif %}
+                </span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Evictions / sec</div>
+                    <div class="stat-label-sub">Keys removed due to maxmemory policy</div>
+                </div>
+                <span class="stat-val {{ redis_severity.evictions }}">{{ evictions_per_sec }}/s</span>
+            </div>
+            <div class="stat-row">
+                <div>
+                    <div class="stat-label">Rejected Connections</div>
+                    <div class="stat-label-sub">Refused due to maxclients limit</div>
+                </div>
+                <span class="stat-val {{ redis_severity.rejected }}">{{ rejected_per_sec }}/s</span>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}

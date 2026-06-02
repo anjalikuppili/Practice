@@ -1,0 +1,506 @@
+/* ═══════════════════════════════════════════════════════════════
+   pylearn-layout.css  — Navbar, sidebar, grid, lesson chrome
+   Namespace: .pylearn-*
+═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. NAVBAR ───────────────────────────────────────────────── */
+.pylearn-navbar {
+  position:        sticky;
+  top:             0;
+  z-index:         100;
+  height:          56px;
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  padding-inline:  var(--pylearn-space-5);
+  gap:             var(--pylearn-space-4);
+  background:      var(--pylearn-bg-surface);
+  border-bottom:   1px solid var(--pylearn-border);
+  box-shadow:      0 1px 0 var(--pylearn-border);
+}
+
+.pylearn-navbar__brand {
+  display:     flex;
+  align-items: center;
+  gap:         var(--pylearn-space-2);
+  flex-shrink: 0;
+}
+
+.pylearn-navbar__logo {
+  display:     flex;
+  align-items: center;
+}
+
+.pylearn-navbar__wordmark {
+  font-weight:     700;
+  font-size:       1rem;
+  color:           var(--pylearn-text);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.pylearn-navbar__wordmark:hover { color: var(--pylearn-accent); }
+
+.pylearn-navbar__badge {
+  font-size:      var(--pylearn-font-size-xs);
+  font-weight:    700;
+  background:     var(--pylearn-accent-glow);
+  color:          var(--pylearn-accent);
+  border:         1px solid var(--pylearn-border-accent);
+  border-radius:  var(--pylearn-radius-sm);
+  padding:        1px 6px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.pylearn-navbar__center {
+  flex:        1;
+  display:     flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pylearn-navbar__actions {
+  display:     flex;
+  align-items: center;
+  gap:         var(--pylearn-space-1);
+  flex-shrink: 0;
+}
+
+/* ── 2. APP SHELL ────────────────────────────────────────────── */
+.pylearn-shell {
+  display:    flex;
+  min-height: calc(100dvh - 56px);
+}
+
+/* ── 3. SIDEBAR ──────────────────────────────────────────────── */
+.pylearn-sidebar {
+  width:           272px;
+  flex-shrink:     0;
+  background:      var(--pylearn-bg-surface);
+  border-right:    1px solid var(--pylearn-border);
+  overflow-y:      visible;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pylearn-bg-overlay) transparent;
+  transition:      transform var(--pylearn-duration) var(--pylearn-ease),
+                   width     var(--pylearn-duration) var(--pylearn-ease);
+  position:        sticky;
+  top:             56px;
+  align-self:      flex-start;
+}
+
+/* Collapsed state (toggled by JS) */
+.pylearn-sidebar.is-collapsed {
+  width:     0;
+  overflow:  hidden;
+  border:    none;
+}
+
+.pylearn-sidebar__inner {
+  padding: var(--pylearn-space-5) 0 var(--pylearn-space-8);
+}
+
+.pylearn-sidebar__section-label {
+  font-size:      var(--pylearn-font-size-xs);
+  font-weight:    700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color:          var(--pylearn-text-faint);
+  padding:        0 var(--pylearn-space-5) var(--pylearn-space-3);
+}
+
+/* ── Lesson list ── */
+.pylearn-lesson-list {
+  list-style: none;
+}
+
+.pylearn-lesson-list__item { }
+
+.pylearn-lesson-list__link {
+  display:         flex;
+  align-items:     center;
+  gap:             var(--pylearn-space-3);
+  padding:         0.55rem var(--pylearn-space-5);
+  text-decoration: none;
+  color:           var(--pylearn-text-muted);
+  font-size:       var(--pylearn-font-size-sm);
+  font-weight:     500;
+  border-left:     3px solid transparent;
+  transition:
+    background var(--pylearn-duration-fast) var(--pylearn-ease),
+    color       var(--pylearn-duration-fast) var(--pylearn-ease),
+    border-color var(--pylearn-duration-fast) var(--pylearn-ease);
+  position: relative;
+}
+
+.pylearn-lesson-list__link:hover:not(.pylearn-lesson-list__link--locked) {
+  background:  var(--pylearn-bg-raised);
+  color:       var(--pylearn-text);
+}
+
+/* Current lesson */
+.pylearn-lesson-list__item--current .pylearn-lesson-list__link {
+  background:   var(--pylearn-accent-glow);
+  color:        var(--pylearn-accent);
+  border-color: var(--pylearn-accent);
+  font-weight:  600;
+}
+
+/* Completed lesson */
+.pylearn-lesson-list__item--done .pylearn-lesson-list__link {
+  color: var(--pylearn-text-muted);
+}
+.pylearn-lesson-list__item--done .pylearn-lesson-list__icon {
+  color: var(--pylearn-success);
+}
+
+/* Locked lesson */
+.pylearn-lesson-list__link--locked {
+  cursor:   not-allowed;
+  opacity:  0.45;
+}
+
+.pylearn-lesson-list__icon {
+  font-size:   0.8rem;
+  flex-shrink: 0;
+  width:       16px;
+  text-align:  center;
+  color:       var(--pylearn-text-faint);
+}
+
+.pylearn-lesson-list__title {
+  flex:          1;
+  overflow:      hidden;
+  text-overflow: ellipsis;
+  white-space:   nowrap;
+}
+
+.pylearn-lesson-list__meta {
+  font-size:  var(--pylearn-font-size-xs);
+  color:      var(--pylearn-text-faint);
+  flex-shrink: 0;
+}
+
+.pylearn-lesson-list__empty {
+  padding:   var(--pylearn-space-5);
+  font-size: var(--pylearn-font-size-sm);
+  color:     var(--pylearn-text-faint);
+  text-align: center;
+}
+
+/* ── 4. MAIN CONTENT AREA ────────────────────────────────────── */
+.pylearn-main {
+  flex:          1;
+  padding:       var(--pylearn-space-7) var(--pylearn-space-6);
+  max-width:     none;
+  margin-inline: auto;
+  width:         100%;
+  min-width:     0;
+}
+
+/* ── 5. LESSON CHROME ────────────────────────────────────────── */
+.pylearn-lesson__header {
+  margin-bottom: var(--pylearn-space-6);
+}
+
+.pylearn-lesson__meta {
+  display:       flex;
+  align-items:   center;
+  gap:           var(--pylearn-space-2);
+  margin-bottom: var(--pylearn-space-3);
+}
+
+.pylearn-lesson__title {
+  font-size:     var(--pylearn-font-size-2xl);
+  font-weight:   700;
+  line-height:   1.2;
+  color:         var(--pylearn-text);
+  letter-spacing: -0.02em;
+}
+
+.pylearn-lesson__desc {
+  margin-top: var(--pylearn-space-3);
+  color:      var(--pylearn-text-muted);
+  font-size:  var(--pylearn-font-size-md);
+  max-width:  640px;
+}
+
+.pylearn-lesson__body {
+  /* inherits width from pylearn-main */
+}
+
+.pylearn-lesson__footer {
+  margin-top:   var(--pylearn-space-8);
+  padding-top:  var(--pylearn-space-5);
+  border-top:   1px solid var(--pylearn-border);
+}
+
+.pylearn-lesson__nav {
+  display:         flex;
+  align-items:     center;
+  justify-content: space-between;
+  gap:             var(--pylearn-space-4);
+}
+
+.pylearn-complete-form { display: inline-flex; }
+
+/* ── 6. LESSON SECTION ───────────────────────────────────────── */
+.pylearn-section {
+  margin-bottom: var(--pylearn-space-7);
+}
+
+.pylearn-section__label {
+  font-size:      var(--pylearn-font-size-xs);
+  font-weight:    700;
+  color:          var(--pylearn-accent);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom:  var(--pylearn-space-2);
+}
+
+.pylearn-section__heading {
+  font-size:     var(--pylearn-font-size-xl);
+  font-weight:   700;
+  margin-bottom: var(--pylearn-space-4);
+  letter-spacing: -0.01em;
+}
+
+.pylearn-section__body {
+  color:       var(--pylearn-text-muted);
+  font-size:   var(--pylearn-font-size-md);
+  max-width:   700px;
+  line-height: 1.75;
+  margin-bottom: var(--pylearn-space-4);
+}
+
+/* ── 7. CHECKLIST ────────────────────────────────────────────── */
+.pylearn-checklist {
+  list-style:    none;
+  margin-block:  var(--pylearn-space-4);
+  display:       flex;
+  flex-direction: column;
+  gap:           var(--pylearn-space-2);
+}
+
+.pylearn-checklist__item {
+  display:     flex;
+  align-items: flex-start;
+  gap:         var(--pylearn-space-3);
+  font-size:   var(--pylearn-font-size-base);
+  color:       var(--pylearn-text-muted);
+}
+
+.pylearn-checklist__icon {
+  color:      var(--pylearn-accent);
+  flex-shrink: 0;
+  font-size:  0.8rem;
+  margin-top: 0.2em;
+}
+
+/* ── 8. CARD GRID (naming rules) ─────────────────────────────── */
+.pylearn-card-grid {
+  display:        grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap:            var(--pylearn-space-4);
+  margin-block:   var(--pylearn-space-5);
+}
+
+.pylearn-card {
+  border-radius:  12px;
+  border:         1px solid var(--pylearn-border);
+  padding:        1.25rem;
+  background:     var(--pylearn-card);
+  transition:     box-shadow var(--pylearn-duration) var(--pylearn-ease);
+}
+.pylearn-card:hover { box-shadow: var(--pylearn-shadow); }
+
+.pylearn-card__icon {
+  font-size:    1.4rem;
+  margin-bottom: var(--pylearn-space-2);
+}
+.pylearn-card--green .pylearn-card__icon { color: var(--pylearn-success); }
+.pylearn-card--red   .pylearn-card__icon { color: var(--pylearn-danger);  }
+
+.pylearn-card__label {
+  font-size:     var(--pylearn-font-size-sm);
+  font-weight:   600;
+  color:         var(--pylearn-text);
+  margin-bottom: var(--pylearn-space-2);
+}
+
+.pylearn-card__list {
+  list-style:    none;
+  display:       flex;
+  flex-direction: column;
+  gap:           4px;
+}
+.pylearn-card__list li code {
+  font-family: var(--pylearn-font-mono);
+  font-size:   0.84rem;
+  color:       var(--pylearn-text-muted);
+  background:  transparent;
+  border:      none;
+  padding:     0;
+}
+
+/* ── 9. DATA TYPE GRID ───────────────────────────────────────── */
+.pylearn-type-grid {
+  display:       grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap:           var(--pylearn-space-4);
+  margin-block:  var(--pylearn-space-5);
+}
+
+.pylearn-type-card {
+  background:    var(--pylearn-bg-surface);
+  border:        1px solid var(--pylearn-border);
+  border-radius: var(--pylearn-radius-lg);
+  padding:       var(--pylearn-space-4);
+  transition:
+    border-color var(--pylearn-duration-fast) var(--pylearn-ease),
+    box-shadow   var(--pylearn-duration-fast) var(--pylearn-ease),
+    transform    var(--pylearn-duration-fast) var(--pylearn-ease);
+}
+.pylearn-type-card:hover {
+  border-color: var(--pylearn-border-accent);
+  box-shadow:   0 0 0 3px var(--pylearn-accent-glow);
+  transform:    translateY(-2px);
+}
+
+.pylearn-type-card__header {
+  display:       flex;
+  align-items:   center;
+  gap:           var(--pylearn-space-2);
+  margin-bottom: var(--pylearn-space-2);
+}
+
+.pylearn-type-card__badge {
+  font-family:    var(--pylearn-font-mono);
+  font-size:      var(--pylearn-font-size-xs);
+  font-weight:    700;
+  background:     var(--pylearn-accent-glow);
+  color:          var(--pylearn-accent);
+  border-radius:  var(--pylearn-radius-sm);
+  padding:        2px 7px;
+  letter-spacing: .04em;
+}
+
+.pylearn-type-card__name {
+  font-weight: 600;
+  font-size:   var(--pylearn-font-size-sm);
+  color:       var(--pylearn-text);
+}
+
+.pylearn-type-card__desc {
+  font-size:     var(--pylearn-font-size-sm);
+  color:         var(--pylearn-text-muted);
+  margin-bottom: var(--pylearn-space-2);
+  line-height:   1.5;
+}
+
+.pylearn-type-card__example {
+  font-family:   var(--pylearn-font-mono);
+  font-size:     0.8rem;
+  color:         var(--pylearn-text-faint);
+  display:       block;
+  word-break:    break-all;
+}
+
+/* ── 10. QUIZ ────────────────────────────────────────────────── */
+.pylearn-section--quiz {
+  background:    var(--pylearn-bg-surface);
+  border:        1px solid var(--pylearn-border);
+  border-radius: var(--pylearn-radius-xl);
+  padding:       var(--pylearn-space-6);
+}
+
+.pylearn-quiz__question {
+  font-size:     var(--pylearn-font-size-md);
+  font-weight:   600;
+  color:         var(--pylearn-text);
+  margin-bottom: var(--pylearn-space-4);
+}
+
+.pylearn-quiz__options {
+  display:               grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap:                   var(--pylearn-space-3);
+}
+
+.pylearn-quiz__option {
+  background:    var(--pylearn-bg-raised);
+  border:        1px solid var(--pylearn-border);
+  border-radius: var(--pylearn-radius);
+  color:         var(--pylearn-text-muted);
+  font-family:   var(--pylearn-font-mono);
+  font-size:     var(--pylearn-font-size-sm);
+  font-weight:   600;
+  padding:       0.65rem 1rem;
+  cursor:        pointer;
+  transition:
+    background   var(--pylearn-duration-fast) var(--pylearn-ease),
+    border-color var(--pylearn-duration-fast) var(--pylearn-ease),
+    color        var(--pylearn-duration-fast) var(--pylearn-ease),
+    transform    var(--pylearn-duration-fast) var(--pylearn-ease);
+}
+.pylearn-quiz__option:hover:not(:disabled) {
+  border-color: var(--pylearn-border-accent);
+  color:        var(--pylearn-text);
+  transform:    translateY(-1px);
+}
+.pylearn-quiz__option.is-correct {
+  background:    var(--pylearn-success-bg);
+  border-color:  var(--pylearn-success);
+  color:         var(--pylearn-success);
+}
+.pylearn-quiz__option.is-wrong {
+  background:    var(--pylearn-danger-bg);
+  border-color:  var(--pylearn-danger);
+  color:         var(--pylearn-danger);
+}
+.pylearn-quiz__option:disabled { cursor: default; }
+
+.pylearn-quiz__feedback {
+  margin-top:    var(--pylearn-space-4);
+  padding:       var(--pylearn-space-3) var(--pylearn-space-4);
+  border-radius: var(--pylearn-radius);
+  font-size:     var(--pylearn-font-size-sm);
+  font-weight:   500;
+}
+.pylearn-quiz__feedback.is-correct {
+  background: var(--pylearn-success-bg);
+  color:      var(--pylearn-success);
+}
+.pylearn-quiz.is-correct {
+  border-color: #22c55e;
+}
+.pylearn-quiz__feedback.is-wrong {
+  background: var(--pylearn-danger-bg);
+  color:      var(--pylearn-danger);
+}
+
+/* ── 11. RESPONSIVE ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .pylearn-sidebar {
+    position:   fixed;
+    top:        56px;
+    left:       0;
+    z-index:    50;
+    transform:  translateX(-100%);
+    transition: transform var(--pylearn-duration) var(--pylearn-ease);
+    box-shadow: var(--pylearn-shadow-lg);
+  }
+  .pylearn-sidebar.is-open {
+    transform: translateX(0);
+  }
+  .pylearn-main {
+    padding: var(--pylearn-space-5) var(--pylearn-space-4);
+  }
+  .pylearn-lesson__title { font-size: 1.6rem; }
+  .pylearn-type-grid     { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .pylearn-navbar__center { display: none; }
+  .pylearn-lesson__nav    { flex-direction: column; align-items: stretch; }
+  .pylearn-btn            { justify-content: center; }
+}

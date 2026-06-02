@@ -1,0 +1,130 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+
+{% block title %}Telecaller Dashboard{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/tc.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="telecaller-dashboard">
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="dashboard-header__copy">
+                <span class="dashboard-header__eyebrow">Telecaller workspace</span>
+                <h1 class="dashboard-header__title">Lead performance dashboard</h1>
+                <p class="dashboard-header__subtitle">
+                    Track lead quality, source mix, and conversion activity in one responsive CRM view.
+                </p>
+            </div>
+            <div class="dashboard-header__status">
+                <span class="dashboard-header__status-dot"></span>
+                Live overview
+            </div>
+        </header>
+
+        <div class="dashboard-toolbar">
+            <div class="dashboard-toolbar__filters">
+                <div class="dashboard-filter">
+                    <label class="dashboard-filter__label" for="leadTypeSelect">Lead Type</label>
+                    <select class="form-select" id="leadTypeSelect">
+                        <option value="client">Client</option>
+                        <option value="student">Student</option>
+                        <option value="graduate">Graduate</option>
+                    </select>
+                </div>
+
+                <div class="dashboard-filter">
+                    <label class="dashboard-filter__label" for="dateFilterSelect">Date Range</label>
+                    <select class="form-select" id="dateFilterSelect">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="7">Last 7 Days</option>
+                        <option value="30">Last 30 Days</option>
+                    </select>
+                </div>
+            </div>
+
+            <a href="{% url 'telecaller-leads' %}" class="dashboard-add-btn">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                <span>Add New Lead</span>
+            </a>
+        </div>
+
+        <section class="dashboard-section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-heading__eyebrow">KPI overview</span>
+                    <h2 class="section-heading__title">Performance snapshot</h2>
+                </div>
+            </div>
+
+            <div id="dashboard-wrapper" class="dashboard-kpi-wrapper"></div>
+        </section>
+
+        <section class="dashboard-section analytics-section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-heading__eyebrow">Analytics</span>
+                    <h2 class="section-heading__title">Lead intelligence</h2>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <article class="chart-card">
+                    <div class="chart-card__header">
+                        <div>
+                            <h3 class="chart-card__title">Lead Source Distribution</h3>
+                            <p class="chart-card__subtitle">Where new enquiries are coming from.</p>
+                        </div>
+                    </div>
+                    <div class="chart-card__body">
+                        <canvas id="sourceChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-card__header">
+                        <div>
+                            <h3 class="chart-card__title">Course / Service Demand</h3>
+                            <p class="chart-card__subtitle">Most requested courses and services.</p>
+                        </div>
+                    </div>
+                    <div class="chart-card__body">
+                        <canvas id="courseChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-card__header">
+                        <div>
+                            <h3 class="chart-card__title">Lead Pipeline</h3>
+                            <p class="chart-card__subtitle">Progression from total enquiries to conversions.</p>
+                        </div>
+                    </div>
+                    <div class="chart-card__body">
+                        <canvas id="pipelineChart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <div class="chart-card__header">
+                        <div>
+                            <h3 class="chart-card__title">Lead Status Breakdown</h3>
+                            <p class="chart-card__subtitle">Current status mix across the selected lead type.</p>
+                        </div>
+                    </div>
+                    <div class="chart-card__body">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+</section>
+
+<script src="{% static 'js/telecaller_dashboard.js' %}"></script>
+{% endblock %}

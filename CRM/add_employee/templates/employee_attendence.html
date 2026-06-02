@@ -1,0 +1,206 @@
+{% extends 'sidebar.html' %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+{% load static %}
+<link rel="stylesheet" href="{% static 'css/emp_attendance.css' %}?v=2.0">
+
+<h1 class="text-center">Attendance</h1>
+<div class="legend-container">
+     
+
+    <div class="legend-item">
+        <span class="status-dot present"></span> Present
+    </div>
+    <div class="legend-item">
+        <span class="status-dot absent"></span> Absent
+    </div>
+    <div class="legend-item">
+        <span class="status-dot holiday-present"></span> Present (Holiday)
+    </div>
+    <div class="legend-item">
+        <span class="status-dot off"></span> Week Off
+    </div>
+    <div class="legend-item">
+        <span class="status-dot holiday"></span> Holiday
+    </div>
+
+     <div class="summary-container">
+    <div class="summary-item">
+        <span class="count-label">Present</span>
+        <span class="count-value present-text" id="cnt-present">0</span>
+    </div>
+    <div class="summary-item">
+        <span class="count-label">Absent</span>
+        <span class="count-value absent-text" id="cnt-absent">0</span>
+    </div>
+    <div class="summary-item">
+        <span class="count-label">Present (Holiday)</span>
+        <span class="count-value holiday-present-text" id="cnt-holiday-present">0</span>
+    </div>
+    <div class="summary-item">
+        <span class="count-label">Week Off</span>
+        <span class="count-value off-text" id="cnt-off">0</span>
+    </div>
+    <div class="summary-item">
+        <span class="count-label">Holiday</span>
+        <span class="count-value holiday-text" id="cnt-holiday">0</span>
+    </div>
+</div>
+
+</div>
+
+<div class="calendar-container">
+  <div class="calendar-header">
+    <div>
+      <select id="monthSelect"></select>
+      <select id="yearSelect"></select>
+    </div>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+</div>
+
+<script>
+  let events = JSON.parse('{{ events|escapejs }}');
+
+  const calendar = document.getElementById("calendar");
+  const monthSelect = document.getElementById("monthSelect");
+  const yearSelect = document.getElementById("yearSelect");
+
+  // DOM Elements for counts
+  const elPresent = document.getElementById("cnt-present");
+  const elAbsent = document.getElementById("cnt-absent");
+  const elHolidayPresent = document.getElementById("cnt-holiday-present");
+  const elOff = document.getElementById("cnt-off");
+  const elHoliday = document.getElementById("cnt-holiday");
+
+  const months = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  let currentMonth = {{ selected_month }} - 1;
+  let currentYear = {{ selected_year }};
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  // Dropdowns
+  months.forEach((m,i)=>{
+    const opt=document.createElement("option");
+    opt.value=i; opt.textContent=m;
+    if(i===currentMonth) opt.selected=true;
+    monthSelect.appendChild(opt);
+  });
+
+  for(let y=currentYear-5;y<=currentYear+5;y++){
+    const opt=document.createElement("option");
+    opt.value=y; opt.textContent=y;
+    if(y===currentYear) opt.selected=true;
+    yearSelect.appendChild(opt);
+  }
+
+  function renderCalendar(month, year){
+    calendar.innerHTML="";
+
+    // 1. Reset Counters
+    let counts = {
+        present: 0,
+        absent: 0,
+        holidayPresent: 0,
+        off: 0,
+        holiday: 0
+    };
+
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{
+      const div=document.createElement("div");
+      div.className="day-name";
+      div.textContent=d;
+      calendar.appendChild(div);
+    });
+
+    const firstDay=new Date(year,month,1).getDay();
+    const daysInMonth=new Date(year,month+1,0).getDate();
+
+    for(let i=0;i<firstDay;i++){
+      calendar.innerHTML+=`<div class="day empty"></div>`;
+    }
+
+    for(let d=1;d<=daysInMonth;d++){
+
+      const cellDate=new Date(year,month,d);
+      cellDate.setHours(0,0,0,0);
+
+      const dateISO=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const eventsForDay=events.filter(e=>e.start===dateISO);
+
+      const hasHolidayPresent = eventsForDay.some(e=>e.type==="holiday-present");
+      const hasHoliday = eventsForDay.some(e=>e.type==="holiday");
+      const hasPresent = eventsForDay.some(e=>e.type==="present");
+      const hasAbsent  = eventsForDay.some(e=>e.type==="absent");
+      const hasOff     = eventsForDay.some(e=>e.type==="off");
+
+
+      // ⬜ Future non-holiday
+      if(cellDate>today && !hasHoliday){
+        calendar.innerHTML+=`<div class="day future">${d}</div>`;
+        continue; // Do not count future days
+      }
+let type=null;
+
+// 🟠 HOLIDAY + PRESENT
+if(hasHolidayPresent){
+  type="holiday-present";
+  counts.holidayPresent++;
+}
+
+// 🔵 HOLIDAY
+else if(hasHoliday){
+  type="holiday";
+  counts.holiday++;
+}
+
+// 🟢 PRESENT
+else if(hasPresent){
+  type="present";
+  counts.present++;
+}
+
+// 🔴 ABSENT
+else if(hasAbsent){
+  type="absent";
+  counts.absent++;
+}
+
+// ⚫ WEEK OFF
+else if(hasOff){
+  type="off";
+  counts.off++;
+}
+
+
+      const cls = type ? `${type}-day` : "";
+      calendar.innerHTML+=`<div class="day ${cls}">${d}</div>`;
+    }
+
+    // 2. Update UI with final counts
+    elPresent.innerText = counts.present;
+    elAbsent.innerText = counts.absent;
+    elHolidayPresent.innerText = counts.holidayPresent;
+    elOff.innerText = counts.off;
+    elHoliday.innerText = counts.holiday;
+  }
+
+  function reloadWithMonthYear(){
+    const m=parseInt(monthSelect.value)+1;
+    const y=parseInt(yearSelect.value);
+    window.location.href=`?month=${m}&year=${y}`;
+  }
+
+  monthSelect.addEventListener("change",reloadWithMonthYear);
+  yearSelect.addEventListener("change",reloadWithMonthYear);
+
+  renderCalendar(currentMonth,currentYear);
+</script>
+
+{% endblock %}

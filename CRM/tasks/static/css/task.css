@@ -1,0 +1,1413 @@
+body {
+    font-family: Poppins, Arial, sans-serif;
+    padding: 0;
+}
+
+.header-controls {
+    display: flex;
+    justify-content: space-between;  /* LEFT ↔ RIGHT separation */
+    align-items: center;
+    margin-bottom: 15px;
+    gap: 8px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.drop {
+    min-width: 180px;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.calendar-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-wrapper input {
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+/* Responsive (VERY IMPORTANT) */
+@media (max-width: 768px) {
+    .header-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .header-left,
+    .header-right {
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .search-container {
+        width: 100%;
+    }
+}
+
+    
+/* Make all controls the same height */
+
+.drop,
+.add-btn,
+.calendar-icon {
+    height: 40px;  
+}
+
+
+
+/* Calendar */
+#calendarinput {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+
+.container {
+    margin: auto;
+    background: none;             
+    padding: 10px 0;              
+    border-radius: 0;             
+    box-shadow: none;             
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+table th, table td {    
+    padding: 10px;
+    text-align: center;          
+    border-bottom: 1px solid #ddd;
+}
+table th {
+    background-color: #292C47;
+    color: white;
+}
+table td {
+    font-size: 15px;
+}
+.table-header th {
+    background-color: #1a2244;
+    color: white;
+    padding: 12px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #dee2e6; 
+    font-size:14px;
+}
+.table-responsive-wrapper {
+    width: 100%;
+}
+
+.main-task-table {
+    min-width: 1200px;
+}
+
+thead.header {
+    border-radius: 5px 5px 0 0;
+}
+
+
+.actions a {
+    margin-right: 10px;
+    color: black;
+    text-decoration: none;
+}
+
+.drop{
+    background-color: #292C47;
+    color: white;
+    border-radius: 20px;
+    height:35px;
+    padding:5px;
+    border-radius: 25px 25px 25px 25px;
+    min-width: 180px;
+    margin-right: 100px;
+    
+}
+/* Style only the dropdown options */
+.drop option {
+    background-color: white;    
+    color: black;              
+}
+
+.view-icon {color: #292C47;}
+.edit-icon {color: #007bff; }
+.delete-icon {color: red;}
+
+.save {
+    background-color:  #1a2244;
+    color: white;
+    border-radius: 8px;   
+    padding: 6px 16px;    
+    border: none;         
+    cursor: pointer;      
+}
+
+h1 {
+    font-size: 20px;  
+    color: #09254C;
+    opacity: 1;
+    font-weight: bold;
+    top: 175px;
+    left: 420px;
+}
+
+
+.btn-primary {
+  background-color: linear-gradient(135deg, #2d5d98, #3a99b6);
+  border: none;
+  border-radius: 6px;
+}
+
+
+.btn-primary:hover {
+  background-color: #29648e;
+  color: white;
+}
+
+/*================EMPLOYEE SIDE ============*/
+.emp-remark-btn {
+    background: linear-gradient(135deg, #4e73df, #224abe);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 8px rgba(78, 115, 223, 0.3);
+}
+
+.emp-remark-btn i {
+    font-size: 14px;
+}
+
+.emp-remark-btn:hover {
+    background: rgb(180, 178, 225) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(78, 115, 223, 0.4);
+}
+
+.emp-remark-btn:active {
+    transform: scale(0.96);
+    box-shadow: 0 2px 6px rgba(78, 115, 223, 0.3);
+}
+
+
+
+
+
+.border {
+  background: #fff;
+}
+
+h5.fw-bold {
+  color: #1a237e;
+}
+
+
+.main-task-table td:nth-child(5),
+.main-task-table td:nth-child(6),
+.main-task-table td:nth-child(7),
+.main-task-table td:nth-child(8)  {
+    white-space: nowrap;
+}
+
+.status-select:has(option[value="Inprogress"]:checked) {
+    color: #67128b !important;
+    font-weight: bold;
+
+}
+
+/*-----------------add task---------------*/
+
+.add_task {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.943);
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.form-control, .form-select {
+    background-color: #fff !important;  
+    border: 1px solid #000 !important;  
+    padding: 8px 12px;
+    border-radius: 5px;
+    width: 100%;
+    color: #000;                        
+}
+
+
+.submit-btn {
+    background-color: #061e38;
+    color: white;
+    padding: 10px 40px;
+    border-radius: 5px;
+    border: none;
+    font-size: 16px;
+    margin-top: 20px;
+}
+
+.form-label {
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+/* Medium screen adjustments */
+@media (min-width: 768px) {
+    .row {
+        gap: 20px 0;
+    }
+}
+
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+.close-icon {
+    color: black;       /* X color */
+    font-size: 20px;    /* size of X */
+    cursor: pointer;    /* pointer on hover */
+    user-select: none;  /* optional, prevent selection */
+}
+.priority-low {
+    background-color: #747774;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.priority-medium {
+    background-color: #ffc677c5;
+    color: black;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+  
+.priority-high {
+    background-color: #dc3545;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/*edit task ui*/
+.custom-header {
+    background-color: #2f3352;
+    color: #fff;
+    border-bottom: none;
+}
+
+/* Row layout */
+.task-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Label */
+.task-label {
+    font-weight: 600;
+    color: #222;
+    width: 40%;
+}
+
+/* Value */
+.task-value {
+    width: 60%;
+    color: #444;
+}
+
+/* Editable input */
+.edit-input {
+    max-width: 200px;
+}
+
+/* Save button */
+.save-btn {
+    background-color: #0d2b4d;
+    color: white;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 6px;
+}
+    
+/* Priority colors */
+.prioritylow {
+    color: rgb(127, 134, 127);
+    font-weight: 600;
+}
+
+.prioritymedium {
+    color: orange;
+    font-weight: 600;
+}
+
+.priorityhigh {
+    color: red;
+    font-weight: 600;
+}
+
+
+/****************************/
+   
+/* STATUS */
+.status-label {
+    font-size: 12px;
+    margin-top: 5px;
+    font-weight: bold;
+}
+
+.status-notstarted{
+    color:#842029 !important;
+    border:2px solid #f5c2c7 !important;
+    border-left:6px solid #dc3545 !important;
+    background-color:#fff5f5 !important;
+}
+
+/* INPROGRESS */
+.status-inprogress{
+    color:#664d03 !important;
+    border:2px solid #ffe69c !important;
+    border-left:6px solid #ffc107 !important;
+    background-color:#fff9e6 !important;
+}
+
+/* COMPLETED */
+.status-completed{
+    color:#0f5132 !important;
+    border:2px solid #badbcc !important;
+    border-left:6px solid #198754 !important;
+    background-color:#f1fbf6 !important;
+}
+
+.employee-review {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    display: inline-block;
+    font-size: 15px;
+}
+      
+/*  NOT STARTED (strong red) */
+.review-notstarted {
+    color: #d90429;
+}
+
+/* IN PROGRESS (decent professional tone) */
+.review-inprogress {
+    color: #ef9b1d;
+}
+
+/* COMPLETED (green) */
+.review-completed {
+    color: #0c653c;
+}
+
+
+.fileicon {
+    color: #2b0777;
+    font-size: 16px;
+}
+.project-pill {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    backdrop-filter: blur(6px);
+}
+
+
+/* Header styling */
+.modal-body table thead th {
+    background: #b2b7d3;
+    color: rgb(6, 25, 85);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/*  Force remove ALL input styling (including browser styles) */
+.modal-body table input:not([type="date"]) {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100%;
+    font-size: 14px;
+    color: #333;
+    appearance: none;          /* remove browser styles */
+    -webkit-appearance: none;  /* chrome */
+    -moz-appearance: none;     /* firefox */
+}
+
+/* Remove calendar icon background box */
+.modal-body table input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 1;
+    filter: invert(0);   /* ensures visible icon */
+}
+.modal-body table input[type="date"] {
+    position: relative;
+}
+
+/* Fix Chrome hiding icon issue */
+.modal-body table input[type="date"]::-webkit-calendar-picker-indicator {
+    display: block;
+}
+/* Optional clean spacing */
+.modal-body table td {
+    padding: 10px;
+}
+/*  Force tbody row color */
+.modal-body table tbody tr td {
+    background-color: #dbecf3 !important;
+}
+
+/* Alternate rows (optional - clean UI) */
+.modal-body table tbody tr:nth-child(even) td {
+    background-color: #fefff2d6 !important;
+}
+
+/*  Employee remark (READONLY) */
+.modal-body table input[readonly] {
+    color: #3f3c3c;              /* dull text */
+    font-style: italic;       /* optional */
+    cursor: not-allowed;
+    opacity: 0.8;
+}  
+
+/* Admin remark (EDITABLE) */
+.modal-body table input:not([readonly]) {
+    color: #000;
+    border-bottom: 1px solid #5a67ff;   /* subtle underline */
+    background: #fff3;                  /* light highlight */
+}
+/* editable focus effect */
+.modal-body table input:not([readonly]):focus {
+    border-bottom: 2px solid #5a67ff;
+}
+/* Restore date input look */
+.modal-body table input[type="date"] {
+    background: #ffffff !important;
+    border: 1px solid #ccc !important;
+    border-radius: 6px;
+    padding: 4px 8px !important;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+}
+/*  Add vertical column lines */
+.modal-body table th,
+.modal-body table td {
+    border-right: 1px solid #c5c5c5;
+}
+
+/* Remove last column right border (clean look) */
+.modal-body table th:last-child,
+.modal-body table td:last-child {
+    border-right: none;
+}
+.modal-body table th,
+.modal-body table td {
+    border-right: 1px solid #c5c5c5 !important;
+}
+/*  ADMIN REMARK - WHEN VALUE EXISTS (SAVED TEXT) */
+.modal-body table input[name="admin_remark[]"][readonly] {
+    color: #3d0dfd !important;   /* blue highlight */
+    font-weight: 600;
+    font-style: italic;
+}
+  
+/*  EMPTY FIELD (DEFAULT STATE) */
+.modal-body table input[name="admin_remark[]"]:not([readonly]) {
+    color: #555;   /* normal typing color */
+    font-style: italic;
+}
+.modal-body table input[name="employee_remark[]"][readonly] {
+    color: #51042b !important;   
+    font-weight: 600;
+    font-style: italic;
+}
+
+/*  EMPTY FIELD (DEFAULT STATE) */
+.modal-body table input[name="employee_remark[]"]:not([readonly]) {
+    color: #555;   /* normal typing color */
+    font-style: italic;
+}
+.search-container {
+    width: 280px;
+}
+
+.search-input {
+    padding: 10px 15px 10px 40px;
+    border-radius: 30px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.search-input:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 6px rgba(13, 110, 253, 0.2);
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-size: 14px;
+}
+#empTable td:nth-child(2) {
+    max-width: 250px;
+    white-space: normal;
+    word-break: break-word;
+}
+#taskTable td:nth-child(2) {
+    max-width: 250px;
+    white-space: normal;
+    word-break: break-word;
+}
+/* LOCK OVERLAY */
+.form-lock {
+    position: relative;
+}
+
+.form-lock::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    cursor: not-allowed;
+}
+/**=========OVERDUE BADGE FOR ADMIN SIDE===========*/
+
+.overdue-badge {
+    background-color: #dc3545;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-top: 5px;
+    display: inline-block;
+}
+
+
+
+.task-cards-container {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .table-responsive-wrapper {
+        display: none;
+    }
+
+    .task-cards-container {
+        display: block;
+        padding: 10px;
+    }
+}
+
+/* CARD STYLE */
+.task-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    font-size: 13px;
+}
+
+/* TOP */
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.task-title {
+    font-weight: 600;
+    max-width: 70%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* MIDDLE */
+.card-middle {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: #555;
+}
+
+.emp-name {  
+    font-weight: 500;
+    color: #030d5e;
+}
+ 
+/* BOTTOM */
+.card-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+ 
+/* ACTIONS */ 
+.card-actions i {
+    margin-left: 10px;
+    color: #333;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* BADGES SMALL */
+.task-card .badge {
+    font-size: 11px;
+    padding: 4px 6px;
+}
+
+
+.bg-low{
+    background-color: #747774;
+    color: rgb(255, 255, 255);
+}
+
+.card-actions .remarkicon{
+    color: rgb(23, 27, 153);
+}
+
+.card-actions .taskicon{
+    color: rgb(10, 2, 65);
+}
+
+.card-actions .deleteicon{
+    color: rgb(237, 7, 7);
+}
+
+.dropdown-toggle {
+    background: #f8f9fa !important;
+    border: 1.5px solid #032241 !important;
+    border-radius: 10px !important;
+    width: 38px;
+    height: 38px;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 0 !important;
+    text-align: center !important;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.dropdown-menu {
+    background-color: #f4f8ff !important;   /* box background */
+    border: 1px solid #a6aebd !important;
+    border-radius: 12px !important;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    padding: 8px;
+}
+.dropdown-item {
+    border-radius: 8px;
+    padding: 10px 14px;
+    transition: all 0.25s ease;
+    font-weight: 500;
+}
+.dropdown-item:hover {
+    background-color: #e8f0ff !important;
+    color: #031f38 !important;
+}
+.dropdown-item.text-danger:hover {
+    background-color: #ffe5e5 !important;
+    color: #dc3545 !important;
+}
+.actions .dropdown {
+    display: flex;
+    justify-content: center;
+}
+.dropdown-toggle i {
+    color: #031f38;
+    font-size: 15px;
+}
+
+.dropdown-toggle:hover {
+    background: #031f38 !important;
+    border-color: #031f38 !important;
+    transform: translateY(-2px);
+}
+
+.dropdown-toggle:hover i {
+    color: rgb(11, 22, 110) !important;
+}
+
+.dropdown-toggle::after {
+    display: none !important;
+}
+.dropdown-toggle::after {
+    display: none; /* remove default arrow */
+}
+
+.actions .btn:hover {
+    background: #f1f1f1;
+}
+.table-responsive {
+    overflow-x: auto;
+    overflow-y: visible;
+    position: relative;
+    z-index: 1;
+}
+
+
+
+.table-responsive-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+
+
+.due-date-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.due-updated-text {
+    font-size: 10px;
+    color: #0d6efd;
+    font-weight: 500;
+    margin-top: 2px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.due-updated-text.show {
+    opacity: 1;
+}
+
+.reassign-btn {
+    background: linear-gradient(135deg, #b5d1d1, #d7bebe);
+    color: #230bac;
+    font-weight: 600;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    /*box-shadow: 0 4px 12px rgb(173, 165, 153);*/
+    transition: all 0.3s ease;
+}
+
+/* Hover effect */
+.reassign-btn:hover {
+    background: linear-gradient(135deg, #ffb300, #f57c00);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(230, 216, 195, 0.769);
+}
+
+/* Active click */
+.reassign-btn:active {
+    transform: scale(0.96);
+}
+
+/* Disabled state after click */
+.reassign-btn:disabled {
+    background: #ccc;
+    color: #666;
+    box-shadow: none;
+}
+
+/* Default → look like plain text */
+.task-title-input {
+    border: none !important;
+    background: transparent !important;
+    pointer-events: none; /* prevent typing */
+    box-shadow: none !important;
+    padding-left: 0;
+    font-weight: 500;
+} 
+   
+/* When edit mode is active */
+.task-title-input.active-edit {
+    border: 1px solid #000 !important;
+    background: #fff !important;
+    pointer-events: auto;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+.task-title-text {
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.5;
+}
+/*due date UI setup */
+.due-history {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.old-date {
+    color: #dc3545;   /* red */
+    text-decoration: line-through;
+}
+
+.new-date {
+    color: #198754;   /* green */
+}
+
+.arrow {
+    font-size: 16px;
+    color: #555;
+}
+
+
+
+/* Date ribbon */
+.card-date-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: #e74c3c;
+    color: white;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 0 0 8px 0;
+}
+
+/* content */
+.card-body-custom {
+    margin-top: 20px;
+}
+
+.row-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.label {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.value {
+    font-weight: 600;
+    text-align: right;
+    max-width: 60%;
+}
+
+/* priority colors */
+.priority-text.low { color: green; }
+.priority-text.medium { color: #d39e00; }
+.priority-text.high { color: red; }
+
+/* review colors */
+.review-text.notstarted { color: #dc3545; }
+.review-text.inprogress { color: orange; }
+.review-text.completed { color: green; }
+
+
+
+
+
+
+.modal-open .task-cards-container {
+    pointer-events: none;
+}
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 50px;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.status-badge.completed {
+    background: linear-gradient(135deg, #28a745, #5cd67a);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(40, 167, 69, 0.3);
+}
+
+/* Icon style */
+.status-badge i {
+    font-size: 14px;
+}
+
+
+
+/*==============EMPLOYEE MOBILE CARD UI=======================*/
+.emp-card-container {
+    display: none;
+}
+
+.emp-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    font-size: 13px;
+}
+
+.emp-card-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    color: #081c3a;
+    margin-bottom: 8px;
+}
+
+.emp-reassign {
+    color: #df6636;
+    font-size: 11px;
+}
+
+.emp-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 4px 0;
+}
+
+.emp-actions {
+    text-align: right;
+    margin-top: 8px;
+}
+
+.emp-btn {
+    background: #081c3a;
+    color: #fff;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+}
+
+.emp-status {
+    font-size: 12px;
+    padding: 3px;
+}
+
+@media (max-width: 768px) {
+
+    .table-responsive {
+        display: none;
+    }
+
+    .emp-card-container {
+        display: block;
+    }
+}
+.emp-card-header {
+    display: block;
+    margin-bottom: 10px;
+}
+
+.emp-title {
+    display: block;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0a2540;
+    background: #e6f0ff;
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.emp-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    height: 80%;
+    width: 4px;
+    border-radius: 4px;
+}
+
+.emp-card {
+    background: linear-gradient(145deg, #edffff, #f8fbff);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    font-size: 13px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.emp-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+.emp-card {
+    border-left: 6px solid transparent;
+}
+
+.emp-high {border-left-color: #ff0400;}
+
+.emp-medium {border-left-color: #fbc02d;}
+
+.emp-low {border-left-color: #62605f;}
+.emp-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.emp-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.emp-badge-high {background: #e53935;}
+.emp-badge-medium {
+    background: #fbc02d;
+    color: #000;
+}
+.emp-badge-low {
+    background: #646464;
+    color: white;
+}
+
+.task-card {
+    position: relative;
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    font-size: 13px;
+
+    display: block;
+}
+
+
+
+
+
+.dropdown {
+    position: relative;
+}
+
+.dropdown-menu {
+    z-index: 1055 !important;
+    min-width: 170px;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* ===== DESKTOP TABLE DROPDOWN ===== */
+
+.table-responsive {
+    overflow-x: auto;
+    overflow-y: visible;
+    position: relative;
+}
+
+.actions {
+    position: relative;
+}
+
+.actions .dropdown-menu {
+    position: absolute;
+    right: 0;
+    left: auto;
+    z-index: 1055;
+    min-width: 180px;
+}
+
+/* 3 dot button */
+.actions .dropdown-toggle,
+.card-menu .dropdown-toggle {
+    border: none;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 4px 8px;
+}
+
+.actions .dropdown-toggle::after,
+.card-menu .dropdown-toggle::after {
+    display: none;
+}
+
+/* ===== MOBILE CARD - ADMIN TASKS ===== */
+
+.task-card {
+    position: relative;
+    overflow: visible;
+}
+
+.card-menu {
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    z-index: 1000;
+}
+
+.card-menu .dropdown-menu {
+    position: absolute;
+    right: 0;
+    left: auto;
+    z-index: 1060;
+    min-width: 180px;
+}
+
+.dropdown {
+    position: relative;
+}
+
+@media (max-width: 768px) {
+
+    .task-cards-container {
+        overflow: visible;
+    }
+
+    .task-card {
+        overflow: visible !important;
+    }
+}
+
+/*================EMPLOYEE -remarks dot ======================*/
+.remark-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #dc3545;
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(220,53,69,.35);
+    border: 2px solid white;
+}
+.pending-remark-badge{
+    display:block;
+    width:max-content;
+    max-width:100%;
+    white-space:nowrap;
+    font-size:11px;
+    padding:4px 10px;
+    border-radius:14px;
+    background:#e4ebfe;
+    color:#2214df;
+    font-weight:700;
+    line-height:1.2;
+}
+
+.pending-remark-badge-mobile{
+    margin-top:6px;
+    display:inline-block;
+    background:#e7eff9;
+    color:#0f8a42;
+    font-size:11px;
+    font-weight:700;
+    padding:5px 10px;
+    border-radius:16px;
+}
+.review-wrapper{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+}
+
+
+.task-period-box{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:18px;
+    background: linear-gradient(135deg,#f8fbff,#eef5ff);
+    border:1px solid #d9e7ff;
+    border-radius:14px;
+    padding:14px 18px;
+    margin-bottom:18px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.06);
+}
+
+.period-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.period-item i{
+    font-size:20px;
+    color:#2563eb;
+    background:#eaf2ff;
+    padding:12px;
+    border-radius:50%;
+}
+
+.period-item small{
+    display:block;
+    color:#6b7280;
+    font-size:12px;
+    font-weight:600;
+}
+
+.period-item strong{
+    color:#111827;
+    font-size:15px;
+    font-weight:700;
+}
+
+.period-divider{
+    color:#94a3b8;
+    font-size:18px;
+}
+
+@media(max-width:768px){
+    .task-period-box{
+        flex-direction:column;
+        gap:12px;
+        text-align:center;
+    }
+
+    .period-divider{
+        transform:rotate(90deg);
+    }
+
+    .period-item strong{
+        font-size:14px;
+    }
+}
+.priority-border-high{
+    border-left: 6px solid #dc3545 !important;
+    border-top: 1px solid #d9e7ff;
+    border-bottom: 1px solid #d9e7ff;
+}
+
+.priority-border-medium{
+    border-left: 6px solid #f59e0b !important;
+    border-top: 1px solid #d9e7ff;
+    border-bottom: 1px solid #d9e7ff;
+}
+
+.priority-border-low{
+    border-left: 6px solid #454646 !important;
+    border-top: 1px solid #d9e7ff;
+    border-bottom: 1px solid #d9e7ff;
+}
+/*============ADMIN VIEW UI =========*/
+.task-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+/* icon box */
+.label-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+}
+
+/* soft colors like image */
+.icon-purple {
+    background: #f3e8ff;
+    color: #9333ea;
+}
+
+.icon-blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.icon-green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.icon-pink {
+    background: #ffe4e6;
+    color: #e11d48;
+}
+
+.icon-yellow {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.icon-cyan {
+    background: #cffafe;
+    color: #0891b2;
+}
+
+.icon-indigo {
+    background: #e0e7ff;
+    color: #4f46e5;
+}
+
+.icon-gray {
+    background: #c9e4c8;
+    color: #014b11;
+}

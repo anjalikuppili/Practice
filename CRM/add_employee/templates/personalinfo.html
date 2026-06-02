@@ -1,0 +1,780 @@
+{% extends 'sidebar.html' %}
+{% load static %}
+{% block title %}Personal Info{% endblock %}
+{% block content %}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --pi-bg: #f4f7fb;
+    --pi-card: #ffffff;
+    --pi-card-soft: #f8fafc;
+    --pi-border: #e5eaf2;
+    --pi-border-soft: #eef2f7;
+    --pi-text: #111827;
+    --pi-muted: #667085;
+    --pi-soft: #98a2b3;
+    --pi-blue: #2563eb;
+    --pi-blue-soft: #eaf1ff;
+    --pi-green: #0f9f6e;
+    --pi-green-soft: #e8f8f1;
+    --pi-amber: #b7791f;
+    --pi-amber-soft: #fff6df;
+    --pi-red: #d92d20;
+    --pi-red-soft: #fff1f0;
+    --pi-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+    --pi-shadow-soft: 0 8px 22px rgba(15, 23, 42, 0.06);
+    --pi-radius: 18px;
+  }
+
+  .pi-page {
+    min-height: 100vh;
+    padding: 24px;
+    background:
+      radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 34%),
+      linear-gradient(180deg, #f8fbff 0%, var(--pi-bg) 100%);
+    color: var(--pi-text);
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .pi-shell {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+  }
+
+  .pi-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: center;
+    padding: 26px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(229, 234, 242, 0.9);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: var(--pi-shadow);
+  }
+
+  .pi-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 5px;
+    background: linear-gradient(90deg, #2563eb, #14b8a6, #8b5cf6);
+  }
+
+  .pi-identity {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .pi-avatar {
+    width: 92px;
+    height: 92px;
+    flex: 0 0 92px;
+    overflow: hidden;
+    border: 4px solid #fff;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #2563eb, #0f766e);
+    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.22);
+  }
+
+  .pi-avatar img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pi-avatar--initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .pi-title {
+    min-width: 0;
+  }
+
+  .pi-title h1 {
+    margin: 0;
+    color: var(--pi-text);
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .pi-subtitle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .pi-pill {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    gap: 7px;
+    padding: 7px 11px;
+    border: 1px solid var(--pi-border);
+    border-radius: 999px;
+    background: var(--pi-card-soft);
+    color: var(--pi-muted);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .pi-pill--blue {
+    border-color: #cfe0ff;
+    background: var(--pi-blue-soft);
+    color: var(--pi-blue);
+  }
+
+  .pi-pill--green {
+    border-color: #c7efdf;
+    background: var(--pi-green-soft);
+    color: var(--pi-green);
+  }
+
+  .pi-hero-code {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 190px;
+    padding: 18px;
+    border: 1px solid var(--pi-border);
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ffffff, #f8fafc);
+  }
+
+  .pi-kicker {
+    color: var(--pi-soft);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .pi-code {
+    margin-top: 7px;
+    color: var(--pi-text);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .pi-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .pi-stack {
+    display: grid;
+    gap: 18px;
+  }
+
+  .pi-section {
+    overflow: hidden;
+    border: 1px solid rgba(229, 234, 242, 0.95);
+    border-radius: var(--pi-radius);
+    background: var(--pi-card);
+    box-shadow: var(--pi-shadow-soft);
+  }
+
+  .pi-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--pi-border-soft);
+    background: linear-gradient(180deg, #ffffff, #fbfdff);
+  }
+
+  .pi-section-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .pi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 12px;
+    background: var(--pi-blue-soft);
+    color: var(--pi-blue);
+  }
+
+  .pi-icon--green {
+    background: var(--pi-green-soft);
+    color: var(--pi-green);
+  }
+
+  .pi-icon--amber {
+    background: var(--pi-amber-soft);
+    color: var(--pi-amber);
+  }
+
+  .pi-icon--slate {
+    background: #eef2f7;
+    color: #475467;
+  }
+
+  .pi-section-title h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  .pi-section-title p {
+    margin: 3px 0 0;
+    color: var(--pi-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .pi-card-body {
+    padding: 16px 20px 18px;
+  }
+
+  .pi-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pi-field {
+    min-width: 0;
+    padding: 13px 14px;
+    border: 1px solid var(--pi-border-soft);
+    border-radius: 14px;
+    background: var(--pi-card-soft);
+  }
+
+  .pi-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .pi-label {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--pi-soft);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .pi-value {
+    display: block;
+    min-height: 20px;
+    color: var(--pi-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .pi-value--muted {
+    color: var(--pi-muted);
+    font-weight: 600;
+  }
+
+  .pi-value--mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .pi-address {
+    display: grid;
+    gap: 4px;
+  }
+
+  .pi-address-line {
+    color: var(--pi-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  .pi-signature-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 118px;
+    padding: 14px;
+    border: 1px dashed #d0d5dd;
+    border-radius: 16px;
+    background:
+      linear-gradient(90deg, rgba(229, 234, 242, 0.45) 1px, transparent 1px),
+      linear-gradient(rgba(229, 234, 242, 0.45) 1px, transparent 1px),
+      #fbfdff;
+    background-size: 18px 18px;
+  }
+
+  .pi-signature-box img {
+    display: block;
+    max-width: 100%;
+    max-height: 92px;
+    object-fit: contain;
+  }
+
+  .pi-missing {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid #ffd0cc;
+    border-radius: 999px;
+    background: var(--pi-red-soft);
+    color: var(--pi-red);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .pi-payroll-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .pi-money-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--pi-border-soft);
+    border-radius: 14px;
+    background: var(--pi-card-soft);
+  }
+
+  .pi-money-row span:first-child {
+    color: var(--pi-muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .pi-money {
+    color: var(--pi-text);
+    font-size: 15px;
+    font-weight: 800;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1050px) {
+    .pi-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .pi-page {
+      padding: 14px;
+    }
+
+    .pi-hero {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 20px;
+      border-radius: 18px;
+    }
+
+    .pi-identity {
+      align-items: flex-start;
+    }
+
+    .pi-avatar {
+      width: 74px;
+      height: 74px;
+      flex-basis: 74px;
+      border-radius: 18px;
+    }
+
+    .pi-avatar--initials {
+      font-size: 24px;
+    }
+
+    .pi-hero-code {
+      min-width: 0;
+    }
+
+    .pi-info-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .pi-section-head {
+      align-items: flex-start;
+      padding: 16px;
+    }
+
+    .pi-card-body {
+      padding: 14px;
+    }
+
+    .pi-money-row {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pi-money {
+      text-align: left;
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .pi-page {
+      padding: 10px;
+    }
+
+    .pi-hero {
+      padding: 16px;
+    }
+
+    .pi-identity {
+      flex-direction: column;
+    }
+
+    .pi-pill {
+      white-space: normal;
+      line-height: 1.25;
+    }
+  }
+</style>
+
+<div class="pi-page">
+  <div class="pi-shell">
+    <section class="pi-hero">
+      <div class="pi-identity">
+       
+        {% if employee.image %}
+          <div class="pi-avatar">
+            <img src="{{ employee.image.url }}" alt="{{ employee.first_name }} {{ employee.last_name }}">
+          </div>
+        {% else %}
+          <div class="pi-avatar pi-avatar--initials">
+            {{ employee.first_name|slice:":1" }}{{ employee.last_name|slice:":1" }}
+          </div>
+        {% endif %}
+
+        <div class="pi-title">
+          <h1>{{ employee.first_name|default:"" }} {{ employee.last_name|default:"" }}</h1>
+          <div class="pi-subtitle">
+            <span class="pi-pill pi-pill--blue"><i class="fa-solid fa-briefcase"></i>{{ employee.designation_name|default:employee.designation|default:"Designation not set" }}</span>
+            <span class="pi-pill"><i class="fa-solid fa-building"></i>{{ employee.department|default:"Department not set" }}</span>
+            <span class="pi-pill pi-pill--green"><i class="fa-solid fa-circle"></i>Active Profile</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pi-hero-code">
+        <span class="pi-kicker">Employee Code</span>
+        <span class="pi-code">{{ employee.employee_code|default:"Not assigned" }}</span>
+      </div>
+    </section>
+
+    <div class="pi-layout">
+      <div class="pi-stack">
+        <section class="pi-section">
+          <div class="pi-section-head">
+            <div class="pi-section-title">
+              <span class="pi-icon"><i class="fa-solid fa-user"></i></span>
+              <div>
+                <h2>Personal Information</h2>
+                <p>Identity, contact, and profile records</p>
+              </div>
+            </div>
+          </div>
+          <div class="pi-card-body">
+            <div class="pi-info-grid">
+              <div class="pi-field">
+                <span class="pi-label">Full Name</span>
+                <span class="pi-value">{{ employee.first_name|default:"" }} {{ employee.last_name|default:"" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Gender</span>
+                <span class="pi-value">{{ employee.gender|title|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Email</span>
+                <span class="pi-value">{{ employee.email|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Mobile Number</span>
+                <span class="pi-value pi-value--mono">{{ employee.mobile_number|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Emergency Contact</span>
+                <span class="pi-value pi-value--mono">{{ employee.emergency_contact|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Language</span>
+                <span class="pi-value">{{ employee.employee_language|default:"Not provided" }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pi-section">
+          <div class="pi-section-head">
+            <div class="pi-section-title">
+              <span class="pi-icon pi-icon--slate"><i class="fa-solid fa-location-dot"></i></span>
+              <div>
+                <h2>Address</h2>
+                <p>Complete residential address coverage</p>
+              </div>
+            </div>
+          </div>
+          <div class="pi-card-body">
+            <div class="pi-info-grid">
+              <div class="pi-field pi-field--wide">
+                <span class="pi-label">Full Address</span>
+                <div class="pi-address">
+                  <span class="pi-address-line">{{ employee.address1|default:"Address line 1 not provided" }}</span>
+                  <span class="pi-address-line pi-value--muted">{{ employee.address2|default:"Address line 2 not provided" }}</span>
+                </div>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">City</span>
+                <span class="pi-value">{{ employee.city|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">State</span>
+                <span class="pi-value">{{ employee.state|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Country</span>
+                <span class="pi-value">{{ employee.country|title|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">ZIP Code</span>
+                <span class="pi-value pi-value--mono">{{ employee.zip_code|default:"Not provided" }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pi-section">
+          <div class="pi-section-head">
+            <div class="pi-section-title">
+              <span class="pi-icon pi-icon--amber"><i class="fa-solid fa-calendar-days"></i></span>
+              <div>
+                <h2>Dates</h2>
+                <p>Joining and birth date records</p>
+              </div>
+            </div>
+          </div>
+          <div class="pi-card-body">
+            <div class="pi-info-grid">
+              <div class="pi-field">
+                <span class="pi-label">Join Date</span>
+                <span class="pi-value">{{ employee.join_date|date:"d M Y"|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Date of Birth</span>
+                <span class="pi-value">{{ employee.date_of_birth|date:"d M Y"|default:"Not provided" }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pi-section">
+          <div class="pi-section-head">
+            <div class="pi-section-title">
+              <span class="pi-icon"><i class="fa-solid fa-signature"></i></span>
+              <div>
+                <h2>Electronic Signature</h2>
+                <p>Stored employee signature preview</p>
+              </div>
+            </div>
+          </div>
+          <div class="pi-card-body">
+           <div class="pi-signature-box">
+            <img 
+                src="{% if employee.electronic_signature %}{{ employee.electronic_signature.url }}{% else %}{% static 'images/signature-placeholder.png' %}{% endif %}" 
+                class="pi-signature-img"
+                alt="{{ employee.first_name }} {{ employee.last_name }} signature"
+            >
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="pi-stack">
+        <section class="pi-section">
+          <div class="pi-section-head">
+            <div class="pi-section-title">
+              <span class="pi-icon pi-icon--slate"><i class="fa-solid fa-id-badge"></i></span>
+              <div>
+                <h2>Professional Details</h2>
+                <p>Role, manager, department, and shift</p>
+              </div>
+            </div>
+          </div>
+          <div class="pi-card-body">
+            <div class="pi-info-grid">
+              <div class="pi-field">
+                <span class="pi-label">Employee Type</span>
+                <span class="pi-value">{{ employee.employee_type|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Experience Level</span>
+                <span class="pi-value">{{ employee.experience_level|title|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Job Title</span>
+                <span class="pi-value">{{ employee.job_title|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Designation</span>
+                <span class="pi-value">{{ employee.designation_name|default:employee.designation|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Department</span>
+                <span class="pi-value">{{ employee.department|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Assigned To</span>
+                <span class="pi-value">
+                    {% if employee.assigned_to %}
+                    {{ employee.assigned_to.first_name }} {{ employee.assigned_to.last_name }}
+                    <small style="color:#64748b;">({{ employee.assigned_to.role }})</small>
+                    {% else %}
+                    Not assigned
+                    {% endif %}
+                </span>
+                </div>
+              <div class="pi-field">
+                <span class="pi-label">Work Type</span>
+                <span class="pi-value">{{ employee.location|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">Assigned Shift</span>
+                <span class="pi-value">{{ employee.assigned_shift|default:"Not assigned" }}</span>
+              </div>
+              <div class="pi-field pi-field--wide">
+                <span class="pi-label">System Role</span>
+                <span class="pi-value">{{ employee.role|title|default:"Not provided" }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pi-section">
+          <div class="pi-section-head">
+            <div class="pi-section-title">
+              <span class="pi-icon pi-icon--green"><i class="fa-solid fa-wallet"></i></span>
+              <div>
+                <h2>Payroll</h2>
+                <p>Salary components and statutory identifiers</p>
+              </div>
+            </div>
+          </div>
+          <div class="pi-card-body">
+            <div class="pi-payroll-list">
+              <div class="pi-money-row">
+                <span>Basic Salary</span>
+                <strong class="pi-money">Rs. {{ employee.basic_salary|default:"0.00" }}</strong>
+              </div>
+              <div class="pi-money-row">
+                <span>HRA</span>
+                <strong class="pi-money">Rs. {{ employee.hra|default:"0.00" }}</strong>
+              </div>
+              <div class="pi-money-row">
+                <span>Conveyance Allowance</span>
+                <strong class="pi-money">Rs. {{ employee.conveyance_allowance|default:"0.00" }}</strong>
+              </div>
+              <div class="pi-money-row">
+                <span>Medical Allowance</span>
+                <strong class="pi-money">Rs. {{ employee.medical_allowance|default:"0.00" }}</strong>
+              </div>
+              <div class="pi-money-row">
+                <span>Other Allowance</span>
+                <strong class="pi-money">Rs. {{ employee.other_allowance|default:"0.00" }}</strong>
+              </div>
+              <div class="pi-money-row">
+                <span>Bonus</span>
+                <strong class="pi-money">Rs. {{ employee.bonus|default:"0.00" }}</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pi-section">
+          <div class="pi-section-head">
+            <div class="pi-section-title">
+              <span class="pi-icon pi-icon--green"><i class="fa-solid fa-building-columns"></i></span>
+              <div>
+                <h2>Bank & Compliance</h2>
+                <p>Account, IFSC, ESI, and UAN records</p>
+              </div>
+            </div>
+          </div>
+          <div class="pi-card-body">
+            <div class="pi-info-grid">
+              <div class="pi-field pi-field--wide">
+                <span class="pi-label">Bank Name</span>
+                <span class="pi-value">{{ employee.bank_name|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field pi-field--wide">
+                <span class="pi-label">Account Number</span>
+                <span class="pi-value pi-value--mono">{{ employee.account_number|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">IFSC Code</span>
+                <span class="pi-value pi-value--mono">{{ employee.ifsc_code|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field">
+                <span class="pi-label">UAN Number</span>
+                <span class="pi-value pi-value--mono">{{ employee.uan_number|default:"Not provided" }}</span>
+              </div>
+              <div class="pi-field pi-field--wide">
+                <span class="pi-label">ESI Number</span>
+                <span class="pi-value pi-value--mono">{{ employee.esi_number|default:"Not provided" }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

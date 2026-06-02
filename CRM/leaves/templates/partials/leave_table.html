@@ -1,0 +1,154 @@
+<div id="leaveSkeleton">
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+    <div class="skeleton-row"></div>
+</div>
+
+<div id="leaveRealContent" style="display:none;">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Employee Name & ID</th>
+                    <th>Leave Type</th>
+                    <th>Duration</th>
+                    <th>Admin Approval</th>
+                    <th class="text-center">Final Status</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="leaveTableBody">
+                {% for leave in leaves %}
+                <tr
+                    data-leave-id="{{ leave.id }}"
+                    data-status="{{ leave.status|default:'Pending' }}"
+                    data-admin="{{ leave.admin_permission|default:'Pending' }}">
+
+                    <td>
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold text-dark" style="font-size: 0.92rem;">{{ leave.employee.get_full_name }}</span>
+                            <span class="text-muted" style="font-size: 0.72rem; letter-spacing: 0.02em;">#{{ leave.employee.employee_code }}</span>
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="d-flex flex-column">
+                            <span class="fw-semibold text-dark" style="font-size: 0.9rem;">{{ leave.leave_type }}</span>
+                            {% if leave.leave_mode == "half" %}
+                                <span class="badge-soft badge-soft-info" style="font-size: 10px; width: fit-content; padding: 2px 6px !important; margin-top: 2px;">
+                                    <i class="bi bi-clock-history"></i> Half Day
+                                </span>
+                            {% endif %}
+                        </div>
+                    </td>
+
+                    <td>
+                        <div class="small text-muted mb-1" style="font-size: 0.85rem;">
+                            {% if leave.start_date and leave.end_date %}
+                                {{ leave.start_date|date:"d M" }} - {{ leave.end_date|date:"d M Y" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                        <div class="text-primary fw-bold" style="font-size: 0.8rem;">
+                            {% if leave.calculated_days %}
+                                {{ leave.calculated_days }} day{{ leave.calculated_days|pluralize }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </div>
+                    </td>
+
+                    <td class="admin-cell">
+                        <span class="badge-soft 
+                            {% if leave.admin_permission == 'Admin Approved' %}badge-soft-success
+                            {% elif leave.admin_permission == 'Admin Rejected' %}badge-soft-danger
+                            {% else %}badge-soft-warning{% endif %}">
+                            <i class="bi {% if leave.admin_permission == 'Admin Approved' %}bi-check-circle-fill{% elif leave.admin_permission == 'Admin Rejected' %}bi-x-circle-fill{% else %}bi-hourglass-split{% endif %}"></i>
+                            {{ leave.admin_permission|default:"Pending" }}
+                        </span>
+                    </td>
+
+                    <td class="status-cell text-center">
+                        {% if leave.admin_permission == "Admin Rejected" %}
+                            <span class="fw-bold text-danger text-uppercase" style="font-size: 11px; letter-spacing: 0.05em;">Rejected</span>
+                        {% elif leave.admin_permission == "Admin Approved" %}
+                            <span class="fw-bold text-success text-uppercase" style="font-size: 11px; letter-spacing: 0.05em;">Approved</span>
+                        {% else %}
+                            <span class="fw-bold text-muted text-uppercase" style="font-size: 11px; letter-spacing: 0.05em;">Pending</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center gap-2">
+                            {% if request.user.role == "admin" or leave.admin_permission == "Admin Approved" or leave.admin_permission == "Admin Rejected" %}
+                                <button class="btn btn-action btn-action-view"
+                                        title="View Details"
+                                        onclick="openViewModal(
+                                        '{{ leave.employee.get_full_name|escapejs }}',
+                                        '{{ leave.employee.employee_code|escapejs }}',
+                                        '{{ leave.department|escapejs }}',
+                                        '{{ leave.employee.designation_name|default:"-"|escapejs }}',
+                                        `{{ leave.reason|escapejs }}`,
+                                        '{% if leave.attachment %}{{ leave.attachment.url }}{% endif %}',
+                                        '{{ leave.leave_type|escapejs }}{% if leave.leave_mode == "half" %} (Half Day){% endif %}',
+                                        '{% if leave.start_date and leave.end_date %}{{ leave.start_date|date:"d M Y" }} - {{ leave.end_date|date:"d M Y" }}{% else %}-{% endif %}',
+                                        '{% if leave.calculated_days %}{{ leave.calculated_days }}{% else %}-{% endif %}'
+                                    )">
+                                    <i class="bi bi-eye-fill"></i>
+                                </button>
+                            {% elif request.user == leave.employee and leave.status == "pending" and not leave.is_cancelled %}
+                                {% now "Y-m-d" as today_date %}
+                                {% now "H:i" as current_time %}
+
+                                {% if leave.start_date|date:"Y-m-d" == today_date and current_time >= "08:00" %}
+                                    <span class="badge bg-light text-muted border" style="font-size: 10px;">Expired</span>
+                                {% else %}
+                                    <button class="btn btn-sm btn-outline-danger px-3 rounded-3"
+                                            style="font-size: 11px; padding: 4px 10px !important;"
+                                            onclick="cancelLeave('{{ leave.id }}')">
+                                        Cancel
+                                    </button>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted opacity-50">-</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+                <tr id="noLeaveResultsRow"{% if leaves %} style="display: none;"{% endif %}>
+                    <td colspan="6" class="py-5 text-center">
+                        <div class="text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
+                            No leave requests found for this selection.
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modernized Pagination -->
+    <nav aria-label="Leave pagination" class="mt-4">
+        <ul class="pagination justify-content-center leave-pagination">
+            <li class="page-item{% if not leaves.has_previous %} disabled{% endif %}">
+                <a class="page-link" href="?page={% if leaves.has_previous %}{{ leaves.previous_page_number }}{% else %}1{% endif %}{% if filter_query %}&{{ filter_query }}{% endif %}" data-ajax="true">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+
+            <li class="page-item active">
+                <span class="page-link" style="font-size: 0.85rem; padding: 0.5rem 1rem !important;">
+                    {{ leaves.number }} <span class="mx-1 opacity-50">/</span> {{ leaves.paginator.num_pages }}
+                </span>
+            </li>
+
+            <li class="page-item{% if not leaves.has_next %} disabled{% endif %}">
+                <a class="page-link" href="?page={% if leaves.has_next %}{{ leaves.next_page_number }}{% else %}{{ leaves.paginator.num_pages }}{% endif %}{% if filter_query %}&{{ filter_query }}{% endif %}" data-ajax="true">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

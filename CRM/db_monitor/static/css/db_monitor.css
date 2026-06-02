@@ -1,0 +1,367 @@
+/* ==========================================================
+   DB MONITOR — Scoped styles
+   All rules prefixed with .dbm- to avoid global conflicts.
+   Uses CSS variables from sidebar.css — no overrides.
+========================================================== */
+
+/* ── Wrapper ──────────────────────────────────────────────── */
+.dbm-wrapper {
+    padding: 0 0 48px;
+    max-width: 1440px;
+}
+
+/* ── Page Header ─────────────────────────────────────────── */
+.dbm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.dbm-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--brand-dark);
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.01em;
+}
+
+.dbm-title i {
+    color: var(--accent);
+    font-size: 20px;
+    filter: drop-shadow(0 0 8px rgba(62, 207, 255, 0.45));
+}
+
+.dbm-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* ── Status Pill ─────────────────────────────────────────── */
+.dbm-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-sm);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    white-space: nowrap;
+}
+
+.dbm-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+}
+
+.dbm-dot-live {
+    background: #22c55e;
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+    animation: dbm-blink 2s ease infinite;
+}
+
+.dbm-dot-offline {
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+@keyframes dbm-blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+}
+
+/* ── Alert Banner ────────────────────────────────────────── */
+.dbm-alerts-section {
+    margin-bottom: 24px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    background: rgba(254, 242, 242, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.dbm-alerts-heading {
+    font-size: 13px;
+    font-weight: 700;
+    color: #b91c1c;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 10px;
+}
+
+.dbm-alert-item {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    line-height: 1.4;
+}
+
+.dbm-alert-item:last-child {
+    margin-bottom: 0;
+}
+
+.dbm-alert-warning {
+    background: rgba(255, 251, 235, 0.95);
+    color: #92400e;
+    border-left: 3px solid #f59e0b;
+}
+
+.dbm-alert-critical {
+    background: rgba(254, 226, 226, 0.95);
+    color: #991b1b;
+    border-left: 3px solid #ef4444;
+}
+
+/* ── Metrics Grid ────────────────────────────────────────── */
+.dbm-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+@media (max-width: 1100px) {
+    .dbm-metrics-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 576px) {
+    .dbm-metrics-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Base Card ───────────────────────────────────────────── */
+.dbm-card {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 16px;
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    transition: box-shadow var(--ease), transform var(--ease);
+    overflow: hidden;
+}
+
+.dbm-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* ── Metric Card ─────────────────────────────────────────── */
+.dbm-metric-card {
+    padding: 22px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.dbm-card-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    transition: transform var(--ease);
+}
+
+.dbm-metric-card:hover .dbm-card-icon {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+.dbm-icon-blue   { background: rgba(59,130,246,0.12);  color: #3b82f6; }
+.dbm-icon-cyan   { background: var(--accent-dim);       color: var(--accent); box-shadow: var(--accent-glow); }
+.dbm-icon-yellow { background: rgba(245,158,11,0.12);  color: #f59e0b; }
+.dbm-icon-green  { background: rgba(34,197,94,0.12);   color: #22c55e; }
+
+.dbm-card-body { flex: 1; min-width: 0; }
+
+.dbm-metric-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--brand-dark);
+    line-height: 1;
+    margin-bottom: 5px;
+    transition: color 0.35s ease;
+    letter-spacing: -0.02em;
+}
+
+.dbm-uptime { font-size: 18px; letter-spacing: 0; }
+
+.dbm-val-ok       { color: #16a34a; }
+.dbm-val-warning  { color: #d97706; }
+.dbm-val-critical {
+    color: #dc2626;
+    animation: dbm-flash 1s ease infinite;
+}
+
+@keyframes dbm-flash {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.6; }
+}
+
+.dbm-metric-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/* ── Card Header ─────────────────────────────────────────── */
+.dbm-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--brand-dark);
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(
+        135deg,
+        rgba(0, 40, 85, 0.03) 0%,
+        rgba(62, 207, 255, 0.04) 100%
+    );
+}
+
+.dbm-card-header > i {
+    color: var(--accent);
+    font-size: 15px;
+}
+
+.dbm-header-badge {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    color: #9ca3af;
+}
+
+.dbm-header-sub {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* ── Chart Card ──────────────────────────────────────────── */
+.dbm-chart-card {
+    margin-bottom: 22px;
+}
+
+.dbm-chart-body {
+    padding: 20px 20px 16px;
+    height: 260px;
+    position: relative;
+}
+
+/* ── Table Card ──────────────────────────────────────────── */
+.dbm-table-card { /* inherits .dbm-card */ }
+
+.dbm-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dbm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.dbm-table thead th {
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--brand-dark);
+    background: linear-gradient(
+        135deg,
+        rgba(0,40,85,0.04) 0%,
+        rgba(62,207,255,0.04) 100%
+    );
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.dbm-table tbody tr {
+    border-bottom: 1px solid rgba(229, 231, 235, 0.55);
+    transition: background var(--ease);
+}
+
+.dbm-table tbody tr:last-child { border-bottom: none; }
+
+.dbm-table tbody tr:hover {
+    background: rgba(62, 207, 255, 0.035);
+}
+
+.dbm-table tbody td {
+    padding: 11px 14px;
+    color: #374151;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.dbm-cmd-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(62, 207, 255, 0.1);
+    color: var(--brand-dark-2);
+    letter-spacing: 0.04em;
+}
+
+.dbm-time-slow {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.dbm-query-cell {
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 12px;
+    color: #4b5563;
+}
+
+.dbm-empty {
+    text-align: center;
+    color: #9ca3af;
+    padding: 32px 16px;
+    font-size: 13px;
+    font-style: italic;
+}
+
+/* ── Responsive tweaks ───────────────────────────────────── */
+@media (max-width: 768px) {
+    .dbm-title    { font-size: 17px; }
+    .dbm-chart-body { height: 200px; }
+    .dbm-metric-value { font-size: 24px; }
+}

@@ -1,0 +1,41 @@
+{% extends 'sidebar.html' %}
+{% block title %}Crm  Messenger  {% endblock %}
+{% load static %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/group_chat_page.css' %}?v=93">
+{% endblock %}
+
+{% block page_loader %}{% endblock %}
+
+{% block body_classes %} chat-layout-page{% endblock %}
+{% block content_wrapper_classes %} chat-layout-shell{% endblock %}
+{% block page_content_classes %} chat-layout-content{% endblock %}
+
+{% block content %}
+<div id="connectionStatusBanner" class="connection-status-banner" hidden aria-live="polite">
+    Offline mode - reconnecting automatically
+</div>
+
+<div class="chat-container chat-page" id="chatAppContainer">
+
+    <div id="chatSidebarRoot">
+        {% include "employee_chat/partials/chat_sidebar.html" %}
+    </div>
+
+    <div id="chatPanelRoot">
+        {% include "employee_chat/partials/chat_panel.html" %}
+    </div>
+
+</div>
+{{ chat_config|json_script:"chat-config-data" }}
+
+<script src="{% static 'js/connection_manager.js' %}?v=1"></script>
+<script src="{% static 'js/chat_memory_cache.js' %}?v=1"></script>
+<script src="{% static 'js/message_cache.js' %}?v=1"></script>
+<script src="{% static 'js/room_subscription_manager.js' %}?v=1"></script>
+<script>
+window.CHAT_SERVICE_WORKER_URL = "{% static 'js/chat_service_worker.js' %}";
+</script>
+<script src="{% static 'js/chat_page.js' %}?v=1214"></script>
+{% endblock %}

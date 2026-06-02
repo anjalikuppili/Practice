@@ -1,0 +1,208 @@
+/* ===============================
+   ROOT THEME VARIABLES
+================================ */
+:root {
+  --bg-gradient: linear-gradient(135deg, #f9f3ff, #eef6ff);
+  --card-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.3);
+  --primary: #4f46e5;
+  --accent: #9333ea;
+  --success: #16a34a;
+  --danger: #dc2626;
+  --text-dark: #1f2937;
+  --text-light: #6b7280;
+  --radius: 14px;
+  --shadow: 0 30px 80px rgba(0, 0, 0, 0.12);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+ 
+/* ===============================
+   PAGE BACKGROUND
+================================ */
+body {
+  background: var(--bg-gradient);
+}
+ 
+/* ===============================
+   MAIN CONTAINER
+================================ */
+#payslip-content {
+  padding: 40px 20px;
+  animation: fadeSlide 0.9s var(--ease) both;
+}
+ 
+@keyframes fadeSlide {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+ 
+/* ===============================
+   PAYSLIP CARD (GLASS EFFECT)
+================================ */
+.payslip-container {
+  max-width: 1100px;
+  margin: auto;
+  background: var(--card-bg);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: transform 0.6s var(--ease);
+}
+ 
+.payslip-container:hover {
+  transform: translateY(-6px);
+}
+ 
+/* ===============================
+   HEADER
+================================ */
+.payslip-header {
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  color: #fff;
+  padding: 32px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+}
+ 
+.payslip-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at top right,
+    rgba(255,255,255,0.25),
+    transparent 60%);
+}
+ 
+.company-name {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+ 
+.company-address {
+  font-size: 14px;
+  opacity: 0.9;
+}
+ 
+.pay-period {
+  margin-top: 10px;
+  font-size: 20px;
+  font-weight: 500;
+}
+ 
+/* ===============================
+   CLOSE BUTTON
+================================ */
+.cancel-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: all 0.3s var(--ease);
+}
+ 
+.cancel-btn:hover {
+  background: #fff;
+  color: #4f46e5;
+  transform: scale(1.05);
+}
+ 
+/* ===============================
+   TABLE BASE STYLE
+================================ */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 24px;
+}
+ 
+td, th {
+  padding: 14px 18px;
+  font-size: 14px;
+}
+ 
+/* ===============================
+   EMPLOYEE INFO
+================================ */
+.employee-info td {
+  border-bottom: 1px dashed #e5e7eb;
+}
+ 
+.employee-info tr:hover td {
+  background: rgba(79, 70, 229, 0.05);
+}
+ 
+/* ===============================
+   ATTENDANCE TABLE
+================================ */
+.attendance-table td {
+  background: #f8fafc;
+  border-radius: 10px;
+  margin: 4px;
+  transition: transform 0.25s var(--ease);
+}
+ 
+.attendance-table tr:hover td {
+  transform: translateY(-3px);
+}
+ 
+/* ===============================
+   SALARY TABLE
+================================ */
+.salary-table th {
+  background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+  font-weight: 700;
+  text-align: left;
+  color: var(--text-dark);
+}
+ 
+.salary-table td {
+  border-bottom: 1px solid #e5e7eb;
+}
+ 
+.salary-table tr:hover td {
+  background: rgba(147, 51, 234, 0.04);
+}
+ 
+/* ===============================
+   NET SALARY (MINIMAL & CLEAN)
+================================ */
+.net-salary td {
+  background: #f0fdf4;          /* very soft green */
+  color: #166534;               /* calm dark green */
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  border-top: 1px solid #dcfce7;
+}
+ 
+ 
+/* ===============================
+   RESPONSIVE
+================================ */
+@media (max-width: 768px) {
+  .payslip-header {
+    flex-direction: column;
+    gap: 12px;
+    text-align: center;
+  }
+ 
+  td, th {
+    font-size: 13px;
+    padding: 12px;
+  }
+}
+ 

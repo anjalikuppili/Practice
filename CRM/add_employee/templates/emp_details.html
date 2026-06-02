@@ -1,0 +1,1053 @@
+{% load static %}
+<script>
+  let DESIGNATIONS = [];
+  let DEPARTMENTS = [];
+  let MANAGERS = [];
+  let SHIFTS = [];
+
+  const ROLES = [
+    { value: "admin", label: "Admin" },
+    { value: "manager", label: "Manager" },
+    { value: "tele_caller", label: "Tele Caller" },
+    { value: "employee", label: "Employee" },
+    { value: "trainee", label: "Trainee" }, 
+  ];
+
+
+  async function loadDropdownData() {
+    try {
+      const resp = await fetch("/api/employee/dropdowns/");
+      if (!resp.ok) throw new Error("Failed to load dropdowns");
+      const data = await resp.json();
+      if (data.status !== "success") throw new Error(data.message || "API error");
+
+      DESIGNATIONS = data.designations || [];
+      DEPARTMENTS = data.departments || [];
+      SHIFTS = (data.shifts || []).map(s => ({
+        id: s.id,
+        name: s.name || s.code
+      }));
+      MANAGERS = (data.managers || []).map(m => ({
+        id: m.id,
+        name: m.name || "Unnamed"
+      }));
+    } catch (err) {
+      alert("Failed to load dynamic data");
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", loadDropdownData);
+</script>
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+    <style>
+    /* minimal styles from your original file for clarity */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1050;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .modal.show {
+      display: block;
+    }
+
+    .modal-content {
+      background: #2C3E50;
+      color: #fff;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 980px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      color: #110101;
+    }
+
+    .edit-icon {
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    .info-grid {
+      margin-top: 10px;
+    }
+
+    .info-item {
+      display: flex;
+      gap: 8px;
+      padding: 6px 0;
+      align-items: center;
+    }
+
+    .info-label {
+      min-width: 160px;
+      font-weight: 600;
+    }
+
+    .profile-image {
+      max-width: 150px;
+      border-radius: 8px;
+    }
+
+    .edit-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .payroll-container {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .payroll-box,
+    .account-box {
+      background: #75d5ef;
+      padding: 12px;
+      border-radius: 8px;
+      min-width: 240px;
+    }
+
+    .leave-row {
+      display: flex;
+      gap: 8px;
+      padding: 6px 0;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      background: #eafcea;
+      color: black;
+      border: 1px solid #444;
+      padding: 8px;
+      width: 100%;
+      border-radius: 4px;
+    }
+
+    label {
+      color: rgb(145, 22, 206);
+      font-size: 16px;
+    }
+
+    .btn {
+      cursor: pointer;
+    }
+
+    .edit-icon i {
+      color: rgb(209, 9, 12);
+    }
+    
+    .personal-info-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .personal-info-grid .info-item {
+      display: flex;
+      gap: 8px;
+    }
+  </style>
+</head>
+
+<body style="background:#fceaea; color:#eee; font-family:Arial, sans-serif; padding:12px;">
+  <script>
+    const AUTH_TOKEN = "{{ token }}";
+  </script>
+
+  <!-- Employee Modal -->
+  <div id="employeeModal" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-content">
+      <button id="closeModalBtn" type="button" class="btn-close btn-close-white" aria-label="Close"
+        style="float:right;"></button>
+      <button id="refreshEmployeeBtn" type="button" class="btn btn-sm btn-outline-info" 
+        style="float:right; margin-right:10px;">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+      <h2 style="margin-top:0; font-size:25px;"><strong>EMPLOYEE DETAILS</strong></h2>
+      <hr>
+
+      <!-- PERSONAL INFO -->
+      <div class="info-section mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h3 class="section-title">PERSONAL INFORMATION</h3>
+          <span class="edit-icon" data-section="personal"><i class="bi bi-pencil"></i></span>
+        </div>
+
+        <div class="row align-items-start mt-2">
+          <div class="col-md-8">
+            <div id="personalInfo" class="personal-info-grid"></div>
+          </div>
+
+          <div class="col-md-4 text-center">
+ 
+              <!-- Profile Picture -->
+            <img id="profileImage" src="{% static 'img/payroll.png' %}" alt="Profile" class="profile-image" />
+               
+              <!-- Signature Preview -->
+            <div class="mt-3">
+              <label class="text-muted small">Electronic Signature</label><br>
+              <img id="signaturePreview" src="{% static 'images/signature-placeholder.png' %}" alt="Signature" style="max-width:150px; border:1px dashed #aaa; padding:6px; background:#fff;" />
+            </div>
+            
+              <!-- Change buttons (shown only in edit) -->
+            <div id="changePicContainer" style="margin-top:8px; display:none;">
+              <input id="profilePicInput" type="file" accept="image/*" hidden />
+              <input id="signatureInput" type="file" accept="image/*" hidden />
+              <button id="changePicBtn" class="btn btn-sm btn-primary me-1">Change Photo</button>
+              <button id="changeSignatureBtn" class="btn btn-sm btn-secondary">Change Signature</button>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFICIAL INFO -->
+      <div class="info-section mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h3 class="section-title">OFFICIAL INFORMATION</h3>
+          <span class="edit-icon" data-section="official"><i class="bi bi-pencil"></i></span>
+        </div>
+        <div id="officialInfo" class="info-grid mt-2"></div>
+      </div>
+
+      <!-- DATES -->
+      <div class="info-section mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h3 class="section-title">DATES</h3>
+          <span class="edit-icon" data-section="dates" style="visibility:visible"><i class="bi bi-pencil"></i></span>
+        </div>
+        <div id="datesInfo" class="info-grid mt-2"></div>
+      </div>
+
+      <!-- PAYROLL -->
+      <div class="info-section mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h3 class="section-title">PAYROLL</h3>
+        </div>
+
+        <div class="payroll-container mt-2">
+          <div class="payroll-box" id="payroll-earnings">
+            <!-- earnings content injected here -->
+          </div>
+
+          <div class="account-box" id="payroll-account-details">
+            <!-- account details injected here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- LEAVES -->
+      <div class="info-section mb-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h3 class="section-title">LEAVES</h3>
+          <span class="edit-icon" data-section="leaves"><i class="bi bi-pencil"></i></span>
+        </div>
+        <div id="leave-section" class="info-grid mt-2"></div>
+      </div>
+    </div>
+
+    <script>
+      // Utilities
+      function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+          const cookies = document.cookie.split(';');
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+
+      function el(id) { return document.getElementById(id); }
+      function createEl(tag, props = {}, children = []) {
+        const e = document.createElement(tag);
+        Object.entries(props).forEach(([k, v]) => {
+          if (k === 'class') e.className = v;
+          else if (k === 'html') e.innerHTML = v;
+          else e.setAttribute(k, v);
+        });
+        children.forEach(c => e.appendChild(c));
+        return e;
+      }
+
+      //App state
+      let currentEmployeeId = null;
+      let currentEmployeeData = {};
+
+      //DOM Elements
+      const modal = el('employeeModal');
+      const closeModalBtn = el('closeModalBtn');
+      //const openBtn = el('openBtn');
+      //const employeeIdInput = el('employeeIdInput');
+      const changePicBtn = el('changePicBtn');
+      const profilePicInput = el('profilePicInput');
+      //const deleteEmployeeBtn = el('deleteEmployeeBtn');
+      const refreshEmployeeBtn = el('refreshEmployeeBtn');
+
+      // containers
+      const personalInfoEl = el('personalInfo');
+      const officialInfoEl = el('officialInfo');
+      const datesInfoEl = el('datesInfo');
+      const payrollEarningsEl = el('payroll-earnings');
+      const payrollAccountEl = el('payroll-account-details');
+      const leaveSectionEl = el('leave-section');
+      
+      const profileImageEl = el('profileImage');
+      const signaturePreviewEl = el('signaturePreview');
+      const signatureInput = el('signatureInput');
+      const changeSignatureBtn = el('changeSignatureBtn');
+
+
+
+      closeModalBtn.addEventListener('click', () => closeModal());
+      window.addEventListener('click', (ev) => { if (ev.target === modal) closeModal(); });
+
+      // delegation for edit icons
+      modal.addEventListener('click', (ev) => {
+        const icon = ev.target.closest('.edit-icon');
+        if (icon) {
+          const section = icon.dataset.section || icon.getAttribute('data-section');
+          handleSectionEdit(section);
+        }
+      });
+
+      changePicBtn.addEventListener('click', () => profilePicInput.click());
+      profilePicInput.addEventListener('change', handleProfilePicUpload);
+      changeSignatureBtn.addEventListener('click', () => signatureInput.click());
+      signatureInput.addEventListener('change', handleSignatureUpload);
+
+
+
+      if (refreshEmployeeBtn) {
+        refreshEmployeeBtn.addEventListener('click', () => {
+          if (!currentEmployeeId) return;
+          viewEmployee(currentEmployeeId, true);
+        });
+      }
+
+      //View employee
+      async function viewEmployee(employeeId, forceRefresh = false) {
+        currentEmployeeId = employeeId;
+        if (!forceRefresh && currentEmployeeData && currentEmployeeData.id == employeeId) {
+          showModal();
+          renderAllSections(currentEmployeeData);
+          return;
+        }
+
+        try {
+          const resp = await fetch(`/employee/${employeeId}/details/`, { headers: { 'Authorization': `Token ${AUTH_TOKEN}` } });
+          if (!resp.ok) throw new Error('Fetch error ' + resp.status);
+          const data = await resp.json();
+          if (data.status !== 'success') {
+            alert(data.message || 'Employee not found');
+            return;
+          }
+          data.id = employeeId;
+          currentEmployeeData = data;
+          showModal();
+          renderAllSections(data);
+        } catch (err) {
+          console.error(err);
+          alert('Failed to load employee: ' + err.message);
+        }
+      }
+
+      function showModal() { modal.classList.add('show'); modal.style.display = 'block'; }
+      function closeModal() { modal.classList.remove('show'); modal.style.display = 'none'; currentEmployeeId = null; currentEmployeeData = {}; }
+
+      //Render helpers
+      function formatLabel(key) {
+        return key.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+      }    
+
+      function renderAllSections(data) {
+        // Profile picture
+        profileImageEl.src = (data.personal_info && data.personal_info.profile_picture) ? data.personal_info.profile_picture : '{% static "img/payroll.png" %}';
+        //sign preview
+        signaturePreviewEl.src = (data.personal_info && data.personal_info.signature)
+          ? data.personal_info.signature
+          : '{% static "images/signature-placeholder.png" %}';
+
+        // PERSONAL
+        personalInfoEl.innerHTML = '';
+        const p = data.personal_info || {};
+        const personalMap = {
+          first_name: p.first_name || '',
+          last_name: p.last_name || '',
+          email: p.email || '',
+          phone: p.phone || '',
+          languages: p.languages || '',
+          
+        };
+        Object.entries(personalMap).forEach(([k, v]) => {
+          const row = createEl('div', { class: 'info-item' }, [
+            createEl('div', { class: 'info-label', html: formatLabel(k) }),
+            createEl('div', { class: 'colon', html: ':' }),
+            createEl('div', { class: 'info-value', html: (v || '') })
+          ]);
+          personalInfoEl.appendChild(row);
+        });
+
+        // OFFICIAL
+        officialInfoEl.innerHTML = '';
+        const o = data.official_info || {};
+
+        const officialMap = {
+          employee_code: o.employee_code || '',
+          department: o.department || '',
+          designation: o.designation_name || o.designation || '',
+          job_title: o.job_title || '',
+          role: o.role || currentEmployeeData.role || '',
+          assigned_shift: o.assigned_shift || ''
+        };
+
+        if (!["admin", "manager"].includes(String(data.role).toLowerCase())) {
+          officialMap.assigned_manager = o.assigned_manager || '';
+        }
+
+        Object.entries(officialMap).forEach(([k, v]) => {
+          const row = createEl('div', { class: 'info-item' }, [
+            createEl('div', { class: 'info-label', html: formatLabel(k) }),
+            createEl('div', { class: 'colon', html: ':' }),
+            createEl('div', { class: 'info-value', html: v })
+          ]);
+          officialInfoEl.appendChild(row);
+        });
+
+        // DATES
+        datesInfoEl.innerHTML = '';
+        const d = data.dates || {};
+        const datesMap = {
+          date_of_birth: d.date_of_birth || '',
+          join_date: d.join_date || '',
+          termination_date: d.termination_date || ''
+        };
+        Object.entries(datesMap).forEach(([k, v]) => {
+          const row = createEl('div', { class: 'info-item' }, [
+            createEl('div', { class: 'info-label', html: formatLabel(k) }),
+            createEl('div', { class: 'colon', html: ':' }),
+            createEl('div', { class: 'info-value', html: (v || '') })
+          ]);
+          datesInfoEl.appendChild(row);
+        });
+
+        // PAYROLL - earnings
+        // PAYROLL - earnings
+        payrollEarningsEl.innerHTML = '';
+        const pay = data.payroll || {};
+
+        // Create header like "Account Details"
+        const earningsHeader = createEl('div', {
+          class: 'section-header d-flex justify-content-between align-items-center mb-2',
+        });
+        const earningsTitle = createEl('strong', {
+          html: 'Earnings',
+        });
+        
+
+        // Append header elements
+        earningsHeader.appendChild(earningsTitle);
+        payrollEarningsEl.appendChild(earningsHeader);
+
+        //  Earnings fields
+        const earnings = [
+          { label: 'Basic', id: 'basic_salary', value: pay.basic_salary || 0 },
+          { label: 'HRA', id: 'hra', value: pay.hra || 0 },
+          { label: 'Conveyance Allowance', id: 'conveyance_allowance', value: pay.conveyance_allowance || 0 },
+          { label: 'Medical Allowance', id: 'medical_allowance', value: pay.medical_allowance || 0 },
+          { label: 'Other Allowances', id: 'other_allowance', value: pay.other_allowance || 0 },
+          { label: 'Total Earnings', id: 'total_earnings', value: pay.total_earnings || 0 }
+        ];
+
+        earnings.forEach(field => {
+          const row = createEl('div', {
+            class: 'info-item',
+            html: `
+          <div class="info-label">${field.label}</div>
+          <div class="colon">:</div>
+          <div id="${field.id}" class="info-value">₹${field.value}</div>
+        `
+          });
+          payrollEarningsEl.appendChild(row);
+        });
+
+
+
+        // PAYROLL - account
+        payrollAccountEl.innerHTML = '';
+        const header = createEl('div', {
+          class: 'section-header d-flex justify-content-between align-items-center mb-2',
+        });
+        const sectionTitle = createEl('strong', {
+          html: 'Account Details'
+        });
+
+        const editIcon = createEl('span', {
+          class: 'edit-icon',
+          'data-section': 'payroll-account',
+          style: 'cursor:pointer;',
+          html: '<i class="bi bi-pencil"></i>'
+        });
+
+        //  Append both inside the flex header
+        header.appendChild(sectionTitle);
+        header.appendChild(editIcon);
+        payrollAccountEl.appendChild(header);
+
+        // account fields
+        const account = [
+          { label: 'Bank Name', id: 'bank_name', value: pay.bank_name || '' },
+          { label: 'Account Number', id: 'account_number', value: pay.account_number || '' },
+
+          //{ label: 'UAN Number', id: 'uan_number', value: pay.uan_number || '' },
+          { label: 'ESI Number', id: 'esi_number', value: pay.esi_number || '' },
+          { label: 'IFSC Code', id: 'ifsc_code', value: pay.ifsc_code || '' },
+        ];
+
+        account.forEach(f => {
+          const row = createEl('div', {
+            class: 'info-item',
+            html: `
+          <div class="info-label">${f.label}</div>
+          <div class="colon">:</div>
+          <div id="${f.id}" class="info-value">${f.value || 'Not Available'}</div>
+        `
+          });
+          payrollAccountEl.appendChild(row);
+        });
+
+
+
+        // LEAVES
+
+        leaveSectionEl.innerHTML = '';
+        const leaves = data.leaves || [];
+
+        // Loop through each leave record and display as cards
+        const grid = createEl('div', { class: 'row g-3 w-100 m-0' });
+        
+        (leaves || []).forEach((l) => {
+          const col = createEl('div', { class: 'col-md-4' });
+
+          col.innerHTML = `
+            <div class="p-3 border rounded bg-light text-dark h-100 shadow-sm">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="fw-bold text-primary" style="font-size: 0.9rem;">${l.leave_name || l.type || '-'}</div>
+                    <span class="badge bg-secondary" style="font-size: 0.7rem;">${l.short_code || '-'}</span>
+                </div>
+                <div class="mt-2">
+                    <span class="text-muted small">Total:</span>
+                    <span class="fw-bold fs-5 text-dark ms-1">${l.count || l.value || 0}</span>
+                </div>
+            </div>
+          `;
+          grid.appendChild(col);
+        });
+
+        // Append grid to section
+        leaveSectionEl.appendChild(grid);
+
+      }
+
+      // A generic function to replace a section with editable inputs and Save/Cancel buttons.
+      function handleSectionEdit(section) {
+        if (!currentEmployeeId) return alert('Open a specific employee first.');
+
+        if (section === 'personal' || section === 'official' || section === 'dates') {
+          renderEditableForm(section);
+        } else if (section === 'payroll-earnings') {
+          alert('Payroll editing is disabled. Use Payroll module.');
+          return;
+        } else if (section === 'payroll-account') {
+          renderPayrollAccountEdit();
+        } else if (section === 'leaves') {
+          renderLeavesEdit();
+        } else {
+          console.warn('Unknown edit section:', section);
+        }
+      }
+
+      function renderEditableForm(section) {
+        let container, fieldsSpec, current;
+
+        if (section === 'personal') {
+          container = personalInfoEl;
+          fieldsSpec = {
+            first_name: { label: 'First Name', type: 'text' },
+            last_name: { label: 'Last Name', type: 'text' },
+            email: { label: 'Email', type: 'email' },
+            phone: { label: 'Phone', type: 'tel' },
+            languages: { label: 'Languages', type: 'text' }
+           
+          };
+          current = currentEmployeeData.personal_info || {};
+          const changePic = document.getElementById('changePicContainer');
+          if (changePic) changePic.style.display = 'block';
+
+        } else if (section === 'official') {
+          container = officialInfoEl;
+
+          fieldsSpec = {
+            employee_code: { label: 'Employee Code', type: 'text' },
+            department: { label: 'Department', type: 'select', options: DEPARTMENTS },
+            designation: { label: 'Designation', type: 'select', options: DESIGNATIONS },
+            job_title: { label: 'Job Title', type: 'text' },
+            role: { label: 'Role', type: 'select', options: ROLES },
+            assigned_shift: { label: 'Assigned Shift', type: 'select', options: SHIFTS }
+          };
+
+          // Add Assigned Manager only if NOT admin or manager
+          if (!["admin", "manager"].includes(String(currentEmployeeData.role).toLowerCase())) {
+            fieldsSpec.assigned_manager = {
+              label: 'Assigned Manager',
+              type: 'select',
+              options: MANAGERS
+            };
+          }
+
+          current = currentEmployeeData.official_info || {};
+        } else if (section === 'dates') {
+          container = datesInfoEl;
+          fieldsSpec = {
+            date_of_birth: { label: 'Date of Birth', type: 'date' },
+            join_date: { label: 'Joining Date', type: 'date' },
+            termination_date: { label: 'Termination Date', type: 'date' }
+          };
+          current = currentEmployeeData.dates || {};
+          const changePic = document.getElementById('changePicContainer');
+          if (changePic) changePic.style.display = 'none';
+        } else return;
+
+        container.innerHTML = '';
+
+        Object.entries(fieldsSpec).forEach(([name, spec]) => {
+          const value = current[name] || '';
+          const wrap = createEl('div', { class: 'mb-2' });
+          wrap.appendChild(createEl('label', { html: spec.label, for: name }));
+
+          let input;
+
+          // Dropdown handling
+          if (spec.type === 'select') {
+            input = createEl('select', { id: name, name: name, class: 'form-select' });
+
+            input.appendChild(createEl('option', { value: '', html: '-- Select --' }));
+
+            (spec.options || []).forEach(opt => {
+              const val = opt.id || opt.value;
+              const label = opt.name || opt.label;
+              const selected = (
+                String(value).toLowerCase() === String(val).toLowerCase() ||
+                String(value).toLowerCase() === String(label).toLowerCase()
+              );
+              const optionEl = createEl('option', { value: val, html: label });
+              if (selected) optionEl.setAttribute('selected', true);
+              input.appendChild(optionEl);
+            });
+
+          } else {
+            // Regular input
+            input = createEl('input', { type: spec.type, id: name, name: name, value: value || '' });
+            if (name === 'phone') {
+              input.setAttribute('maxlength', '15');
+              input.setAttribute('pattern', '[0-9]*');
+              input.setAttribute('inputmode', 'numeric');
+              input.addEventListener('input', e => {
+                e.target.value = e.target.value.replace(/[^0-9]/g, '');
+              });
+            }
+          }
+
+          wrap.appendChild(input);
+          container.appendChild(wrap);
+        });
+
+        // Save/Cancel controls
+        const ctrl = createEl('div', { class: 'edit-controls mt-2' });
+        const saveBtn = createEl('button', { class: 'btn btn-success btn-sm', html: 'Save' });
+        const cancelBtn = createEl('button', { class: 'btn btn-secondary btn-sm', html: 'Cancel' });
+        ctrl.appendChild(saveBtn);
+        ctrl.appendChild(cancelBtn);
+        container.appendChild(ctrl);
+
+        saveBtn.addEventListener('click', () => {
+          const changePic = document.getElementById('changePicContainer');
+          if (changePic) changePic.style.display = 'none';
+          saveSection(section, container);
+        });
+
+        cancelBtn.addEventListener('click', () => {
+          const changePic = document.getElementById('changePicContainer');
+          if (changePic) changePic.style.display = 'none';
+          renderAllSections(currentEmployeeData);
+        });
+      }
+
+      function renderPayrollEarningsEdit() {
+        const pay = currentEmployeeData.payroll || {};
+        const fields = {
+          basic_salary: { label: 'Basic', type: 'number', step: '10' },
+          hra: { label: 'HRA', type: 'number', step: '0.01' },
+          conveyance_allowance: { label: 'Conveyance Allowance', type: 'number', step: '0.01' },
+          medical_allowance: { label: 'Medical Allowance', type: 'number', step: '0.01' },
+          other_allowance: { label: 'Other Allowances', type: 'number', step: '0.01' },
+
+          total_earnings: { label: 'Total Earnings', type: 'number', step: '0.01' }
+        };
+
+        payrollEarningsEl.innerHTML = '';
+        Object.entries(fields).forEach(([name, spec]) => {
+          const val = pay[name] ?? '';
+          const wrap = createEl('div', { class: 'mb-2' });
+          wrap.appendChild(createEl('label', { html: spec.label, for: name }));
+          wrap.appendChild(createEl('input', { type: spec.type, id: name, name: name, step: spec.step, value: val }));
+          payrollEarningsEl.appendChild(wrap);
+        });
+
+        const ctrl = createEl('div', { class: 'edit-controls mt-2' });
+        const saveBtn = createEl('button', { class: 'btn btn-success btn-sm', html: 'Save' });
+        const cancelBtn = createEl('button', { class: 'btn btn-secondary btn-sm', html: 'Cancel' });
+        ctrl.appendChild(saveBtn); ctrl.appendChild(cancelBtn);
+        payrollEarningsEl.appendChild(ctrl);
+
+        saveBtn.addEventListener('click', () => saveSection('payroll-earnings', payrollEarningsEl));
+        cancelBtn.addEventListener('click', () => renderAllSections(currentEmployeeData));
+      }
+
+      function renderPayrollAccountEdit() {
+        const pay = currentEmployeeData.payroll || {};
+        const fields = {
+          bank_name: { label: 'Bank Name', type: 'text' },
+          account_number: { label: 'Account Number', type: 'text' },
+
+          //uan_number: { label: 'UAN Number', type: 'text' },
+          esi_number: { label: 'ESI Number', type: 'text' },
+          ifsc_code: { label: 'IFSC Code', type: 'text' }
+        };
+
+        payrollAccountEl.innerHTML = '';
+        Object.entries(fields).forEach(([name, spec]) => {
+          const val = pay[name] || '';
+          const wrap = createEl('div', { class: 'mb-2' });
+          wrap.appendChild(createEl('label', { html: spec.label, for: name }));
+          wrap.appendChild(createEl('input', { type: spec.type, id: name, name: name, value: val }));
+          payrollAccountEl.appendChild(wrap);
+        });
+
+        const ctrl = createEl('div', { class: 'edit-controls mt-2' });
+        const saveBtn = createEl('button', { class: 'btn btn-success btn-sm', html: 'Save' });
+        const cancelBtn = createEl('button', { class: 'btn btn-secondary btn-sm', html: 'Cancel' });
+        ctrl.appendChild(saveBtn); ctrl.appendChild(cancelBtn);
+        payrollAccountEl.appendChild(ctrl);
+
+        saveBtn.addEventListener('click', () => saveSection('payroll-account', payrollAccountEl));
+        cancelBtn.addEventListener('click', () => renderAllSections(currentEmployeeData));
+        // After creating all input fields inside renderPayrollAccountEdit()
+
+        // Prevent letters for numeric fields (UAN and ESI)
+        document.getElementById("account_number").addEventListener("input", function () {
+          this.value = this.value.replace(/\D/g, "");   // Removes anything not digit
+        });
+        document.getElementById("esi_number").addEventListener("input", function () {
+          this.value = this.value.replace(/\D/g, "");
+        });
+
+      }
+
+
+      function renderLeavesEdit() {
+        const leaves = currentEmployeeData.leaves || [];
+
+        leaveSectionEl.innerHTML = '';
+
+        // Create container
+        const container = createEl('div', { class: 'leave-edit-container' });
+
+        // Render existing leaves dynamically
+        leaves.forEach((l, idx) => {
+          const wrap = createEl('div', { class: 'border rounded p-3 mb-3 bg-light text-dark', id: `leave_row_${idx}` });
+          wrap.innerHTML = `
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label small text-muted">Leave Name</label>
+          <input type="text" name="leave_name_${idx}" class="form-control form-control-sm" value="${l.leave_name || ''}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-muted">Short Code</label>
+          <input type="text" name="short_code_${idx}" class="form-control form-control-sm" value="${l.short_code || ''}">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted">Leaves</label>
+          <input type="number" name="count_${idx}" class="form-control form-control-sm" value="${l.count || 0}">
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+          <button type="button" class="btn btn-danger btn-sm remove-leave" data-id="${idx}">✖</button>
+        </div>
+      </div>
+ 
+    `;
+          container.appendChild(wrap);
+        });
+
+        // "Add New Leave" button
+        const addBtn = createEl('button', {
+          class: 'btn btn-primary btn-sm mb-3',
+          html: '+ Add New Leave'
+        });
+        addBtn.addEventListener('click', () => {
+          const newIdx = container.querySelectorAll('.border.rounded').length;
+          const newWrap = createEl('div', { class: 'border rounded p-3 mb-3 bg-light text-dark', id: `leave_row_${newIdx}` });
+          newWrap.innerHTML = `
+      <div class="row g-2">
+        <div class="col-md-4">
+          <label class="form-label small text-muted">Leave Name</label>
+          <input type="text" name="leave_name_${newIdx}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-muted">Short Code</label>
+          <input type="text" name="short_code_${newIdx}" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted">Leaves</label>
+          <input type="number" name="count_${newIdx}" class="form-control form-control-sm" value="0">
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+          <button type="button" class="btn btn-danger btn-sm remove-leave" data-id="${newIdx}">✖</button>
+        </div>
+      </div>
+ 
+    `;
+          container.appendChild(newWrap);
+        });
+
+        // Handle delete leave row
+        container.addEventListener('click', (e) => {
+          if (e.target.classList.contains('remove-leave')) {
+            const id = e.target.getAttribute('data-id');
+            const row = el(`leave_row_${id}`);
+            if (row) row.remove();
+          }
+        });
+
+        // Append everything
+
+        leaveSectionEl.appendChild(addBtn);
+        leaveSectionEl.appendChild(createEl('div', { style: 'height: 10px;' }));
+        leaveSectionEl.appendChild(container);
+
+
+        // Save & Cancel controls
+        const ctrl = createEl('div', { class: 'edit-controls mt-3' });
+        const saveBtn = createEl('button', { class: 'btn btn-success btn-sm', html: 'Save' });
+        const cancelBtn = createEl('button', { class: 'btn btn-secondary btn-sm', html: 'Cancel' });
+        ctrl.appendChild(saveBtn);
+        ctrl.appendChild(cancelBtn);
+        leaveSectionEl.appendChild(ctrl);
+
+        saveBtn.addEventListener('click', () => saveSection('leaves', leaveSectionEl));
+        cancelBtn.addEventListener('click', () => renderAllSections(currentEmployeeData));
+      }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      // save logic
+      async function saveSection(section, container) {
+        if (!currentEmployeeId) return alert('No employee selected');
+
+        const formData = new FormData();
+        if (section === 'payroll-earnings') {
+            alert('Payroll editing is not allowed here');
+            return;
+        }
+
+        formData.append('section', section);
+        if (section === 'payroll-earnings') formData.append('sub_section', 'earnings');
+        if (section === 'payroll-account') formData.append('sub_section', 'account');
+
+        // gather inputs
+        const inputs = (container || (section === 'personal' ? personalInfoEl : section === 'official' ? officialInfoEl : section === 'dates' ? datesInfoEl : null)).querySelectorAll('input,select');
+        inputs.forEach(i => {
+          if (i.type === 'number') {
+            const v = (i.value || '').toString().trim();
+            formData.append(i.name || i.id, v === '' ? '0' : v);
+          } else {
+            formData.append(i.name || i.id, (i.value || '').toString().trim());
+          }
+        });
+
+        for (const pair of formData.entries()) {
+          console.log("FormData entry:", pair[0], "=", pair[1]);
+        }
+
+        try {
+          const resp = await fetch(`/employee/${currentEmployeeId}/update/`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Token ${AUTH_TOKEN}`,
+              'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: formData
+          });
+
+          // Always attempt to parse JSON
+          let data;
+          try {
+            data = await resp.json();
+          } catch (jsonErr) {
+            console.error("Failed to parse JSON response:", jsonErr, "status:", resp.status);
+            const text = await resp.text();
+            console.error("Raw response text:", text);
+            throw new Error("Non-JSON response from server");
+          }
+
+          console.log("SERVER RESPONSE:", resp.status, data);
+
+          if (!resp.ok) {
+            alert("Save failed: " + (data.message || ("HTTP " + resp.status)));
+            return;
+          }
+
+          if (data.status === 'success') {
+            if (data.personal_info) currentEmployeeData.personal_info = data.personal_info;
+            if (data.official_info) currentEmployeeData.official_info = data.official_info;
+            if (data.dates) currentEmployeeData.dates = data.dates;
+            if (data.payroll) currentEmployeeData.payroll = data.payroll;
+            if (data.leaves) currentEmployeeData.leaves = data.leaves;
+            alert('Saved successfully');
+            renderAllSections(currentEmployeeData);
+          } else {
+            alert(data.message || 'Save failed');
+          }
+        } catch (err) {
+          console.error("Save exception:", err);
+          alert('Save failed: ' + err.message);
+        }
+      }
+      async function handleProfilePicUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!currentEmployeeId) return alert('Open an employee first');
+
+        if (file.size > 5 * 1024 * 1024) return alert('Max size 5MB');
+
+        const fd = new FormData();
+        fd.append('section', 'profile_picture');
+        fd.append('profile_picture', file);
+
+        try {
+          const resp = await fetch(`/employee/${currentEmployeeId}/update/`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Token ${AUTH_TOKEN}`,
+              'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: fd
+          });
+          const data = await resp.json();
+          if (data.status === 'success') {
+            if (data.personal_info && data.personal_info.profile_picture) {
+              profileImageEl.src = data.personal_info.profile_picture;
+            }
+            alert('Profile image updated');
+          } else alert(data.message || 'Upload failed');
+        } catch (err) {
+          console.error(err);
+          alert('Upload failed: ' + err.message);
+        }
+      }
+
+      async function handleSignatureUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!currentEmployeeId) return alert('Open an employee first');
+      
+        if (file.size > 2 * 1024 * 1024) {
+          return alert('Signature max size is 2MB');
+        }
+      
+        const fd = new FormData();
+        fd.append('section', 'signature');
+        fd.append('electronic_signature', file);
+       
+        try {
+          const resp = await fetch(`/employee/${currentEmployeeId}/update/`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Token ${AUTH_TOKEN}`,
+              'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: fd
+          });
+      
+          const data = await resp.json();
+      
+          if (data.status === 'success') {
+            if (data.personal_info?.signature) {
+              signaturePreviewEl.src = data.personal_info.signature;
+            }
+            alert('Signature updated successfully');
+          } else {
+            alert(data.message || 'Upload failed');
+          }
+      
+        } catch (err) {
+          console.error(err);
+          alert('Upload failed: ' + err.message);
+        }
+      }
+      // ---------- Initialization (optional example) ----------
+      // For convenience, you can auto-open employee id passed via query param ?eid=3
+      (function tryAutoOpen() {
+        const params = new URLSearchParams(window.location.search);
+        const eid = params.get('eid');
+        if (eid) {
+          employeeIdInput.value = eid;
+          viewEmployee(eid);
+        }
+      })();
+
+    </script>
+</body>
+
+</html>
